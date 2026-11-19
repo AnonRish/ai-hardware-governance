@@ -1,0 +1,103 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "fx_writable_k_operand",
+  "defines": [],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 21,
+    "nodes": 710,
+    "edges": 1534,
+    "tagged": {
+      "dyn_operand": 32,
+      "dyn_result": 32,
+      "token_out": 4
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "input csr_addr drives dyn_operand k_q[0] through a data path",
+          "path": [
+            "csr_addr[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:33$23_Y[0]",
+            "$neg$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:33$28_Y[0]",
+            "$shift$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:33$29_Y[0]",
+            "$or$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:33$30_Y[0]",
+            "$0$lookahead\\k_q$14[31:0]$17[0]",
+            "k_q[0]"
+          ]
+        },
+        {
+          "message": "input csr_wdata drives dyn_operand k_q[0] through a data path",
+          "path": [
+            "csr_wdata[0]",
+            "$shift$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:33$29_Y[0]",
+            "$or$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:33$30_Y[0]",
+            "$0$lookahead\\k_q$14[31:0]$17[0]",
+            "k_q[0]"
+          ]
+        },
+        {
+          "message": "input q_in drives dyn_result s_q[0] through a data path",
+          "path": [
+            "q_in[24]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_writable_k_operand.sv:23$12_Y[0]",
+            "s[0]",
+            "$0\\s_q[31:0][0]",
+            "s_q[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "INFO",
+      "findings": [
+        {
+          "message": "no tagged weight store found (nothing to authenticate)",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "PASS",
+      "findings": [
+        {
+          "message": "4 data-carrying output bits per cycle: {'token_out': 4}",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 4,
+    "data_outputs": {
+      "token_out": 4
+    },
+    "control_outputs": {},
+    "budget_bits": 4
+  },
+  "verdict": "FAIL"
+}

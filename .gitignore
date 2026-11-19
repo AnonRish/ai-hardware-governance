@@ -1,0 +1,34 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Build outputs (CXXRTL models, DLLs, SBY work dirs, CAD renders)
+build/
+formal/**/work_*/
+*.dll
+*.so
+*.dylib
+*.exp
+*.lib
+*.obj
+*.o
+
+# Rust
+firmware/flexheg/target/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# KiCad backups and caches
+*.kicad_sch-bak
+*.kicad_prl
+fp-info-cache
+_autosave-*

@@ -1,0 +1,28 @@
+# Classifier-signature (batch authorization) gate: grants only from CHECK with matching tag, live
+# counter, valid tokens and authenticated weights; anti-replay counter advances exactly once per grant
+# and never wraps. The HMAC engine is an unconstrained abstraction (properties hold for any tag).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 8
+cover: mode cover
+cover: depth 30
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal awic_pkg.sv
+read -formal stub_hmac_sha256.sv
+read -formal awic_batch_gate.sv
+prep -top awic_batch_gate
+async2sync
+
+[files]
+../rtl/awic/awic_pkg.sv
+stubs/stub_hmac_sha256.sv
+../rtl/awic/awic_batch_gate.sv

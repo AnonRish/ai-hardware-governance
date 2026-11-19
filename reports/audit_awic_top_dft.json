@@ -1,0 +1,90 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "awic_top",
+  "defines": [
+    "AWIC_DFT_BUILD"
+  ],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 2450,
+    "nodes": 45388,
+    "edges": 112440,
+    "tagged": {
+      "activation": 416,
+      "auth_state": 3,
+      "dyn_operand": 194,
+      "dyn_result": 499,
+      "token_out": 8,
+      "weight_mem": 1
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "INFO",
+      "findings": [
+        {
+          "message": "test/debug port test_mode present (allowed by policy: DFT build)",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "PASS",
+      "findings": [
+        {
+          "message": "weight store u_wmem.mem writes are gated by the auth FSM",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "PASS",
+      "findings": [
+        {
+          "message": "4 data-carrying output bits per cycle: {'out_token': 4}",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 4,
+    "data_outputs": {
+      "out_token": 4
+    },
+    "control_outputs": {
+      "auth_fail": 1,
+      "batch_ctr": 32,
+      "cmd_reject": 1,
+      "illegal_cmd_count": 8,
+      "out_valid": 1,
+      "pr_ready": 1,
+      "status": 8,
+      "tk_ready": 1,
+      "wl_ready": 1
+    },
+    "budget_bits": 4
+  },
+  "verdict": "PASS"
+}

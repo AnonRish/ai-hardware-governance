@@ -1,0 +1,526 @@
+{
+  "gate": 1,
+  "generated_utc": "2026-11-18T23:53:05+00:00",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "checks": [
+    {
+      "gate": 1,
+      "name": "slang",
+      "command": "pyslang -Weverything (hwgov.eda.lint) on every RTL top",
+      "status": "PASS",
+      "summary": "22 tops, 0 errors, 0 warnings",
+      "seconds": 12.5,
+      "started_utc": "2026-11-18T23:44:13+00:00",
+      "details": {
+        "tops": [
+          {
+            "top": "sha256_stream",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hmac_sha256",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "awic_top",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "awic_top",
+            "defines": [
+              "AWIC_DFT_BUILD"
+            ],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_top",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "flexheg_zeroize_fsm",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "monotonic_counter",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "pod_rate_limiter",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_wq",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_wk",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_wv",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_wo",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_w1",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_w2",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_cm_wu",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_lut_e",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "hwic_lut_p",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "fx_split_head_partial_sums",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "fx_debug_score_readout",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "fx_writable_k_operand",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "fx_jtag_tap",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "fx_unauthenticated_weights",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          }
+        ]
+      },
+      "log": "reports/logs/gate1_slang.log"
+    },
+    {
+      "gate": 1,
+      "name": "yosys_generic",
+      "command": "yowasp-yosys synth + check -assert + no-latch",
+      "status": "PASS",
+      "summary": "17 tops, 0 failing, 0 warnings",
+      "seconds": 369.7,
+      "started_utc": "2026-11-18T23:44:25+00:00",
+      "details": {
+        "tops": [
+          {
+            "top": "sha256_stream",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 7774,
+            "error": ""
+          },
+          {
+            "top": "hmac_sha256",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 9306,
+            "error": ""
+          },
+          {
+            "top": "awic_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 54751,
+            "error": ""
+          },
+          {
+            "top": "awic_top",
+            "defines": [
+              "AWIC_DFT_BUILD"
+            ],
+            "ok": true,
+            "warnings": 0,
+            "cells": 54772,
+            "error": ""
+          },
+          {
+            "top": "hwic_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 28640,
+            "error": ""
+          },
+          {
+            "top": "flexheg_zeroize_fsm",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 1565,
+            "error": ""
+          },
+          {
+            "top": "monotonic_counter",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 451,
+            "error": ""
+          },
+          {
+            "top": "pod_rate_limiter",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 2312,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_wq",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 5302,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_wk",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 6216,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_wv",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 5945,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_wo",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 6078,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_w1",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 10260,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_w2",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 12649,
+            "error": ""
+          },
+          {
+            "top": "hwic_cm_wu",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 11224,
+            "error": ""
+          },
+          {
+            "top": "hwic_lut_e",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 202,
+            "error": ""
+          },
+          {
+            "top": "hwic_lut_p",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 56,
+            "error": ""
+          }
+        ]
+      },
+      "log": "reports/logs/gate1_yosys_generic.log"
+    },
+    {
+      "gate": 1,
+      "name": "yosys_xilinx",
+      "command": "yowasp-yosys synth_xilinx -family xc7",
+      "status": "PASS",
+      "summary": "3 tops, 0 failing, 0 warnings",
+      "seconds": 92.5,
+      "started_utc": "2026-11-18T23:50:35+00:00",
+      "details": {
+        "tops": [
+          {
+            "top": "awic_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 15678,
+            "error": ""
+          },
+          {
+            "top": "hwic_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 11319,
+            "error": ""
+          },
+          {
+            "top": "pod_rate_limiter",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 1284,
+            "error": ""
+          }
+        ]
+      },
+      "log": "reports/logs/gate1_yosys_xilinx.log"
+    },
+    {
+      "gate": 1,
+      "name": "ruff_check",
+      "command": "python -m ruff check src tests tools",
+      "status": "PASS",
+      "summary": "rc=0; All checks passed!",
+      "seconds": 0.2,
+      "started_utc": "2026-11-18T23:52:08+00:00",
+      "details": {
+        "returncode": 0
+      },
+      "log": "reports/logs/gate1_ruff_check.log"
+    },
+    {
+      "gate": 1,
+      "name": "ruff_format",
+      "command": "python -m ruff format --check src tests tools",
+      "status": "PASS",
+      "summary": "rc=0; 77 files already formatted",
+      "seconds": 0.2,
+      "started_utc": "2026-11-18T23:52:08+00:00",
+      "details": {
+        "returncode": 0
+      },
+      "log": "reports/logs/gate1_ruff_format.log"
+    },
+    {
+      "gate": 1,
+      "name": "mypy",
+      "command": "python -m mypy src tests tools/verify.py",
+      "status": "PASS",
+      "summary": "rc=0; 82 files clean",
+      "seconds": 1.0,
+      "started_utc": "2026-11-18T23:52:08+00:00",
+      "details": {
+        "returncode": 0,
+        "files": 82
+      },
+      "log": "reports/logs/gate1_mypy.log"
+    },
+    {
+      "gate": 1,
+      "name": "cargo_build",
+      "command": "cargo build --release",
+      "status": "PASS",
+      "summary": "rc=0; 0 warnings",
+      "seconds": 0.2,
+      "started_utc": "2026-11-18T23:52:09+00:00",
+      "details": {
+        "returncode": 0,
+        "warnings": 0
+      },
+      "log": "reports/logs/gate1_cargo_build.log"
+    },
+    {
+      "gate": 1,
+      "name": "cargo_build_no_std",
+      "command": "cargo build --release --no-default-features --lib",
+      "status": "PASS",
+      "summary": "rc=0; 0 warnings",
+      "seconds": 1.3,
+      "started_utc": "2026-11-18T23:52:09+00:00",
+      "details": {
+        "returncode": 0,
+        "warnings": 0
+      },
+      "log": "reports/logs/gate1_cargo_build_no_std.log"
+    },
+    {
+      "gate": 1,
+      "name": "cargo_clippy",
+      "command": "cargo clippy --all-targets -- -D warnings",
+      "status": "PASS",
+      "summary": "rc=0; 0 warnings",
+      "seconds": 0.5,
+      "started_utc": "2026-11-18T23:52:11+00:00",
+      "details": {
+        "returncode": 0,
+        "warnings": 0
+      },
+      "log": "reports/logs/gate1_cargo_clippy.log"
+    },
+    {
+      "gate": 1,
+      "name": "cargo_fmt",
+      "command": "cargo fmt --check",
+      "status": "PASS",
+      "summary": "rc=0; 0 warnings",
+      "seconds": 0.3,
+      "started_utc": "2026-11-18T23:52:11+00:00",
+      "details": {
+        "returncode": 0,
+        "warnings": 0
+      },
+      "log": "reports/logs/gate1_cargo_fmt.log"
+    },
+    {
+      "gate": 1,
+      "name": "msvc_c",
+      "command": "cl /std:c11 /W4 /WX netgw/test_tb_core.c netgw/tb_dll.c",
+      "status": "PASS",
+      "summary": "2 translation units, 0 warnings",
+      "seconds": 7.6,
+      "started_utc": "2026-11-18T23:52:11+00:00",
+      "details": {
+        "warnings": 0
+      },
+      "log": "reports/logs/gate1_msvc_c.log"
+    },
+    {
+      "gate": 1,
+      "name": "openscad",
+      "command": "openscad --hardwarnings -o <model>.stl + STL validator",
+      "status": "PASS",
+      "summary": "3/3 models render cleanly as valid solids",
+      "seconds": 41.6,
+      "started_utc": "2026-11-18T23:52:19+00:00",
+      "details": {
+        "models": [
+          {
+            "model": "flexheg_enclosure",
+            "returncode": 0,
+            "warnings": 0,
+            "shells": 2
+          },
+          {
+            "model": "pod_faraday_rack",
+            "returncode": 0,
+            "warnings": 0,
+            "shells": 5
+          },
+          {
+            "model": "bandwidth_switch",
+            "returncode": 0,
+            "warnings": 0,
+            "shells": 2
+          }
+        ]
+      },
+      "log": "reports/logs/gate1_openscad.log"
+    },
+    {
+      "gate": 1,
+      "name": "kicad_erc",
+      "command": "kicad-cli sch erc --severity-all + netlist export/compare",
+      "status": "PASS",
+      "summary": "3/3 schematics clean, 0 ERC violations",
+      "seconds": 4.0,
+      "started_utc": "2026-11-18T23:53:01+00:00",
+      "details": {
+        "designs": [
+          {
+            "design": "compliance_bus_opto",
+            "returncode": 0,
+            "violations": 0,
+            "nets": 10,
+            "netlist_ok": true
+          },
+          {
+            "design": "power_isolation_guard",
+            "returncode": 0,
+            "violations": 0,
+            "nets": 12,
+            "netlist_ok": true
+          },
+          {
+            "design": "tamper_mesh_monitor",
+            "returncode": 0,
+            "violations": 0,
+            "nets": 11,
+            "netlist_ok": true
+          }
+        ]
+      },
+      "log": "reports/logs/gate1_kicad_erc.log"
+    }
+  ]
+}

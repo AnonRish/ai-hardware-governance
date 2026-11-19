@@ -1,0 +1,44 @@
+== flexheg_enclosure
+Geometries in cache: 157
+Geometry cache size in bytes: 192056
+CGAL Polyhedrons in cache: 20
+CGAL cache size in bytes: 9495056
+Total rendering time: 0:00:22.380
+   Top level object is a 3D object:
+   Simple:        yes
+   Vertices:     1712
+   Halfedges:    5196
+   Edges:        2598
+   Halffacets:   1742
+   Facets:        871
+   Volumes:         3
+
+== pod_faraday_rack
+Geometries in cache: 91
+Geometry cache size in bytes: 118376
+CGAL Polyhedrons in cache: 17
+CGAL cache size in bytes: 10613344
+Total rendering time: 0:00:11.527
+   Top level object is a 3D object:
+   Simple:        yes
+   Vertices:     1928
+   Halfedges:    5784
+   Edges:        2892
+   Halffacets:   1964
+   Facets:        982
+   Volumes:         6
+
+== bandwidth_switch
+Geometries in cache: 32
+Geometry cache size in bytes: 83776
+CGAL Polyhedrons in cache: 21
+CGAL cache size in bytes: 3711360
+Total rendering time: 0:00:03.729
+   Top level object is a 3D object:
+   Simple:        yes
+   Vertices:      676
+   Halfedges:    2034
+   Edges:        1017
+   Halffacets:    716
+   Facets:        358
+   Volumes:         3

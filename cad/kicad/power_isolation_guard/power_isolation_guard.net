@@ -1,0 +1,1661 @@
+(export
+	(version "E")
+	(design
+		(source "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\cad\\kicad\\power_isolation_guard\\power_isolation_guard.kicad_sch")
+		(date "2026-11-18T18:54:37")
+		(tool "Eeschema 10.0.8")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "FlexHEG galvanic power-isolation guard")
+				(company "hwgov reference repository")
+				(rev "DRAFT")
+				(date)
+				(source "power_isolation_guard.kicad_sch")
+				(comment
+					(number "1")
+					(value "STATUS: DRAFT_REQUIRES_EE_ME_AND_SECURITY_LAB_REVIEW")
+				)
+				(comment
+					(number "2")
+					(value "Fused/TVS input, isolated DC-DC, battery OR-ing, MAIN_PWR_OK and BATTERY_OK monitors")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "BT1")
+			(value "LI_PRIMARY_BACKUP")
+			(description "Backup battery (1 = +, 2 = -)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Backup battery (1 = +, 2 = -)")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "BATT")
+				(description "Backup battery (1 = +, 2 = -)")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7ee10ce7-911d-5819-8cd7-b6f2f6e540e5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C1")
+			(value "10u")
+			(description "Capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Capacitor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "C")
+				(description "Capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "e7b0ead1-57dc-5e10-8e3b-61f84089fd41")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D1")
+			(value "SMBJ15A")
+			(description "Unidirectional TVS (1 = anode, 2 = cathode)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unidirectional TVS (1 = anode, 2 = cathode)")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "D_TVS")
+				(description "Unidirectional TVS (1 = anode, 2 = cathode)")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f805d958-2379-5b91-96a9-a61df93f7f4f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "F1")
+			(value "2A_SLOW")
+			(description "Fuse")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Fuse")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "F")
+				(description "Fuse")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "616e6735-7e2c-5085-bc6f-48e73a02f492")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "12V_IN")
+			(description "2-pin connector")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "2-pin connector")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "Conn_2")
+				(description "2-pin connector")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9e39d71f-5ed9-5237-a8cc-5f8cc8159d92")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J2")
+			(value "TO_ZEROIZE_FSM")
+			(description "4-pin connector")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "4-pin connector")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "Conn_4")
+				(description "4-pin connector")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "21f0e327-f3fa-52da-84c7-c2c3a1579394")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "PS1")
+			(value "ISO_DCDC_12V_5V_5kV")
+			(description "Isolated DC-DC converter (galvanic barrier)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Isolated DC-DC converter (galvanic barrier)")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "DCDC")
+				(description "Isolated DC-DC converter (galvanic barrier)")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "24247520-84b7-5597-b28c-42dc2b9f9bf8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "30k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d73c4439-8a92-5363-ab60-fb5b318176bd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R2")
+			(value "10k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "22adfd30-c99e-542b-917c-4de33a0e8354")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R3")
+			(value "10k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0942512d-4516-5a51-b8df-c69151dcb5bc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R4")
+			(value "20k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9fd88cf7-ca7e-59ea-82cd-3247c7fad7d8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R5")
+			(value "10k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "066a5c38-4105-52af-bd4a-4d59af39240c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R6")
+			(value "10k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "2d89323d-d562-5dae-8ce6-53ae0deb7ec5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U1")
+			(value "IDEAL_DIODE_CTRL")
+			(description "Ideal-diode OR-ing controller")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Ideal-diode OR-ing controller")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "IDEAL_DIODE")
+				(description "Ideal-diode OR-ing controller")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6ab54353-d7fd-58a0-a2c5-5015fdde33e3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U2")
+			(value "IDEAL_DIODE_CTRL")
+			(description "Ideal-diode OR-ing controller")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Ideal-diode OR-ing controller")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "IDEAL_DIODE")
+				(description "Ideal-diode OR-ing controller")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1c2472df-e5e9-5c52-8273-79b6a1425af6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U3")
+			(value "1V2_REF")
+			(description "Voltage reference")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Voltage reference")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "VREF")
+				(description "Voltage reference")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9ee6faa0-6d4e-5299-8645-83a9e45e04cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U4")
+			(value "COMP_OD")
+			(description "Comparator, open-drain output")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Comparator, open-drain output")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "COMP")
+				(description "Comparator, open-drain output")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d0e94c86-4501-5a47-b4a8-b30f8af62865")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U5")
+			(value "COMP_OD")
+			(description "Comparator, open-drain output")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Comparator, open-drain output")
+			)
+			(libsource
+				(lib "hwgov")
+				(part "COMP")
+				(description "Comparator, open-drain output")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_isolation_guard")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_isolation_guard.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "23cd3bc1-fde6-57ae-9b05-75443e572dac")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "hwgov")
+			(part "BATT")
+			(description "Backup battery (1 = +, 2 = -)")
+			(fields
+				(field
+					(name "Reference") "BT")
+				(field
+					(name "Value") "BATT")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Backup battery (1 = +, 2 = -)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "C")
+			(description "Capacitor")
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "C")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Capacitor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "COMP")
+			(description "Comparator, open-drain output")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "COMP")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Comparator, open-drain output")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "IN+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "IN-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "V-")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "OUT")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "V+")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "Conn_2")
+			(description "2-pin connector")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_2")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "2-pin connector")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "P1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "P2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "Conn_4")
+			(description "4-pin connector")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_4")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "4-pin connector")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "P1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "P2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "P3")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "P4")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "DCDC")
+			(description "Isolated DC-DC converter (galvanic barrier)")
+			(fields
+				(field
+					(name "Reference") "PS")
+				(field
+					(name "Value") "DCDC")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Isolated DC-DC converter (galvanic barrier)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VIN+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "VIN-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "VOUT+")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "VOUT-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "D_TVS")
+			(description "Unidirectional TVS (1 = anode, 2 = cathode)")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_TVS")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unidirectional TVS (1 = anode, 2 = cathode)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "K")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "F")
+			(description "Fuse")
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "F")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Fuse")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "IDEAL_DIODE")
+			(description "Ideal-diode OR-ing controller")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "IDEAL_DIODE")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Ideal-diode OR-ing controller")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "IN")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "OUT")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "R")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hwgov")
+			(part "VREF")
+			(description "Voltage reference")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "VREF")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Voltage reference")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "IN")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "OUT")
+					(type "passive")
+				)
+			)
+		)
+	)
+	(libraries
+		(library
+			(logical "hwgov")
+			(uri "${KIPRJMOD}/hwgov.kicad_sym")
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "/BATTERY_OK")
+			(class "Default")
+			(node
+				(ref "J2")
+				(pin "4")
+				(pinfunction "P4_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "4")
+				(pinfunction "OUT_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "2")
+			(name "/BAT_SENSE")
+			(class "Default")
+			(node
+				(ref "R4")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "1")
+				(pinfunction "IN+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "/GND_IN")
+			(class "Default")
+			(node
+				(ref "D1")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "P2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "PS1")
+				(pin "2")
+				(pinfunction "VIN-_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "4")
+			(name "/GND_SEC")
+			(class "Default")
+			(node
+				(ref "BT1")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "2")
+				(pinfunction "P2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "PS1")
+				(pin "4")
+				(pinfunction "VOUT-_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "3")
+				(pinfunction "V-_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "3")
+				(pinfunction "V-_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "/MAIN_PWR_OK")
+			(class "Default")
+			(node
+				(ref "J2")
+				(pin "3")
+				(pinfunction "P3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "OUT_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "6")
+			(name "/PG_SENSE")
+			(class "Default")
+			(node
+				(ref "R1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "1")
+				(pinfunction "IN+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "7")
+			(name "/V5_MAIN")
+			(class "Default")
+			(node
+				(ref "PS1")
+				(pin "3")
+				(pinfunction "VOUT+_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
+			(name "/V5_SEC")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "1")
+				(pinfunction "P1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "OUT_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "3")
+				(pinfunction "OUT_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "5")
+				(pinfunction "V+_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "5")
+				(pinfunction "V+_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/VBAT")
+			(class "Default")
+			(node
+				(ref "BT1")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R4")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "/VIN_12V")
+			(class "Default")
+			(node
+				(ref "F1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "P1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "/VIN_FUSED")
+			(class "Default")
+			(node
+				(ref "D1")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "F1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "PS1")
+				(pin "1")
+				(pinfunction "VIN+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "/VREF_1V2")
+			(class "Default")
+			(node
+				(ref "U3")
+				(pin "3")
+				(pinfunction "OUT_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "2")
+				(pinfunction "IN-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "2")
+				(pinfunction "IN-_2")
+				(pintype "passive")
+			)
+		)
+	)
+)

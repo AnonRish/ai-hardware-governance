@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/hwgov/audit-report-1.json",
+  "title": "hwgov GEMM-laundering & bypass audit report",
+  "type": "object",
+  "required": ["schema", "design", "defines", "netlist", "rules", "egress", "verdict", "tool"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "hwgov.audit/1"},
+    "design": {"type": "string", "minLength": 1},
+    "defines": {"type": "array", "items": {"type": "string"}},
+    "tool": {
+      "type": "object",
+      "required": ["auditor_version", "frontend"],
+      "properties": {
+        "auditor_version": {"type": "string"},
+        "frontend": {"type": "string"}
+      }
+    },
+    "netlist": {
+      "type": "object",
+      "required": ["cells", "nodes", "edges", "tagged"],
+      "properties": {
+        "cells": {"type": "integer", "minimum": 0},
+        "nodes": {"type": "integer", "minimum": 0},
+        "edges": {"type": "integer", "minimum": 0},
+        "tagged": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "status", "findings"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"enum": ["R1", "R2", "R3", "R4", "R5"]},
+          "title": {"type": "string"},
+          "status": {"enum": ["PASS", "FAIL", "INFO"]},
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["message", "path"],
+              "additionalProperties": false,
+              "properties": {
+                "message": {"type": "string"},
+                "path": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "egress": {
+      "type": "object",
+      "required": ["data_output_bits", "data_outputs", "control_outputs", "budget_bits"],
+      "properties": {
+        "data_output_bits": {"type": "integer", "minimum": 0},
+        "data_outputs": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "control_outputs": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "budget_bits": {"type": ["integer", "null"]}
+      }
+    },
+    "verdict": {"enum": ["PASS", "FAIL"]}
+  }
+}

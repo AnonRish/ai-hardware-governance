@@ -1,0 +1,81 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "hwic_top",
+  "defines": [],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 2110,
+    "nodes": 35730,
+    "edges": 87885,
+    "tagged": {
+      "activation": 416,
+      "dyn_operand": 194,
+      "dyn_result": 499,
+      "token_out": 8,
+      "weight_rom": 8
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "PASS",
+      "findings": [
+        {
+          "message": "8 hardwired weight-ROM bits (no write path)",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "PASS",
+      "findings": [
+        {
+          "message": "4 data-carrying output bits per cycle: {'out_token': 4}",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 4,
+    "data_outputs": {
+      "out_token": 4
+    },
+    "control_outputs": {
+      "auth_fail": 1,
+      "batch_ctr": 32,
+      "cmd_reject": 1,
+      "illegal_cmd_count": 8,
+      "out_valid": 1,
+      "pr_ready": 1,
+      "status": 4,
+      "tk_ready": 1
+    },
+    "budget_bits": 4
+  },
+  "verdict": "PASS"
+}

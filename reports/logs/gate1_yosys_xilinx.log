@@ -1,0 +1,5 @@
+== awic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\awic_top-xilinx-01599314\synth.log
+
+== hwic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_top-xilinx-01599314\synth.log
+
+== pod_rate_limiter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\pod_rate_limiter-xilinx-01599314\synth.log

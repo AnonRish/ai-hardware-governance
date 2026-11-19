@@ -1,0 +1,28 @@
+# FlexHEG fail-closed zeroization FSM: any tamper/power/battery trip or heartbeat-watchdog expiry
+# closes the accelerator interlock and masks the key port in the same cycle, zeroizes keys and burns
+# the brick fuse on the next edge; BRICKED is absorbing; a burned fuse is honoured at boot; keys are
+# writable only while provisioning; the watchdog is reloaded only by a verified heartbeat kick.
+# prove: k-induction at the production watchdog period. cover: interlock open, watchdog brick,
+# mesh brick (short watchdog for a shallow witness).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 8
+cover: mode cover
+cover: depth 24
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal flexheg_zeroize_fsm.sv
+cover: chparam -set WDT_CYCLES 4 flexheg_zeroize_fsm
+prep -top flexheg_zeroize_fsm
+async2sync
+
+[files]
+../rtl/flexheg/flexheg_zeroize_fsm.sv

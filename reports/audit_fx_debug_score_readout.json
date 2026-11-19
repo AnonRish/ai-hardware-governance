@@ -1,0 +1,106 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "fx_debug_score_readout",
+  "defines": [],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 13,
+    "nodes": 535,
+    "edges": 1301,
+    "tagged": {
+      "dyn_result": 128,
+      "token_out": 2
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "port dbg_rdata is reachable from sensitive state score_q[119]",
+          "path": [
+            "score_q[119]",
+            "dbg_rdata[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "input w_q_const drives dyn_result score_q[0] through a data path",
+          "path": [
+            "w_q_const[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_debug_score_readout.sv:24$8_Y[0]",
+            "$0\\score_q[127:0][0]",
+            "score_q[0]"
+          ]
+        },
+        {
+          "message": "input x_in drives dyn_result score_q[0] through a data path",
+          "path": [
+            "x_in[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_debug_score_readout.sv:24$8_Y[0]",
+            "$0\\score_q[127:0][0]",
+            "score_q[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "test/debug port dbg_addr present",
+          "path": []
+        },
+        {
+          "message": "test/debug port dbg_rdata present",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "INFO",
+      "findings": [
+        {
+          "message": "no tagged weight store found (nothing to authenticate)",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "34 data-carrying output bits per cycle exceed the budget of 4",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 34,
+    "data_outputs": {
+      "dbg_rdata": 32,
+      "token_out": 2
+    },
+    "control_outputs": {},
+    "budget_bits": 4
+  },
+  "verdict": "FAIL"
+}

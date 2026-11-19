@@ -1,0 +1,7 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:05 (5)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\monotonic_counter_cover\engine_0\trace0.vcd
+summary:   reached cover statement monotonic_counter._witness_.cover_cover_monotonic_counter_sv_100_295 at monotonic_counter.sv:100.5-100.19 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\monotonic_counter_cover\engine_0\trace1.vcd
+summary:   reached cover statement monotonic_counter._witness_.cover_cover_monotonic_counter_sv_101_296 at monotonic_counter.sv:101.5-101.19 step 2

@@ -1,0 +1,36 @@
+{
+  "config": {
+    "ctx": 8,
+    "d": 8,
+    "dff": 16,
+    "dh": 8,
+    "vocab": 16
+  },
+  "files": {
+    "hwic_cm_w1.sv": "0cb04dacabf309d92a5761a81d4507a7e52e62be1953af278c5aa472175bd836",
+    "hwic_cm_w2.sv": "a6efab0896a20fb651bde29a48a7684c6174fc65d978b55cd2b5cbdf0d0f740d",
+    "hwic_cm_wk.sv": "00a2b3bb533091a2297c958faefc888acbe08cb66424e4491c25453195e89533",
+    "hwic_cm_wo.sv": "bc49d5991990609f83819eaa47af64996f6aa6c685709fd9f15159c9a42dca66",
+    "hwic_cm_wq.sv": "1736b5f03e12b0a9a3603f85553be7cd7d3b9b9f6f66274da605f5532cccd4fb",
+    "hwic_cm_wu.sv": "dedaf363da28499ed55935091c454a7f667283ce9defd460bdd7b611974b4ac0",
+    "hwic_cm_wv.sv": "7f6ad5746e80df28897aebddaeb15f6e4976cb0f5817e42994a7f7f89dae5816",
+    "hwic_lut_e.sv": "cd0ccbf63400e935768b665ec1cd49921535c9b83eb762747b37242172af7fd1",
+    "hwic_lut_p.sv": "c94a99e1556fe02818d520f64e5fae571517653c3a7792f31f1cfe2ccbaa0a91",
+    "hwic_weight_rom.sv": "19ef294718ea84aa63319089565efe20e42269041bbe095fdc7814e61f6e5758"
+  },
+  "generator": "hwgov.msic.generator",
+  "generator_version": "1.0.0",
+  "layout": [
+    "E",
+    "P",
+    "Wq",
+    "Wk",
+    "Wv",
+    "Wo",
+    "W1",
+    "W2",
+    "Wu"
+  ],
+  "model": "toy_v1",
+  "weights_sha256": "853fc5ea786747a287415654ea753d07217bbd82eff76e066debd05af5c80793"
+}

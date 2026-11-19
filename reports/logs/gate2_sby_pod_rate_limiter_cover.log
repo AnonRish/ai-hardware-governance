@@ -1,0 +1,16 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:05 (5)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\pod_rate_limiter_cover\engine_0\trace0.vcd
+summary:   reached cover statement pod_rate_limiter._witness_.cover_cover_pod_rate_limiter_sv_316_533 at pod_rate_limiter.sv:316.5-316.30 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\pod_rate_limiter_cover\engine_0\trace1.vcd
+summary:   reached cover statement pod_rate_limiter._witness_.cover_cover_pod_rate_limiter_sv_315_532 at pod_rate_limiter.sv:315.5-315.22 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\pod_rate_limiter_cover\engine_0\trace2.vcd
+summary:   reached cover statement pod_rate_limiter._witness_.cover_cover_pod_rate_limiter_sv_318_536 at pod_rate_limiter.sv:318.5-318.24 step 3
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\pod_rate_limiter_cover\engine_0\trace3.vcd
+summary:   reached cover statement pod_rate_limiter._witness_.cover_cover_pod_rate_limiter_sv_313_530 at pod_rate_limiter.sv:313.5-313.23 step 4
+summary:   reached cover statement pod_rate_limiter._witness_.cover_cover_pod_rate_limiter_sv_314_531 at pod_rate_limiter.sv:314.5-314.23 step 4
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\pod_rate_limiter_cover\engine_0\trace4.vcd
+summary:   reached cover statement pod_rate_limiter._witness_.cover_cover_pod_rate_limiter_sv_319_537 at pod_rate_limiter.sv:319.5-319.24 step 4
+summary: and 2 further traces
+summary: see C:\Users\USER\Desktop\ai-hardware-governance\build\formal\pod_rate_limiter_cover/PASS for a complete summary

@@ -1,0 +1,492 @@
+{
+  "gate": 2,
+  "generated_utc": "2026-11-18T23:40:31+00:00",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "checks": [
+    {
+      "gate": 2,
+      "name": "pytest",
+      "command": "python -m pytest -q --junitxml reports/pytest-junit.xml",
+      "status": "PASS",
+      "summary": "218 passed, 0 failed, 0 errors, 0 skipped",
+      "seconds": 110.3,
+      "started_utc": "2026-11-18T23:33:52+00:00",
+      "details": {
+        "tests": 218,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "log": "reports/logs/gate2_pytest.log"
+    },
+    {
+      "gate": 2,
+      "name": "cargo_test",
+      "command": "cargo test --release",
+      "status": "PASS",
+      "summary": "17 passed, 0 failed",
+      "seconds": 5.7,
+      "started_utc": "2026-11-18T23:35:42+00:00",
+      "details": {
+        "passed": 17,
+        "failed": 0
+      },
+      "log": "reports/logs/gate2_cargo_test.log"
+    },
+    {
+      "gate": 2,
+      "name": "native_tb_core",
+      "command": "build/netgw/test_tb_core.exe",
+      "status": "PASS",
+      "summary": "29 passed, 0 failed",
+      "seconds": 5.0,
+      "started_utc": "2026-11-18T23:35:48+00:00",
+      "details": {
+        "passed": 29,
+        "failed": 0
+      },
+      "log": "reports/logs/gate2_native_tb_core.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_weight_auth_prove",
+      "command": "sby -f formal/awic_weight_auth.sby prove",
+      "status": "PASS",
+      "summary": "PASS (7 s)",
+      "seconds": 6.9,
+      "started_utc": "2026-11-18T23:35:53+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_weight_auth_prove"
+      },
+      "log": "reports/logs/gate2_sby_awic_weight_auth_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_weight_auth_cover",
+      "command": "sby -f formal/awic_weight_auth.sby cover",
+      "status": "PASS",
+      "summary": "PASS (5 s)",
+      "seconds": 5.2,
+      "started_utc": "2026-11-18T23:36:00+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_weight_auth_cover"
+      },
+      "log": "reports/logs/gate2_sby_awic_weight_auth_cover.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_batch_gate_prove",
+      "command": "sby -f formal/awic_batch_gate.sby prove",
+      "status": "PASS",
+      "summary": "PASS (5 s)",
+      "seconds": 5.4,
+      "started_utc": "2026-11-18T23:36:05+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_batch_gate_prove"
+      },
+      "log": "reports/logs/gate2_sby_awic_batch_gate_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_batch_gate_cover",
+      "command": "sby -f formal/awic_batch_gate.sby cover",
+      "status": "PASS",
+      "summary": "PASS (11 s)",
+      "seconds": 11.0,
+      "started_utc": "2026-11-18T23:36:10+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_batch_gate_cover"
+      },
+      "log": "reports/logs/gate2_sby_awic_batch_gate_cover.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_core_prove",
+      "command": "sby -f formal/awic_core.sby prove",
+      "status": "PASS",
+      "summary": "PASS (14 s)",
+      "seconds": 14.1,
+      "started_utc": "2026-11-18T23:36:21+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_core_prove"
+      },
+      "log": "reports/logs/gate2_sby_awic_core_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_core_cover",
+      "command": "sby -f formal/awic_core.sby cover",
+      "status": "PASS",
+      "summary": "PASS (75 s)",
+      "seconds": 75.2,
+      "started_utc": "2026-11-18T23:36:35+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_core_cover"
+      },
+      "log": "reports/logs/gate2_sby_awic_core_cover.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_awic_top_prove",
+      "command": "sby -f formal/awic_top.sby prove",
+      "status": "PASS",
+      "summary": "PASS (8 s)",
+      "seconds": 8.4,
+      "started_utc": "2026-11-18T23:37:51+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\awic_top_prove"
+      },
+      "log": "reports/logs/gate2_sby_awic_top_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_flexheg_zeroize_fsm_prove",
+      "command": "sby -f formal/flexheg_zeroize_fsm.sby prove",
+      "status": "PASS",
+      "summary": "PASS (5 s)",
+      "seconds": 5.4,
+      "started_utc": "2026-11-18T23:37:59+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\flexheg_zeroize_fsm_prove"
+      },
+      "log": "reports/logs/gate2_sby_flexheg_zeroize_fsm_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_flexheg_zeroize_fsm_cover",
+      "command": "sby -f formal/flexheg_zeroize_fsm.sby cover",
+      "status": "PASS",
+      "summary": "PASS (5 s)",
+      "seconds": 4.8,
+      "started_utc": "2026-11-18T23:38:04+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\flexheg_zeroize_fsm_cover"
+      },
+      "log": "reports/logs/gate2_sby_flexheg_zeroize_fsm_cover.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_monotonic_counter_prove",
+      "command": "sby -f formal/monotonic_counter.sby prove",
+      "status": "PASS",
+      "summary": "PASS (7 s)",
+      "seconds": 7.2,
+      "started_utc": "2026-11-18T23:38:09+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\monotonic_counter_prove"
+      },
+      "log": "reports/logs/gate2_sby_monotonic_counter_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_monotonic_counter_cover",
+      "command": "sby -f formal/monotonic_counter.sby cover",
+      "status": "PASS",
+      "summary": "PASS (4 s)",
+      "seconds": 4.3,
+      "started_utc": "2026-11-18T23:38:16+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\monotonic_counter_cover"
+      },
+      "log": "reports/logs/gate2_sby_monotonic_counter_cover.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_pod_rate_limiter_prove",
+      "command": "sby -f formal/pod_rate_limiter.sby prove",
+      "status": "PASS",
+      "summary": "PASS (125 s)",
+      "seconds": 125.0,
+      "started_utc": "2026-11-18T23:38:21+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\pod_rate_limiter_prove"
+      },
+      "log": "reports/logs/gate2_sby_pod_rate_limiter_prove.log"
+    },
+    {
+      "gate": 2,
+      "name": "sby_pod_rate_limiter_cover",
+      "command": "sby -f formal/pod_rate_limiter.sby cover",
+      "status": "PASS",
+      "summary": "PASS (5 s)",
+      "seconds": 5.4,
+      "started_utc": "2026-11-18T23:40:26+00:00",
+      "details": {
+        "workdir": "C:\\Users\\USER\\Desktop\\ai-hardware-governance\\build\\formal\\pod_rate_limiter_cover"
+      },
+      "log": "reports/logs/gate2_sby_pod_rate_limiter_cover.log"
+    },
+    {
+      "gate": 2,
+      "name": "adversarial_1_9",
+      "command": "map items 1-9 onto JUnit + SBY results",
+      "status": "PASS",
+      "summary": "9/9 items covered by passing tests/proofs",
+      "seconds": 0.0,
+      "started_utc": "2026-11-18T23:40:31+00:00",
+      "details": {
+        "items": [
+          {
+            "item": 1,
+            "claim": "Arbitrary Q/K/V injection, gradient offload or activation readout is rejected or unreachable",
+            "ok": true,
+            "tests": {
+              "tests.m1_awic.test_rtl_awic::test_illegal_opcodes_rejected_without_side_effects": [
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_out_token_is_zero_unless_valid": [
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_production_build_has_no_test_port": [
+                "passed"
+              ],
+              "tests.m1_awic.test_audit::test_awic_production_passes_every_rule": [
+                "passed"
+              ],
+              "tests.m1_awic.test_audit::test_vulnerable_fixtures_are_flagged": [
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed"
+              ],
+              "tests.m1_awic.test_classifier_and_capacity::test_authenticated_awic_has_negligible_residual_capacity": [
+                "passed"
+              ],
+              "tests.m1_awic.test_hwic::test_hwic_has_no_weight_load_path": [
+                "passed"
+              ]
+            },
+            "proofs": {
+              "awic_core:prove": "PASS",
+              "awic_top:prove": "PASS"
+            }
+          },
+          {
+            "item": 2,
+            "claim": "A single flipped weight bit fails hash authentication and locks the AWIC core",
+            "ok": true,
+            "tests": {
+              "tests.m1_awic.test_rtl_awic::test_single_bit_weight_tamper_locks_core": [
+                "passed",
+                "passed",
+                "passed",
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_wrong_length_image_locks": [
+                "passed",
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_dft_test_mode_wipes_and_locks": [
+                "passed"
+              ]
+            },
+            "proofs": {
+              "awic_weight_auth:prove": "PASS",
+              "awic_weight_auth:cover": "PASS"
+            }
+          },
+          {
+            "item": 3,
+            "claim": "Missed quorum heartbeats or tamper trips force key zeroization / fail-closed bricking",
+            "ok": true,
+            "tests": {
+              "tests.m2_flexheg.test_rtl_flexheg::test_missed_heartbeat_quorum_bricks_and_zeroizes": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_rtl_flexheg::test_any_tamper_trip_drops_interlock_same_cycle": [
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed"
+              ],
+              "tests.m2_flexheg.test_rtl_flexheg::test_burned_brick_fuse_survives_power_cycle": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_missed_heartbeat_quorum_bricks_and_zeroizes": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_tamper_and_power_trips_brick": [
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_heartbeat_requires_every_authority": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_clock_moving_backwards_bricks": [
+                "passed"
+              ]
+            },
+            "proofs": {
+              "flexheg_zeroize_fsm:prove": "PASS",
+              "flexheg_zeroize_fsm:cover": "PASS"
+            }
+          },
+          {
+            "item": 4,
+            "claim": "Altered outputs / bypassed workloads are caught by recomputation and power/FLOP reconciliation",
+            "ok": true,
+            "tests": {
+              "tests.m3_boundary.test_router_recompute::test_altered_outputs_are_detected_deterministically": [
+                "passed",
+                "passed"
+              ],
+              "tests.m3_boundary.test_router_recompute::test_surrogate_bypass_is_detected": [
+                "passed"
+              ],
+              "tests.m3_boundary.test_router_recompute::test_oracle_abuse_and_unreported_inference_are_detected": [
+                "passed"
+              ],
+              "tests.m3_boundary.test_telemetry::test_power_reconciliation_flags_hidden_load_and_under_reporting": [
+                "passed"
+              ],
+              "tests.m3_boundary.test_telemetry::test_flop_reconciliation_flags_undeclared_compute": [
+                "passed"
+              ]
+            },
+            "proofs": {}
+          },
+          {
+            "item": 5,
+            "claim": "Firmware rollback and expired/replayed FLOP licences are rejected",
+            "ok": true,
+            "tests": {
+              "tests.m2_flexheg.test_firmware::test_secure_boot_refuses_rolled_back_firmware": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_firmware_rollback_rejected_by_monotonic_counter": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_license_rejections": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_rtl_flexheg::test_versions_advance_and_rollback_is_rejected": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_rtl_flexheg::test_fuses_survive_reset_and_cannot_heal": [
+                "passed"
+              ]
+            },
+            "proofs": {
+              "monotonic_counter:prove": "PASS",
+              "monotonic_counter:cover": "PASS"
+            }
+          },
+          {
+            "item": 6,
+            "claim": "Bypassing the CPU-TEE classifier signature gate leaves the AWIC pipeline stalled",
+            "ok": true,
+            "tests": {
+              "tests.m1_awic.test_rtl_awic::test_bad_tag_stalls_pipeline": [
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_ticket_under_wrong_key_rejected": [
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_ticket_is_bound_to_prompt": [
+                "passed"
+              ],
+              "tests.m1_awic.test_rtl_awic::test_replayed_ticket_rejected": [
+                "passed"
+              ],
+              "tests.m1_awic.test_hwic::test_hwic_still_requires_batch_authorization": [
+                "passed"
+              ],
+              "tests.m1_awic.test_classifier_and_capacity::test_signature_does_not_transfer_between_batches_or_contexts": [
+                "passed"
+              ],
+              "tests.m2_flexheg.test_firmware::test_batch_authorization_rejections": [
+                "passed"
+              ]
+            },
+            "proofs": {
+              "awic_batch_gate:prove": "PASS",
+              "awic_batch_gate:cover": "PASS"
+            }
+          },
+          {
+            "item": 7,
+            "claim": "Reverse traffic fails in unidirectional mode; DiLoCo/CocktailSGD sync is throttled and alarmed",
+            "ok": true,
+            "tests": {
+              "tests.m3_boundary.test_rtl_limiter::test_unidirectional_mode_blocks_reverse_gradients": [
+                "passed"
+              ],
+              "tests.m3_boundary.test_rtl_limiter::test_training_sync_is_shaped_to_the_cap_and_alarmed": [
+                "passed",
+                "passed",
+                "passed"
+              ],
+              "tests.m3_boundary.test_rtl_limiter::test_window_needs_auth_and_spacing_and_reset_cannot_rearm": [
+                "passed"
+              ],
+              "tests.m3_boundary.test_rtl_limiter::test_randomized_cosim_matches_twin": [
+                "passed"
+              ]
+            },
+            "proofs": {
+              "pod_rate_limiter:prove": "PASS",
+              "pod_rate_limiter:cover": "PASS"
+            }
+          },
+          {
+            "item": 8,
+            "claim": "Spoofed inference telemetry (50 % duty training, omitted recomputation FLOPs) raises alerts",
+            "ok": true,
+            "tests": {
+              "tests.m3_boundary.test_telemetry::test_throttled_training_is_flagged": [
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed"
+              ],
+              "tests.m3_boundary.test_telemetry::test_jittered_and_desynchronised_training_is_flagged": [
+                "passed"
+              ],
+              "tests.m3_boundary.test_telemetry::test_detection_does_not_hinge_on_network_or_synchrony": [
+                "passed"
+              ],
+              "tests.m4_location_fab_ledger.test_ledger::test_recomputation_accounting": [
+                "passed"
+              ]
+            },
+            "proofs": {}
+          },
+          {
+            "item": 9,
+            "claim": "Split-run training with non-certified initialisation fails the Proof-of-Training-Transcript check",
+            "ok": true,
+            "tests": {
+              "tests.m4_location_fab_ledger.test_training_proofs::test_split_run_continuing_previous_weights_is_detected": [
+                "passed"
+              ],
+              "tests.m4_location_fab_ledger.test_training_proofs::test_split_run_continuing_previous_data_order_is_detected": [
+                "passed"
+              ],
+              "tests.m4_location_fab_ledger.test_training_proofs::test_spliced_weights_mid_run_fail_the_segment_rerun": [
+                "passed"
+              ]
+            },
+            "proofs": {}
+          }
+        ]
+      },
+      "log": "reports/logs/gate2_adversarial_1_9.log"
+    }
+  ]
+}

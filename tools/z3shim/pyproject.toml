@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "z3shim"
+version = "1.0.0"
+description = "Expose libz3's SMT-LIB2 interpreter as a `z3 -smt2 -in` command for yosys-smtbmc/SymbiYosys."
+requires-python = ">=3.11"
+dependencies = ["z3-solver"]
+
+[project.scripts]
+z3 = "z3shim:main"
+
+[tool.setuptools]
+py-modules = ["z3shim"]

@@ -1,0 +1,36 @@
+
+running 17 tests
+test counter::tests::ram_fuses_never_unburn ... ok
+test counter::tests::rollback_is_rejected_forever ... ok
+test crypto::tests::constant_time_compare_semantics ... ok
+test crypto::tests::sha256_nist_vector ... ok
+test crypto::tests::ed25519_rfc8032_test1_and_domain_separation ... ok
+test crypto::tests::hmac_rfc4231_case2 ... ok
+test hsm::tests::keys_are_deterministic_labelled_and_zeroizable ... ok
+test log::tests::chain_links_across_wraparound ... ok
+test wire::tests::license_and_classifier_roundtrip ... ok
+test puf::tests::different_device_or_tampered_helper_fails_closed ... ok
+test log::tests::any_edit_is_detected_including_the_oldest_entry ... ok
+test tamper::tests::nominal_is_healthy_and_each_channel_trips ... ok
+test quorum::tests::malformed_lists_and_configs_rejected ... ok
+test puf::tests::excessive_noise_fails_closed_instead_of_returning_a_wrong_key ... ok
+test wire::tests::heartbeat_roundtrip_and_exactness ... ok
+test puf::tests::reconstructs_through_realistic_noise ... ok
+test quorum::tests::quorum_counts_distinct_valid_signers_only ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running unittests src\lib.rs (target\release\build\flexheg-fw/72e4d636f0ecfb2d\out\flexheg_fw-72e4d636f0ecfb2d.exe)
+     Running unittests src\bin\flexheg_sim.rs (target\release\build\flexheg-fw/4de66f0f285c0a4a\out\flexheg_sim-4de66f0f285c0a4a.exe)
+   Doc-tests flexheg_fw

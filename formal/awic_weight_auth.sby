@@ -1,0 +1,28 @@
+# AWIC weight-lock FSM: store writes only in LOAD/WIPE, lock-step write/hash, exact image length,
+# READY only after a matching digest, LOCKED absorbing, test_mode forces wipe+lock.
+# prove: k-induction at the production parameters (832-byte image).
+# cover: reachability of READY and LOCKED with a 4-byte image (non-vacuity).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 8
+cover: mode cover
+cover: depth 24
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal stub_sha256_stream.sv
+read -formal awic_weight_auth.sv
+cover: chparam -set IMAGE_BYTES 4 -set AW 2 awic_weight_auth
+prep -top awic_weight_auth
+async2sync
+
+[files]
+stubs/stub_sha256_stream.sv
+../rtl/awic/awic_weight_auth.sv

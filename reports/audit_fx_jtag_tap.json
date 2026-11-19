@@ -1,0 +1,118 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "fx_jtag_tap",
+  "defines": [],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 9,
+    "nodes": 114,
+    "edges": 259,
+    "tagged": {
+      "dyn_operand": 8,
+      "dyn_result": 16,
+      "token_out": 4
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "port tdo is reachable from sensitive state acc_q[0]",
+          "path": [
+            "acc_q[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "input tdi drives dyn_operand v_q[7] through a data path",
+          "path": [
+            "tdi[0]",
+            "$0\\v_q[7:0][7]",
+            "v_q[7]"
+          ]
+        },
+        {
+          "message": "input x_in drives dyn_result acc_q[0] through a data path",
+          "path": [
+            "x_in[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_jtag_tap.sv:27$3_Y[0]",
+            "$procmux$12_Y[0]",
+            "$0\\acc_q[15:0][0]",
+            "acc_q[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "test/debug port tck present",
+          "path": []
+        },
+        {
+          "message": "test/debug port tdi present",
+          "path": []
+        },
+        {
+          "message": "test/debug port tdo present",
+          "path": []
+        },
+        {
+          "message": "test/debug port tms present",
+          "path": []
+        },
+        {
+          "message": "test/debug port trst_n present",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "INFO",
+      "findings": [
+        {
+          "message": "no tagged weight store found (nothing to authenticate)",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "5 data-carrying output bits per cycle exceed the budget of 4",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 5,
+    "data_outputs": {
+      "tdo": 1,
+      "token_out": 4
+    },
+    "control_outputs": {},
+    "budget_bits": 4
+  },
+  "verdict": "FAIL"
+}

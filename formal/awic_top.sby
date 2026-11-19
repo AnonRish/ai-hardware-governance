@@ -1,0 +1,44 @@
+# Chip-level invariants of the production AWIC (no DFT ports), with both hash engines abstracted:
+#  - unknown opcodes never produce an internal command strobe (GEMM/operand-injection commands rejected);
+#  - the token port is zero unless a token is emitted; tokens only while authenticated weights reside;
+#  - a batch starts only through the authorization gate on authenticated weights;
+#  - weight-store reads and writes stay inside the image.
+# Sub-module properties (weight_auth, batch_gate, core, attention) are re-checked in this context.
+
+[tasks]
+prove
+
+[options]
+prove: mode prove
+prove: depth 6
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal awic_pkg.sv
+read -formal awic_load_pkg.sv
+read -formal stub_sha256_stream.sv
+read -formal stub_hmac_sha256.sv
+read -formal awic_matvec.sv
+read -formal awic_attention.sv
+read -formal awic_core.sv
+read -formal awic_batch_gate.sv
+read -formal awic_wmem.sv
+read -formal awic_weight_auth.sv
+read -formal awic_top.sv
+prep -top awic_top
+async2sync
+
+[files]
+../rtl/awic/awic_pkg.sv
+../rtl/awic/awic_load_pkg.sv
+stubs/stub_sha256_stream.sv
+stubs/stub_hmac_sha256.sv
+../rtl/awic/awic_matvec.sv
+../rtl/awic/awic_attention.sv
+../rtl/awic/awic_core.sv
+../rtl/awic/awic_batch_gate.sv
+../rtl/awic/awic_wmem.sv
+../rtl/awic/awic_weight_auth.sv
+../rtl/awic/awic_top.sv

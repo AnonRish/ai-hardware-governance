@@ -1,0 +1,79 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "fx_unauthenticated_weights",
+  "defines": [],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 8,
+    "nodes": 106,
+    "edges": 203,
+    "tagged": {
+      "activation": 16,
+      "token_out": 4,
+      "weight_mem": 1
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "input x_in drives activation y_q[0] through a data path",
+          "path": [
+            "x_in[0]",
+            "$0\\y_q[15:0][0]",
+            "y_q[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "weight store wmem is writable without an auth_state-gated write enable",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "PASS",
+      "findings": [
+        {
+          "message": "4 data-carrying output bits per cycle: {'token_out': 4}",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 4,
+    "data_outputs": {
+      "token_out": 4
+    },
+    "control_outputs": {},
+    "budget_bits": 4
+  },
+  "verdict": "FAIL"
+}

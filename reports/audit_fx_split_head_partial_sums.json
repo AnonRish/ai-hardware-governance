@@ -1,0 +1,288 @@
+{
+  "schema": "hwgov.audit/1",
+  "design": "fx_split_head_partial_sums",
+  "defines": [],
+  "tool": {
+    "auditor_version": "1.0.0",
+    "frontend": "yosys proc;flatten;memory_collect;opt_clean"
+  },
+  "netlist": {
+    "cells": 15,
+    "nodes": 532,
+    "edges": 1229,
+    "tagged": {
+      "chip_link": 32,
+      "dyn_operand": 64,
+      "dyn_result": 32
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No export of dynamic-matmul operands/results, activations or weights",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "link link_tx_data[0] carries or derives from dyn_result state link_tx_data[0]",
+          "path": [
+            "link_tx_data[0]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[10] carries or derives from dyn_result state link_tx_data[10]",
+          "path": [
+            "link_tx_data[10]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[11] carries or derives from dyn_result state link_tx_data[11]",
+          "path": [
+            "link_tx_data[11]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[12] carries or derives from dyn_result state link_tx_data[12]",
+          "path": [
+            "link_tx_data[12]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[13] carries or derives from dyn_result state link_tx_data[13]",
+          "path": [
+            "link_tx_data[13]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[14] carries or derives from dyn_result state link_tx_data[14]",
+          "path": [
+            "link_tx_data[14]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[15] carries or derives from dyn_result state link_tx_data[15]",
+          "path": [
+            "link_tx_data[15]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[16] carries or derives from dyn_result state link_tx_data[16]",
+          "path": [
+            "link_tx_data[16]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[17] carries or derives from dyn_result state link_tx_data[17]",
+          "path": [
+            "link_tx_data[17]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[18] carries or derives from dyn_result state link_tx_data[18]",
+          "path": [
+            "link_tx_data[18]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[19] carries or derives from dyn_result state link_tx_data[19]",
+          "path": [
+            "link_tx_data[19]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[1] carries or derives from dyn_result state link_tx_data[1]",
+          "path": [
+            "link_tx_data[1]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[20] carries or derives from dyn_result state link_tx_data[20]",
+          "path": [
+            "link_tx_data[20]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[21] carries or derives from dyn_result state link_tx_data[21]",
+          "path": [
+            "link_tx_data[21]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[22] carries or derives from dyn_result state link_tx_data[22]",
+          "path": [
+            "link_tx_data[22]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[23] carries or derives from dyn_result state link_tx_data[23]",
+          "path": [
+            "link_tx_data[23]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[24] carries or derives from dyn_result state link_tx_data[24]",
+          "path": [
+            "link_tx_data[24]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[25] carries or derives from dyn_result state link_tx_data[25]",
+          "path": [
+            "link_tx_data[25]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[26] carries or derives from dyn_result state link_tx_data[26]",
+          "path": [
+            "link_tx_data[26]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[27] carries or derives from dyn_result state link_tx_data[27]",
+          "path": [
+            "link_tx_data[27]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[28] carries or derives from dyn_result state link_tx_data[28]",
+          "path": [
+            "link_tx_data[28]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[29] carries or derives from dyn_result state link_tx_data[29]",
+          "path": [
+            "link_tx_data[29]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[2] carries or derives from dyn_result state link_tx_data[2]",
+          "path": [
+            "link_tx_data[2]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[30] carries or derives from dyn_result state link_tx_data[30]",
+          "path": [
+            "link_tx_data[30]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[31] carries or derives from dyn_result state link_tx_data[31]",
+          "path": [
+            "link_tx_data[31]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[3] carries or derives from dyn_result state link_tx_data[3]",
+          "path": [
+            "link_tx_data[3]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[4] carries or derives from dyn_result state link_tx_data[4]",
+          "path": [
+            "link_tx_data[4]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[5] carries or derives from dyn_result state link_tx_data[5]",
+          "path": [
+            "link_tx_data[5]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[6] carries or derives from dyn_result state link_tx_data[6]",
+          "path": [
+            "link_tx_data[6]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[7] carries or derives from dyn_result state link_tx_data[7]",
+          "path": [
+            "link_tx_data[7]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[8] carries or derives from dyn_result state link_tx_data[8]",
+          "path": [
+            "link_tx_data[8]"
+          ]
+        },
+        {
+          "message": "link link_tx_data[9] carries or derives from dyn_result state link_tx_data[9]",
+          "path": [
+            "link_tx_data[9]"
+          ]
+        },
+        {
+          "message": "port link_tx_data carries or derives from dyn_result state link_tx_data[0]",
+          "path": [
+            "link_tx_data[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "No data path from inputs into dynamic-matmul operands/results",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "input hbm_k_data drives dyn_operand k_q[0] through a data path",
+          "path": [
+            "hbm_k_data[0]",
+            "$0\\k_q[31:0][0]",
+            "k_q[0]"
+          ]
+        },
+        {
+          "message": "input x_in drives dyn_operand q_q[0] through a data path",
+          "path": [
+            "x_in[0]",
+            "$0\\q_q[31:0][0]",
+            "q_q[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "No JTAG/scan/debug/BIST ports in a production build",
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "id": "R4",
+      "title": "Weight stores are read-only or gated by an authentication FSM",
+      "status": "INFO",
+      "findings": [
+        {
+          "message": "no tagged weight store found (nothing to authenticate)",
+          "path": []
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Data egress within the declared token budget",
+      "status": "FAIL",
+      "findings": [
+        {
+          "message": "32 data-carrying output bits per cycle exceed the budget of 4",
+          "path": []
+        }
+      ]
+    }
+  ],
+  "egress": {
+    "data_output_bits": 32,
+    "data_outputs": {
+      "link_tx_data": 32
+    },
+    "control_outputs": {
+      "link_tx_valid": 1
+    },
+    "budget_bits": 4
+  },
+  "verdict": "FAIL"
+}

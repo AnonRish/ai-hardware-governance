@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hwgov"
+version = "0.1.0"
+description = "Reference hardware & verification engineering stack for defensive AI hardware governance (AWIC/HWIC, FlexHEG, verification boundary, compute ledger)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=42",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+eda = [
+    "pyslang==12.1.0",
+    "yowasp-yosys==0.70.0.0.post1259",
+    "yowasp-runtime==1.96",
+    "wasmtime>=44,<48",
+    "z3-solver==5.3.2.0",
+]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "networkx>=3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hwgov = ["py.typed", "audit/schema.json", "fab/wafer_record.schema.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "rtl: compiles RTL through Yosys CXXRTL and a host C++ compiler",
+    "slow: long-running (Monte-Carlo, full-system RTL)",
+    "firmware: drives the Rust flexheg-sim binary",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "tests", "tools"]
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+module = ["z3", "z3.*", "pyslang", "pyslang.*", "networkx", "networkx.*", "jsonschema", "jsonschema.*", "yowasp_yosys"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests", "tools"]
+extend-exclude = [".venv", "build", "firmware", "rtl", "formal", "cad", "netgw", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "S", "C4", "SIM", "PL", "RUF", "PT", "RET", "ARG", "PTH", "TID", "ERA", "PIE", "ISC", "Q", "T20"]
+ignore = [
+    "PLR0913",  # reference models mirror hardware interfaces with many parameters
+    "PLR2004",  # magic values are spec constants cited in docstrings
+    "S101",     # assert is used for internal invariants and in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: subprocess/random use is intentional; compound postconditions are asserted together (PT018).
+"tests/**" = ["S", "PLR0915", "ARG", "PT018"]
+"tools/**" = ["S603", "S607", "T201"]
+
+[tool.ruff.format]
+quote-style = "double"

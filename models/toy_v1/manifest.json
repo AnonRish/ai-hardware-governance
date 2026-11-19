@@ -1,0 +1,27 @@
+{
+  "name": "toy_v1",
+  "seed": 539365653,
+  "sha256": "853fc5ea786747a287415654ea753d07217bbd82eff76e066debd05af5c80793",
+  "image_bytes": 832,
+  "layout": [
+    "E",
+    "P",
+    "Wq",
+    "Wk",
+    "Wv",
+    "Wo",
+    "W1",
+    "W2",
+    "Wu"
+  ],
+  "config": {
+    "vocab": 16,
+    "ctx": 8,
+    "d": 8,
+    "dh": 8,
+    "dff": 16,
+    "proj_shift": 6,
+    "score_shift": 5,
+    "exp_clip": 9
+  }
+}
