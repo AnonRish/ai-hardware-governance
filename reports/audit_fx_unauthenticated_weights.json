@@ -7,9 +7,9 @@
     "frontend": "yosys proc;flatten;memory_collect;opt_clean"
   },
   "netlist": {
-    "cells": 8,
-    "nodes": 106,
-    "edges": 203,
+    "cells": 11,
+    "nodes": 118,
+    "edges": 227,
     "tagged": {
       "activation": 16,
       "token_out": 4,

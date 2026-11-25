@@ -88,6 +88,11 @@ impl<F: FuseBank> RollbackGuard<F> {
     pub fn fuses(&self) -> &F {
         &self.fuses
     }
+
+    /// Give the bank back (power-off: the fuses outlive the running firmware).
+    pub fn into_fuses(self) -> F {
+        self.fuses
+    }
 }
 
 #[cfg(test)]

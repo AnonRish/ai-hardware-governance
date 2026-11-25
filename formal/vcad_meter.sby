@@ -1,0 +1,32 @@
+# VCAD hardware meters (the counter half of vcad_hw_telemetry; the receipt unit is verified by co-simulation).
+#   (e) whole_chip_idle_cycles never increments in a cycle with any busy core or an issued operation (an
+#       underutilised chip is never idle), and only after a full MIN_IDLE_WINDOW idle stretch;
+#   every meter is monotonic, advances by at most one per cycle and never exceeds total (no wrap);
+#   active_cycles[c] advances only for an executed, busy cycle of declared class c; stalled only without lease;
+#   partition theorem sum(active) + idle <= total at production width (64-bit meters), carried by formal-only
+#   running partial sums so every inductive step is local.
+# prove: k-induction at production width and the production idle window (16).
+# cover: idle credited, capabilities cycles metered, partial utilisation not credited as idle
+#        (idle window reduced to 4 for a shallow witness).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal vcad_meter.sv
+cover: chparam -set MIN_IDLE_WINDOW 4 vcad_meter
+prep -top vcad_meter
+async2sync
+
+[files]
+../rtl/flexheg/vcad_meter.sv

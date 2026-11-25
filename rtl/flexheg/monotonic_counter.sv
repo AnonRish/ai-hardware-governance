@@ -52,14 +52,17 @@ module monotonic_counter #(
   logic          accept_q, reject_q;
   logic [VW-1:0] count;
   logic          grant;
+  logic          burn;     // fuses are written only for a grant outside the functional reset
 
   assign count = count_of(fuse_q);
   assign grant = req_valid && (req_version >= count) && (req_version <= N_MAX);
+  assign burn  = rst_n && grant;
 
+  // rst_n reaches this register only through `burn` (a write enable): the array itself has no reset.
   always_ff @(posedge clk) begin
     if (fuse_sense) begin
       fuse_q <= therm(count_of(fuse_init));
-    end else if (rst_n && grant) begin
+    end else if (burn) begin
       fuse_q <= fuse_q | therm(req_version);  // burns only: 0 -> 1
     end
   end

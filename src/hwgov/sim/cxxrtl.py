@@ -122,16 +122,29 @@ class CxxrtlSimulator:
 
     ``poke`` stages a new value on an input, ``step`` settles combinational logic, and ``tick``
     produces full clock cycles (falling then rising edge) on the configured clock input.
+
+    ``derived_clock_levels``: CXXRTL samples clock edges at the start of ``eval`` and records the previous
+    value of a combinationally derived clock (e.g. a clock gate ``gclk = clk & en``) in ``commit``, so an
+    edge of such a clock, computed during the same ``eval`` as the ``clk`` edge, would be committed without
+    ever being seen. For models with derived clocks every edge therefore runs ``derived_clock_levels`` extra
+    ``eval`` passes before the first ``commit``: the derived edge becomes visible while every register still
+    holds its pre-edge value, so flops on ``clk`` and on the derived clock update simultaneously, exactly as
+    in the synchronous design. (Re-evaluating before a commit is idempotent without derived clocks.)
     """
 
-    def __init__(self, library: Path, clock: str = "clk") -> None:
+    def __init__(self, library: Path, clock: str = "clk", derived_clock_levels: int = 0) -> None:
+        if derived_clock_levels < 0:
+            raise ValueError("derived_clock_levels must be >= 0")
         self._dll = ctypes.CDLL(str(library))
         self._dll.cxxrtl_design_create.restype = ctypes.c_void_p
         self._dll.cxxrtl_create.restype = ctypes.c_void_p
         self._dll.cxxrtl_create.argtypes = [ctypes.c_void_p]
         self._dll.cxxrtl_destroy.argtypes = [ctypes.c_void_p]
+        self._dll.cxxrtl_eval.argtypes = [ctypes.c_void_p]
+        self._dll.cxxrtl_eval.restype = ctypes.c_int
         self._dll.cxxrtl_step.argtypes = [ctypes.c_void_p]
         self._dll.cxxrtl_step.restype = ctypes.c_size_t
+        self._derived_levels = derived_clock_levels
         self._dll.cxxrtl_get_parts.restype = ctypes.POINTER(_CxxrtlObject)
         self._dll.cxxrtl_get_parts.argtypes = [
             ctypes.c_void_p,
@@ -219,11 +232,18 @@ class CxxrtlSimulator:
         """
         for _ in range(cycles):
             self.poke(self._clock, 0)
-            self.step()
+            self._edge()
             self.poke(self._clock, 1)
-            self.step()
+            self._edge()
             self.step()
             self.cycles += 1
+
+    def _edge(self) -> None:
+        if self._handle is None:
+            raise ToolchainError("simulator already closed")
+        for _ in range(self._derived_levels):
+            self._dll.cxxrtl_eval(self._handle)
+        self._dll.cxxrtl_step(self._handle)
 
     def wait_for(self, name: str, value: int = 1, max_cycles: int = 1_000_000) -> int:
         """Tick until ``name == value``; return the number of cycles waited."""

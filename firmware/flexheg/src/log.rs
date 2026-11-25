@@ -33,6 +33,12 @@ pub enum EventKind {
     Bricked = 8,
     /// An operation was rejected (data = error code in byte 0).
     Rejected = 9,
+    /// Annex C lease installed (data = lease body digest).
+    Lease = 10,
+    /// Suspension order applied (data = order body digest).
+    Suspension = 11,
+    /// Hardware receipt countersigned (data = receipt body digest).
+    Receipt = 12,
 }
 
 /// One log entry.

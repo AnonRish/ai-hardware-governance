@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hwgov:vcad-disclosure:v1",
+  "title": "HWGOV-VCAD-DISCLOSURE-v1: biweekly Verified Compute Allocation Disclosure",
+  "description": "Structure of a VCAD disclosure (PAI Step 3) with the extra sections required by the five verification tiers (AIF). Exact rationals are 'numerator/denominator' strings in lowest terms; big integers are decimal strings; binary values are lowercase hex. Semantic rules (sums, signatures, sample recomputation, error budgets, receipts, ZK ledger) are enforced by hwgov.vcad.disclosure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "company", "tier", "period", "allocation", "capabilities_cap", "conversion_ratios", "methodology", "errors", "non_goodharting_statements", "sample", "signatures"],
+  "properties": {
+    "format": {"const": "HWGOV-VCAD-DISCLOSURE-v1"},
+    "company": {"type": "string", "minLength": 1, "maxLength": 200},
+    "tier": {"type": "integer", "minimum": 1, "maximum": 5},
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {"start": {"$ref": "#/$defs/date"}, "end": {"$ref": "#/$defs/date"}}
+    },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["h100e_hours", "shares", "capabilities_share"],
+      "properties": {
+        "h100e_hours": {"$ref": "#/$defs/buckets"},
+        "shares": {"$ref": "#/$defs/buckets"},
+        "capabilities_share": {"$ref": "#/$defs/fraction"}
+      }
+    },
+    "capabilities_cap": {"oneOf": [{"$ref": "#/$defs/fraction"}, {"type": "null"}]},
+    "conversion_ratios": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.-]{1,40}$"},
+      "additionalProperties": {"$ref": "#/$defs/fraction"}
+    },
+    "methodology": {"type": "string", "minLength": 1},
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["possible_mistakes", "unresolved_discrepancies", "error_rate_estimate"],
+      "properties": {
+        "possible_mistakes": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "unresolved_discrepancies": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "error_rate_estimate": {"$ref": "#/$defs/fraction"}
+      }
+    },
+    "non_goodharting_statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["attack", "statement"],
+        "properties": {
+          "attack": {"enum": ["1", "2", "3", "4", "5a", "5b", "6", "7", "8"]},
+          "statement": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beacon", "population_commitment", "seed", "n", "population", "draws", "descriptions"],
+      "properties": {
+        "beacon": {"$ref": "#/$defs/hex32"},
+        "population_commitment": {"$ref": "#/$defs/hex32"},
+        "seed": {"$ref": "#/$defs/hex32"},
+        "n": {"type": "integer", "minimum": 1},
+        "population": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project", "h100e_hours"],
+            "properties": {"project": {"$ref": "#/$defs/id"}, "h100e_hours": {"$ref": "#/$defs/fraction"}}
+          }
+        },
+        "draws": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["summary"],
+            "properties": {
+              "summary": {"type": "string", "minLength": 1},
+              "public_plan": {"type": "string"},
+              "public_report": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["officer", "title", "channel", "statement"],
+      "properties": {
+        "officer": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "channel": {"enum": ["financial_disclosure", "regulatory_filing"]},
+        "statement": {"type": "string", "minLength": 1}
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auditor", "scenario", "access", "checks", "measures_implemented", "error_bound_whole_percent"],
+      "properties": {
+        "auditor": {"type": "string", "minLength": 1},
+        "scenario": {"enum": ["S1", "S2"]},
+        "access": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["employee_level_access", "log_inspection", "job_submission", "classifier_red_teaming"],
+          "properties": {
+            "employee_level_access": {"type": "boolean"},
+            "log_inspection": {"type": "boolean"},
+            "job_submission": {"type": "boolean"},
+            "classifier_red_teaming": {"type": "boolean"}
+          }
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["completeness", "integrity", "classification_accuracy", "goodharting"],
+          "properties": {
+            "completeness": {"$ref": "#/$defs/check"},
+            "integrity": {"$ref": "#/$defs/check"},
+            "classification_accuracy": {"$ref": "#/$defs/check"},
+            "goodharting": {"$ref": "#/$defs/check"}
+          }
+        },
+        "measures_implemented": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1, "maximum": 17}
+        },
+        "error_bound_whole_percent": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receipts"],
+      "properties": {
+        "receipts": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["chip_public_key", "body", "signature"],
+            "properties": {
+              "chip_public_key": {"$ref": "#/$defs/hex32"},
+              "body": {"type": "string", "pattern": "^[0-9a-f]{352}$"},
+              "signature": {"$ref": "#/$defs/hex64"}
+            }
+          }
+        }
+      }
+    },
+    "zk_ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "range_bits", "unit_denominator", "workloads", "openings"],
+      "properties": {
+        "scheme": {"const": "HWGOV-PEDERSEN-ED25519-RANGE-v1"},
+        "range_bits": {"type": "integer", "minimum": 8, "maximum": 128},
+        "unit_denominator": {"type": "integer", "minimum": 1},
+        "workloads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "bucket", "bits"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "bucket": {"$ref": "#/$defs/bucket"},
+              "bits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["C", "c0", "c1", "s0", "s1"],
+                  "properties": {
+                    "C": {"$ref": "#/$defs/hex32"},
+                    "c0": {"$ref": "#/$defs/hex32"},
+                    "c1": {"$ref": "#/$defs/hex32"},
+                    "s0": {"$ref": "#/$defs/hex32"},
+                    "s1": {"$ref": "#/$defs/hex32"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bucket", "total_units", "blinding"],
+            "properties": {
+              "bucket": {"$ref": "#/$defs/bucket"},
+              "total_units": {"$ref": "#/$defs/bigint"},
+              "blinding": {"$ref": "#/$defs/hex32"}
+            }
+          }
+        }
+      }
+    },
+    "signatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["company"],
+      "properties": {
+        "company": {"$ref": "#/$defs/hex64"},
+        "executive": {"$ref": "#/$defs/hex64"},
+        "auditor": {"$ref": "#/$defs/hex64"}
+      }
+    }
+  },
+  "$defs": {
+    "fraction": {"type": "string", "pattern": "^(0|[1-9][0-9]*)/[1-9][0-9]*$"},
+    "bigint": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,80}$"},
+    "hex32": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hex64": {"type": "string", "pattern": "^[0-9a-f]{128}$"},
+    "check": {"enum": ["pass", "fail", "unresolved"]},
+    "bucket": {"enum": ["serving_customers", "trained_on", "safeguard_classifiers", "internal_inference_noncap", "non_capabilities_rnd", "capabilities_rnd", "idle"]},
+    "buckets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["serving_customers", "trained_on", "safeguard_classifiers", "internal_inference_noncap", "non_capabilities_rnd", "capabilities_rnd", "idle"],
+      "properties": {
+        "serving_customers": {"$ref": "#/$defs/fraction"},
+        "trained_on": {"$ref": "#/$defs/fraction"},
+        "safeguard_classifiers": {"$ref": "#/$defs/fraction"},
+        "internal_inference_noncap": {"$ref": "#/$defs/fraction"},
+        "non_capabilities_rnd": {"$ref": "#/$defs/fraction"},
+        "capabilities_rnd": {"$ref": "#/$defs/fraction"},
+        "idle": {"$ref": "#/$defs/fraction"}
+      }
+    }
+  }
+}

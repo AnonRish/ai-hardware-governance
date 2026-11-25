@@ -1,0 +1,136 @@
+{
+  "schema": "hwgov-annexc-protocol",
+  "version": 2,
+  "byte_order": "big-endian",
+  "notes": "Normative cross-layer layouts for Extension A (ARCHITECTURE.md sections 3.1, 9, 10). Python builds its codecs from this file; Rust and the RTL package are checked against it by tests. Offsets are byte offsets from the start of the message body. Version 2 (Gate 3 audit findings 2-3): ACL1 gained not_after, SUS1 gained min_authorization_id.",
+  "enums": {
+    "workload_class": {
+      "EXTERNAL_INFERENCE": 0,
+      "SAFEGUARD_MONITOR": 1,
+      "INTERNAL_INFERENCE_NONCAP": 2,
+      "NARROW_PRODUCT_DEV": 3,
+      "NON_CAP_SAFETY_RND": 4,
+      "CAPABILITIES_RND": 5,
+      "UNKNOWN_OR_AMBIGUOUS": 6,
+      "RESERVED_7": 7
+    },
+    "capabilities_classes": [5, 6, 7],
+    "internal_classes": [2, 3, 4, 5, 6, 7],
+    "safety_carveout_classes": [4],
+    "enforcement_mode": {
+      "LEGACY_QUORUM_BRICK": 0,
+      "ANNEX_C_CYCLE_LEASE": 1,
+      "VCAD_QUOTA_GATED": 2
+    },
+    "key_profile": {
+      "DOMESTIC_STATE": 1,
+      "INTERNATIONAL_AGENCY": 2,
+      "MULTI_PARTY_QUORUM": 3
+    },
+    "lag_policy": {
+      "NONE": 0,
+      "INTERNAL_LAG": 1,
+      "UNIFORM_LAG": 2,
+      "INTERNAL_LAG_SAFETY_CARVEOUT": 3
+    },
+    "suspension_article": {
+      "ART_6_ENFORCEMENT": 6,
+      "ART_7_11_CERTIFICATE_SUSPENSION": 7,
+      "ART_8_EMERGENCY": 8,
+      "ART_16_PROVISIONAL_MEASURE": 16
+    }
+  },
+  "constants": {
+    "replay_window_bits": 64,
+    "workload_classes": 8,
+    "canonical_mode1_workload_mask": 255,
+    "default_min_idle_window_cycles": 16
+  },
+  "kdf": {
+    "salt": "flexheg-kdf-v1",
+    "gate_mac_label": "flexheg/acg-mac",
+    "telemetry_mac_label": "flexheg/vcad-tel",
+    "label_suffix": "boot_counter u64"
+  },
+  "messages": {
+    "ACL1": {
+      "title": "Annex C cycle lease (operating certificate)",
+      "context": "HWGOV-ANNEXC-LEASE-v1",
+      "auth": "ed25519-quorum",
+      "size": 112,
+      "fields": [
+        {"name": "magic", "offset": 0, "size": 4, "type": "magic", "value": "ACL1"},
+        {"name": "target_chip_id", "offset": 4, "size": 32, "type": "bytes"},
+        {"name": "authorization_id", "offset": 36, "size": 8, "type": "u64", "min": 1},
+        {"name": "key_profile", "offset": 44, "size": 1, "type": "u8", "enum": "key_profile"},
+        {"name": "mode", "offset": 45, "size": 1, "type": "u8", "enum": "enforcement_mode", "allowed": [1, 2]},
+        {"name": "workload_mask", "offset": 46, "size": 1, "type": "u8"},
+        {"name": "lag_policy", "offset": 47, "size": 1, "type": "u8", "enum": "lag_policy"},
+        {"name": "allowed_cycles", "offset": 48, "size": 8, "type": "u64", "min": 1},
+        {"name": "cap_quota_cycles", "offset": 56, "size": 8, "type": "u64"},
+        {"name": "cleared_ckpt_digest", "offset": 64, "size": 32, "type": "bytes"},
+        {"name": "ruleset_version", "offset": 96, "size": 4, "type": "u32"},
+        {"name": "min_fw_version", "offset": 100, "size": 4, "type": "u32"},
+        {"name": "not_after", "offset": 104, "size": 8, "type": "u64", "min": 1}
+      ],
+      "constraints": [
+        "cap_quota_cycles <= allowed_cycles",
+        "mode == 1 implies workload_mask == 255 and cap_quota_cycles == allowed_cycles and lag_policy == 0",
+        "the guarantee processor installs the lease, and lets it run, only while its secure clock is < not_after",
+        "authorization_id >= the chip's persisted min_authorization_id (raised by SUS1 orders)"
+      ]
+    },
+    "ACG1": {
+      "title": "Gate programming message, guarantee processor to cycle_auth_gate",
+      "context": null,
+      "auth": "hmac-sha256(K_gate) over bytes [0, 116)",
+      "size": 148,
+      "fields": [
+        {"name": "magic", "offset": 0, "size": 4, "type": "magic", "value": "ACG1"},
+        {"name": "lease", "offset": 4, "size": 112, "type": "message", "message": "ACL1"},
+        {"name": "tag", "offset": 116, "size": 32, "type": "bytes"}
+      ],
+      "mac_input": {"offset": 0, "size": 116}
+    },
+    "SUS1": {
+      "title": "Suspension order (FLI Art. 6, 7.11, 8, 16)",
+      "context": "HWGOV-ANNEXC-SUSPEND-v1",
+      "auth": "ed25519-quorum",
+      "size": 93,
+      "fields": [
+        {"name": "magic", "offset": 0, "size": 4, "type": "magic", "value": "SUS1"},
+        {"name": "target_chip_id", "offset": 4, "size": 32, "type": "bytes"},
+        {"name": "order_id", "offset": 36, "size": 8, "type": "u64", "min": 1},
+        {"name": "article", "offset": 44, "size": 1, "type": "u8", "enum": "suspension_article"},
+        {"name": "issued_at", "offset": 45, "size": 8, "type": "u64"},
+        {"name": "reason_digest", "offset": 53, "size": 32, "type": "bytes"},
+        {"name": "min_authorization_id", "offset": 85, "size": 8, "type": "u64", "min": 1}
+      ],
+      "constraints": [
+        "every lease with authorization_id < min_authorization_id is void on the chip from then on (persisted); the authority sets it to its next unissued ID, so no lease issued before the order can lift it"
+      ]
+    },
+    "RCP1": {
+      "title": "Hardware workload receipt (cumulative meter reading)",
+      "context": "HWGOV-VCAD-RECEIPT-v1",
+      "auth": "hmac-sha256(K_tel) by silicon, then ed25519 by the device attestation key",
+      "size": 176,
+      "fields": [
+        {"name": "magic", "offset": 0, "size": 4, "type": "magic", "value": "RCP1"},
+        {"name": "chip_id", "offset": 4, "size": 32, "type": "bytes"},
+        {"name": "authorization_id", "offset": 36, "size": 8, "type": "u64"},
+        {"name": "receipt_seq", "offset": 44, "size": 8, "type": "u64"},
+        {"name": "ckpt_epoch", "offset": 52, "size": 4, "type": "u32"},
+        {"name": "ckpt_digest", "offset": 56, "size": 32, "type": "bytes"},
+        {"name": "active_cycles", "offset": 88, "size": 64, "type": "u64[8]"},
+        {"name": "whole_chip_idle_cycles", "offset": 152, "size": 8, "type": "u64"},
+        {"name": "stalled_cycles", "offset": 160, "size": 8, "type": "u64"},
+        {"name": "total_cycles", "offset": 168, "size": 8, "type": "u64"}
+      ],
+      "constraints": [
+        "sum(active_cycles) + whole_chip_idle_cycles <= total_cycles",
+        "stalled_cycles <= total_cycles"
+      ]
+    }
+  }
+}

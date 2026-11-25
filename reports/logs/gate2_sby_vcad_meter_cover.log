@@ -1,0 +1,11 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:10 (10)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\vcad_meter_cover\engine_0\trace0.vcd
+summary:   reached cover statement vcad_meter._witness_.cover_cover_vcad_meter_sv_188_604 at vcad_meter.sv:188.7-188.73 step 1
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\vcad_meter_cover\engine_0\trace1.vcd
+summary:   reached cover statement vcad_meter._witness_.cover_cover_vcad_meter_sv_187_601 at vcad_meter.sv:187.7-187.45 step 1
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\vcad_meter_cover\engine_0\trace2.vcd
+summary:   reached cover statement vcad_meter._witness_.cover_cover_vcad_meter_sv_186_600 at vcad_meter.sv:186.7-186.23 step 4
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\vcad_meter_cover\engine_0\trace3.vcd
+summary:   reached cover statement vcad_meter._witness_.cover_cover_vcad_meter_sv_189_612 at vcad_meter.sv:189.7-189.54 step 8

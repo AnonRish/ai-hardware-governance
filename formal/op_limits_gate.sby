@@ -1,0 +1,37 @@
+# MIRI26 VII.4 dynamic operational limits and VII.3 Mandatory Power-Off State.
+#   grants only while running, at an allowed precision, with sufficient FLOP and memory tokens; buckets never
+#   exceed their (clamped) bursts; configuration fail-closed until committed and frozen afterwards; while
+#   powered off there is no power and no grant, ever; the power-off state is entered only on request and left
+#   only by an authenticated resume.
+# prove:      k-induction at the default (production) widths and ceilings.
+# prove_rate: the FLOP-rate conformance observer (granted FLOPs + bucket level <= burst + rate * n over every
+#             interval) at reduced token widths (TW 32, FRAC 4; the bucket arithmetic needs TW >= 31); the same
+#             RTL, only narrower counters.
+# cover:      grant, stall, precision reject, attempted op while off, violations counted, resume.
+
+[tasks]
+prove
+prove_rate
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+prove_rate: mode prove
+prove_rate: depth 3
+cover: mode cover
+cover: depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+prove: read -formal op_limits_gate.sv
+cover: read -formal op_limits_gate.sv
+prove_rate: read -formal -DOP_LIMITS_RATE_OBSERVER op_limits_gate.sv
+prove_rate: chparam -set TW 32 -set FRAC 4 -set CAP_FRATE 4096 -set CAP_MRATE 4096 -set CAP_FBURST 1048576 -set CAP_MBURST 1048576 op_limits_gate
+prep -top op_limits_gate
+async2sync
+
+[files]
+../rtl/interconnect/op_limits_gate.sv

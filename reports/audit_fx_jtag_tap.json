@@ -23,7 +23,7 @@
       "status": "FAIL",
       "findings": [
         {
-          "message": "port tdo is reachable from sensitive state acc_q[0]",
+          "message": "port tdo carries or derives from dyn_result state acc_q[0]",
           "path": [
             "acc_q[0]"
           ]
@@ -47,7 +47,7 @@
           "message": "input x_in drives dyn_result acc_q[0] through a data path",
           "path": [
             "x_in[0]",
-            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_jtag_tap.sv:27$3_Y[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-verification-repo-unify-05601e/rtl/audit_fixtures/fx_jtag_tap.sv:27$3_Y[0]",
             "$procmux$12_Y[0]",
             "$0\\acc_q[15:0][0]",
             "acc_q[0]"

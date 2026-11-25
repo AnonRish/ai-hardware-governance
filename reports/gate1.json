@@ -1,6 +1,6 @@
 {
   "gate": 1,
-  "generated_utc": "2026-11-18T23:53:05+00:00",
+  "generated_utc": "2026-11-25T17:46:55+00:00",
   "environment": {
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0",
@@ -13,9 +13,9 @@
       "name": "slang",
       "command": "pyslang -Weverything (hwgov.eda.lint) on every RTL top",
       "status": "PASS",
-      "summary": "22 tops, 0 errors, 0 warnings",
-      "seconds": 12.5,
-      "started_utc": "2026-11-18T23:44:13+00:00",
+      "summary": "30 tops, 0 errors, 0 warnings",
+      "seconds": 49.9,
+      "started_utc": "2026-11-25T17:14:28+00:00",
       "details": {
         "tops": [
           {
@@ -64,6 +64,54 @@
           },
           {
             "top": "pod_rate_limiter",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "cycle_lease_core",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "cycle_auth_gate",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "vcad_meter",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "vcad_hw_telemetry",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "cycle_guard_top",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "awic_leased_top",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "op_limits_gate",
+            "defines": [],
+            "errors": 0,
+            "warnings": 0
+          },
+          {
+            "top": "link_latency_floor",
             "defines": [],
             "errors": 0,
             "warnings": 0
@@ -161,9 +209,9 @@
       "name": "yosys_generic",
       "command": "yowasp-yosys synth + check -assert + no-latch",
       "status": "PASS",
-      "summary": "17 tops, 0 failing, 0 warnings",
-      "seconds": 369.7,
-      "started_utc": "2026-11-18T23:44:25+00:00",
+      "summary": "25 tops, 0 failing, 0 warnings",
+      "seconds": 1005.2,
+      "started_utc": "2026-11-25T17:15:18+00:00",
       "details": {
         "tops": [
           {
@@ -171,7 +219,7 @@
             "defines": [],
             "ok": true,
             "warnings": 0,
-            "cells": 7774,
+            "cells": 7778,
             "error": ""
           },
           {
@@ -179,7 +227,7 @@
             "defines": [],
             "ok": true,
             "warnings": 0,
-            "cells": 9306,
+            "cells": 9308,
             "error": ""
           },
           {
@@ -187,7 +235,7 @@
             "defines": [],
             "ok": true,
             "warnings": 0,
-            "cells": 54751,
+            "cells": 54793,
             "error": ""
           },
           {
@@ -197,7 +245,7 @@
             ],
             "ok": true,
             "warnings": 0,
-            "cells": 54772,
+            "cells": 54798,
             "error": ""
           },
           {
@@ -205,7 +253,7 @@
             "defines": [],
             "ok": true,
             "warnings": 0,
-            "cells": 28640,
+            "cells": 28726,
             "error": ""
           },
           {
@@ -230,6 +278,70 @@
             "ok": true,
             "warnings": 0,
             "cells": 2312,
+            "error": ""
+          },
+          {
+            "top": "cycle_lease_core",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 6319,
+            "error": ""
+          },
+          {
+            "top": "cycle_auth_gate",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 18626,
+            "error": ""
+          },
+          {
+            "top": "vcad_meter",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 3259,
+            "error": ""
+          },
+          {
+            "top": "vcad_hw_telemetry",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 20003,
+            "error": ""
+          },
+          {
+            "top": "cycle_guard_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 40291,
+            "error": ""
+          },
+          {
+            "top": "awic_leased_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 92525,
+            "error": ""
+          },
+          {
+            "top": "op_limits_gate",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 2737,
+            "error": ""
+          },
+          {
+            "top": "link_latency_floor",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 1113,
             "error": ""
           },
           {
@@ -313,9 +425,9 @@
       "name": "yosys_xilinx",
       "command": "yowasp-yosys synth_xilinx -family xc7",
       "status": "PASS",
-      "summary": "3 tops, 0 failing, 0 warnings",
-      "seconds": 92.5,
-      "started_utc": "2026-11-18T23:50:35+00:00",
+      "summary": "7 tops, 0 failing, 0 warnings",
+      "seconds": 528.4,
+      "started_utc": "2026-11-25T17:32:03+00:00",
       "details": {
         "tops": [
           {
@@ -323,7 +435,7 @@
             "defines": [],
             "ok": true,
             "warnings": 0,
-            "cells": 15678,
+            "cells": 15553,
             "error": ""
           },
           {
@@ -331,7 +443,7 @@
             "defines": [],
             "ok": true,
             "warnings": 0,
-            "cells": 11319,
+            "cells": 11269,
             "error": ""
           },
           {
@@ -340,6 +452,38 @@
             "ok": true,
             "warnings": 0,
             "cells": 1284,
+            "error": ""
+          },
+          {
+            "top": "cycle_auth_gate",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 11339,
+            "error": ""
+          },
+          {
+            "top": "cycle_guard_top",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 23234,
+            "error": ""
+          },
+          {
+            "top": "op_limits_gate",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 1491,
+            "error": ""
+          },
+          {
+            "top": "link_latency_floor",
+            "defines": [],
+            "ok": true,
+            "warnings": 0,
+            "cells": 858,
             "error": ""
           }
         ]
@@ -352,8 +496,8 @@
       "command": "python -m ruff check src tests tools",
       "status": "PASS",
       "summary": "rc=0; All checks passed!",
-      "seconds": 0.2,
-      "started_utc": "2026-11-18T23:52:08+00:00",
+      "seconds": 2.5,
+      "started_utc": "2026-11-25T17:40:51+00:00",
       "details": {
         "returncode": 0
       },
@@ -364,9 +508,9 @@
       "name": "ruff_format",
       "command": "python -m ruff format --check src tests tools",
       "status": "PASS",
-      "summary": "rc=0; 77 files already formatted",
-      "seconds": 0.2,
-      "started_utc": "2026-11-18T23:52:08+00:00",
+      "summary": "rc=0; 129 files already formatted",
+      "seconds": 0.8,
+      "started_utc": "2026-11-25T17:40:54+00:00",
       "details": {
         "returncode": 0
       },
@@ -377,12 +521,12 @@
       "name": "mypy",
       "command": "python -m mypy src tests tools/verify.py",
       "status": "PASS",
-      "summary": "rc=0; 82 files clean",
-      "seconds": 1.0,
-      "started_utc": "2026-11-18T23:52:08+00:00",
+      "summary": "rc=0; 134 files clean",
+      "seconds": 8.2,
+      "started_utc": "2026-11-25T17:40:55+00:00",
       "details": {
         "returncode": 0,
-        "files": 82
+        "files": 134
       },
       "log": "reports/logs/gate1_mypy.log"
     },
@@ -392,8 +536,8 @@
       "command": "cargo build --release",
       "status": "PASS",
       "summary": "rc=0; 0 warnings",
-      "seconds": 0.2,
-      "started_utc": "2026-11-18T23:52:09+00:00",
+      "seconds": 118.2,
+      "started_utc": "2026-11-25T17:41:03+00:00",
       "details": {
         "returncode": 0,
         "warnings": 0
@@ -406,8 +550,8 @@
       "command": "cargo build --release --no-default-features --lib",
       "status": "PASS",
       "summary": "rc=0; 0 warnings",
-      "seconds": 1.3,
-      "started_utc": "2026-11-18T23:52:09+00:00",
+      "seconds": 8.5,
+      "started_utc": "2026-11-25T17:43:01+00:00",
       "details": {
         "returncode": 0,
         "warnings": 0
@@ -420,8 +564,8 @@
       "command": "cargo clippy --all-targets -- -D warnings",
       "status": "PASS",
       "summary": "rc=0; 0 warnings",
-      "seconds": 0.5,
-      "started_utc": "2026-11-18T23:52:11+00:00",
+      "seconds": 79.6,
+      "started_utc": "2026-11-25T17:43:10+00:00",
       "details": {
         "returncode": 0,
         "warnings": 0
@@ -434,8 +578,8 @@
       "command": "cargo fmt --check",
       "status": "PASS",
       "summary": "rc=0; 0 warnings",
-      "seconds": 0.3,
-      "started_utc": "2026-11-18T23:52:11+00:00",
+      "seconds": 4.4,
+      "started_utc": "2026-11-25T17:44:29+00:00",
       "details": {
         "returncode": 0,
         "warnings": 0
@@ -448,8 +592,8 @@
       "command": "cl /std:c11 /W4 /WX netgw/test_tb_core.c netgw/tb_dll.c",
       "status": "PASS",
       "summary": "2 translation units, 0 warnings",
-      "seconds": 7.6,
-      "started_utc": "2026-11-18T23:52:11+00:00",
+      "seconds": 18.6,
+      "started_utc": "2026-11-25T17:44:34+00:00",
       "details": {
         "warnings": 0
       },
@@ -461,8 +605,8 @@
       "command": "openscad --hardwarnings -o <model>.stl + STL validator",
       "status": "PASS",
       "summary": "3/3 models render cleanly as valid solids",
-      "seconds": 41.6,
-      "started_utc": "2026-11-18T23:52:19+00:00",
+      "seconds": 96.8,
+      "started_utc": "2026-11-25T17:44:52+00:00",
       "details": {
         "models": [
           {
@@ -493,8 +637,8 @@
       "command": "kicad-cli sch erc --severity-all + netlist export/compare",
       "status": "PASS",
       "summary": "3/3 schematics clean, 0 ERC violations",
-      "seconds": 4.0,
-      "started_utc": "2026-11-18T23:53:01+00:00",
+      "seconds": 26.2,
+      "started_utc": "2026-11-25T17:46:29+00:00",
       "details": {
         "designs": [
           {

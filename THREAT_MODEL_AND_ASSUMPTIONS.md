@@ -112,4 +112,102 @@ The residual items, which no code change in this repository removes, are:
 
 Offensive tooling, exploit payloads against external systems, side-channel key-extraction attacks and any
 biological or bio-resilience agent design are excluded by design. Side-channel and telemetry work here is
-limited to defensive workload classification and anomaly detection over aggregate signals.
+limited to defensive workload classification and anomaly detection over aggregate signals. FLI Annex A risk
+categories (CBRN, cyber, loss of control, epistemic manipulation) and PAI Supplement C activity tags appear
+only as administrative policy, classification and revocation flags.
+
+---
+
+## 7. Extensions A–D (FLI Draft Articles, MIRI26, Pacing AI / VCAD)
+
+### 7.1 Adversary, unchanged and extended
+
+The §1 adversary stands: a treaty party (or a company backed by its leadership) that controls the data
+centre, every host and the scheduler. The Pacing AI material adds a second, weaker profile that the VCAD
+error budgets are computed for: **Scenario 1** ("plausibly deniable" — no lies to auditors, at most a few
+rogue employees) and **Scenario 2** (a leadership-backed conspiracy of up to ~30 people that lies to auditors
+and tampers with logs) (PAI Supplement A; `specs/vcad_attacks.json`). Neither profile includes large-scale
+fraud by thousands of employees, or a state that physically opens enclosures: the VCAD numbers say nothing
+about those.
+
+### 7.2 MIRI caveats that apply unchanged to the extensions
+
+* **Physical attacks.** The cycle-lease gate, the tamper fuse, the telemetry meters and `op_limits_gate` are
+  RTL proved or simulated *as RTL*. MIRI's caveat that current chips are not designed to resist "advanced
+  physical threats" and its OC5 adversary with physical access (MIRI pp. 11, 40) apply in full: nothing here
+  shows the enclosure, the sensors, the fuse or the guarantee processor survive probing, glitching, laser
+  fault injection or package substitution. The fuse is an environment model in both the proofs and the
+  simulations (`fuse_sense` fed back from `tamper_fuse_burn`), not a characterised device.
+* **Multi-GPU TEE gaps.** Confidential computing "only work[s] on single-GPU setups" (MIRI p. 40, p. 70).
+  The tier-5 disclosure path assumes per-chip receipts countersigned by registered chips; it does not
+  assume, and nothing here provides, an attested multi-GPU TEE. A cluster-level claim is only as good as the
+  per-chip receipts and the chip registry together.
+* **Workload classification is spoofable without code access** (MIRI p. 27/36). This is exactly the
+  semantic half of the demarcation below: silicon meters *declared* classes.
+
+### 7.3 Hardware vs semantic demarcation (ARCHITECTURE §11)
+
+Silicon and firmware **enforce or measure**: authorized cycles per lease (exact stall, chip binding, no
+replay), per-declared-class quotas and masks, active / whole-chip-idle / stalled cycles, the cleared
+checkpoint digest, the tamper response, the power-off state and FLOP/memory/precision caps. Software
+classifiers and institutions **decide**: whether a declared class is truthful, whether a workload is
+capabilities work (Supplement C), whether a checkpoint is old enough (registry timestamps), KYC, ZDR
+screening, certificates, suspensions, tax and the policy values of every cap. A truthful-looking hardware
+receipt for a mislabelled workload is the central residual risk of the whole design; it is what the
+Supplement B measures, re-classification, canaries and sampling exist for, and their combined error is the
+explicit budget in `hwgov.vcad.auditing` (published robust Scenario 2: ~6 % of total compute, which is above
+AIF's ~5 % target).
+
+### 7.4 Component assumptions (extensions)
+
+| Component | Assumes | If the assumption fails |
+|---|---|---|
+| `cycle_auth_gate` / `cycle_lease_core` | `K_gate` reaches the key register only over the in-enclosure bus before `key_lock`; the guarantee processor writes its *persisted* floors (replay high-water mark ≥ every ID it ever accepted, ruleset floor) after every reset — the gate refuses to lock until *some* floor is written, but cannot judge its value; `chip_id_i`, `profile_cfg`, `mode_cfg` are fused straps; `aon_rst_n` is asserted only at battery connection (the always-on tamper latch) | a host that can write the key register or the floor bus could forge or replay leases; a domain that can pulse `aon_rst_n` could clear a tamper latch before the fuse burns |
+| Guarantee-processor lease store (`nvstore`) | non-volatile, inside the secure boundary and rollback-protected (e.g. bound to a monotonic counter), with atomic commits; the secure clock never runs backwards (it bricks otherwise) and is close to the authority's clock for `not_after` | restoring an old record would re-enable consumed leases and lift suspensions; a slow secure clock extends lease validity |
+| `acg1_receiver` | the HMAC engine meets the interface contract the receiver proof assumes (start restarts it; `done` only after the last byte of the current computation; tag zero until done) — checked against `hmac_sha256` by co-simulation, not formally | a stale or premature `done` could make the receiver compare against the wrong value (the non-zero-tag check still refuses the all-zero output of a busy engine) |
+| Suspension line (`suspend_req`) | it is unauthenticated **by design** (fail-safe: it can only stop compute) | an attacker who can assert it causes a denial of service, never extra compute |
+| Workload-class declaration (`wl_class`, `wl_valid`) | supplied by the scheduler, i.e. by the adversary | quotas and meters apply to the *declared* class; mislabelling is caught only by the semantic layer (§7.3) |
+| Deployment-lag checkpoint (`wl_ckpt_digest`) | produced by the weight-authentication unit (for the AWIC: its pinned digest); one cleared checkpoint per lease | a chip without an authenticated-weight path cannot bind work to a checkpoint; a lease clears exactly one model |
+| `vcad_meter` / `vcad_hw_telemetry` | `core_busy` and `exec_en` reflect the datapath; `K_tel` is per-boot and enclosure-internal | idle could be credited for busy silicon only if `core_busy` lies (a design / fab assumption) |
+| `op_limits_gate` | sits on every operation path; `resume_req` is raised only after a verified resume order for this facility that is at most `resume_order_max_age_seconds` old; the power-off latch's `aon_rst_n` is asserted only at battery connection | caps or the power-off state could be bypassed by an unmetered path; a stale or foreign order cannot lift the state |
+| Digital perimeter | the air gap and the passive tap are physical and trustworthy; gateway identity keys are in hardware | traffic could bypass the gateways without appearing on the tap |
+| Auditor log, canaries | the auditor's keys and secrets are not available to the company; canaries are indistinguishable from ordinary jobs | logs could be rewritten consistently; canaries could be recognised and logged honestly while other work is not |
+| ZDR gate | the pre-serve classifier sees every ZDR request; the reference rule classifier is only as good as the serving stack's feature extraction | capabilities use through ZDR is not refused or billed |
+| Randomness beacon (sampling) | published after the period closes and not influenced by the company; the company's population commitment for the period is published (and anchored by the verifier) *before* the beacon pulse; the verifier anchors the company identity | samples could be steered to favourable projects (Gate 3 finding 7 showed grinding through the name and a late population before these anchors) |
+| Verifier anchors (`TrustAnchors`) | registered chips with their opening receipts (commissioning or previous closing), conversion ratios, the audit scenario, officer / auditor keys and beacon values are obtained independently of the disclosure | a verifier that copied any of these from the disclosure would let the prover choose them (finding 6) |
+| ZK ledger (`hwgov.vcad.zk`) | discrete log is hard on edwards25519; SHA-512 behaves as a random oracle (Fiat-Shamir); the prover's implementation is not side-channel hardened (Python integers, not constant-time) | openings could be forged (soundness) or the prover's blinding factors leak to a co-located observer (hiding) |
+| Whitelist verifier | the submitted code is the code that runs (inspectors, supervised data access, reruns); the allowlist names only functions whose behaviour is known | static analysis of one file says nothing about what actually executes; an allowlisted function with hidden side effects is a gap in the list, not in the checker |
+| Authorization server | issuer keys are held by the State / Agency / quorum parties; certificate, tax and disclosure inputs are authentic; the registry's device IDs come from provisioning-time attestation; its clock is the clock `not_after` is checked against | leases could be issued to ineligible providers or for the wrong chip |
+| Policy parameters | the PAI / AIF / MIRI numbers are *estimates* and choices (`specs/vcad_policy_params.json` records which) | error budgets and pacing results inherit their uncertainty |
+
+### 7.5 Residual risks specific to the extensions
+
+* **Declared-class trust.** Silicon cannot tell capabilities R&D from inference (§7.3).
+* **Replay across power cycles** rests on the guarantee processor's rollback-protected store and its restore
+  of the gate floors. The gate enforces that a floor *is* restored (it will not lock otherwise) and the
+  formal proof shows non-replay across any number of resets *given* a floor at least the highest ID ever
+  accepted; it cannot check the value itself. The store's physical anti-rollback binding is a lab item.
+* **The running lease is lost on a power cycle** (fail closed): an operator must request a fresh lease after
+  every power cycle; unused leases die at `not_after` (two renewal periods by default) or at the next
+  suspension order.
+* **Lease validity is wall-clock based** on the guarantee processor's secure clock; a fast-running secure
+  clock only shortens validity, a slow one would lengthen it within the drift the clock source allows.
+* **Gate 3 (red-team) residuals**: the receiver proof abstracts the HMAC engine behind an interface contract
+  (checked by co-simulation, not formally, against `hmac_sha256`); the whitelist verifier is a heuristic
+  (fail-closed, but its allowlist is only as good as the CTB's list); the tier-5 checks are only as good as
+  the verifier's anchors (§7.4).
+* **One cleared checkpoint per lease**: internal work on two different lag-cleared models needs two leases.
+* **Unauthenticated fail-safe lines** (`suspend_req`, `power_off_req`) are denial-of-service vectors by
+  design.
+* **Estimate-based budgets**: the reproduced Supplement A/B tables are the source's expert estimates, not
+  measurements; the robust Scenario 2 bound (~6 %) exceeds the ~5 % target.
+* **Simulation-only perimeter**: the gateway protocol and three-way reconciliation are software; the
+  physical perimeter is a lab item (FOUNDRY_AND_LAB_HANDOFF.md).
+* **Static whitelist checks** bound, but do not prove, run-time behaviour.
+* **Gated-clock simulation**: the AWIC behind the lease is simulated with CXXRTL using one extra evaluation
+  per edge (`derived_clock_levels = 1`) to propagate the derived clock. This relies on CXXRTL's evaluation
+  order (if `gclk` became a buffered or registered net the edge could be sampled late), and it cannot reveal
+  clock-gating timing hazards; clock-gating timing in silicon (ICG cell, skew) is not modelled.
+* **Always-on domains** (the tamper latch in `cycle_lease_core`, the power-off latch in `op_limits_gate`) are
+  modelled as flops on a separate reset that is asserted once; the battery, its supervision and the
+  domain's isolation from the functional reset tree are physical-design items.

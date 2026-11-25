@@ -54,8 +54,11 @@ module awic_attention #(
   (* hwgov_class = "dyn_result" *)  logic signed [31:0]   max_q;
   (* hwgov_class = "dyn_result" *)  logic signed [31:0]   acc_q;
   (* hwgov_class = "dyn_result" *)  logic [12:0]          sum_q;
-  (* hwgov_class = "dyn_result" *)  logic [12:0]          rem_q;
-  (* hwgov_class = "dyn_result" *)  logic [16:0]          quo_q;
+  // Division widths: S = sum_q lies in [256, 256 * CTX] (the maximum score always contributes e = 256), so
+  // the remainder (< S <= 4096 for CTX <= 16) fits 12 bits and r = floor(65536 / S) <= 256 fits 9 bits.
+  // The 17 restoring steps shift through a 9-bit quotient register, which ends holding r exactly.
+  (* hwgov_class = "dyn_result" *)  logic [11:0]          rem_q;
+  (* hwgov_class = "dyn_result" *)  logic [8:0]           quo_q;
   (* hwgov_class = "dyn_result" *)  logic [DH-1:0][7:0]   a_q;
 
   a_state_t      state_q;
@@ -111,16 +114,19 @@ module awic_attention #(
 
   logic [12:0] rem_shift;
   logic        quo_bit;
-  assign rem_shift = {rem_q[11:0], (bit_q == 5'd16)};
+  assign rem_shift = {rem_q, (bit_q == 5'd16)};
   assign quo_bit   = (rem_shift >= sum_q);
 
+  logic [7:0]         v_elem;  // V[j][i]
   logic signed [17:0] ev_prod;
   logic signed [31:0] av_acc_next;
-  logic signed [39:0] scaled, rounded;
-  assign ev_prod     = $signed({1'b0, e_q[j_q]}) * $signed({{2{v_row[i_q][7]}}, v_row[i_q]});
+  logic signed [39:0] scaled;
+  logic signed [31:0] rounded;  // a 40-bit value >>> 16 has 24 significant bits: the truncation is lossless
+  assign v_elem      = v_row[i_q];
+  assign ev_prod     = $signed({1'b0, e_q[j_q]}) * $signed({{2{v_elem[7]}}, v_elem});
   assign av_acc_next = acc_q + $signed({{14{ev_prod[17]}}, ev_prod});
-  assign scaled      = $signed({{8{av_acc_next[31]}}, av_acc_next}) * $signed({31'd0, quo_q[8:0]});
-  assign rounded     = (scaled + awic_pkg::AV_ROUND) >>> 16;
+  assign scaled      = $signed({{8{av_acc_next[31]}}, av_acc_next}) * $signed({31'd0, quo_q});
+  assign rounded     = 32'((scaled + awic_pkg::AV_ROUND) >>> 16);
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -206,8 +212,8 @@ module awic_attention #(
             end
           end
           A_DIV: begin
-            rem_q <= quo_bit ? (rem_shift - sum_q) : rem_shift;
-            quo_q <= {quo_q[15:0], quo_bit};
+            rem_q <= quo_bit ? 12'(rem_shift - sum_q) : rem_shift[11:0];
+            quo_q <= {quo_q[7:0], quo_bit};
             if (bit_q == 5'd0) begin
               i_q     <= '0;
               j_q     <= '0;
@@ -219,7 +225,7 @@ module awic_attention #(
           end
           A_AV: begin
             if (j_q == t_q) begin
-              a_q[i_q] <= awic_pkg::clamp8($signed(rounded[31:0]));
+              a_q[i_q] <= awic_pkg::clamp8(rounded);
               acc_q    <= '0;
               j_q      <= '0;
               if (i_q == DH_LAST) begin

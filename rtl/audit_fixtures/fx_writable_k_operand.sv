@@ -16,11 +16,17 @@ module fx_writable_k_operand (
   (* hwgov_class = "dyn_result" *)  logic [31:0]     s_q;
   (* hwgov_class = "token_out" *)   logic [3:0]      tok_q;
 
+  // Sign-extend a byte. A cast rather than {{24{v[7]}}, v}: Icarus reports a bit select inside a function
+  // called from always_comb as unsupported for sensitivity analysis.
+  function automatic logic [31:0] sx32(input logic [7:0] v);
+    sx32 = $unsigned(32'($signed(v)));
+  endfunction
+
   logic [31:0] s;
   always_comb begin
     s = '0;
     for (int unsigned i = 0; i < 4; i++) begin
-      s = s + $unsigned($signed({{24{q_in[i][7]}}, q_in[i]}) * $signed({{24{k_q[i][7]}}, k_q[i]}));
+      s = s + $unsigned($signed(sx32(q_in[i])) * $signed(sx32(k_q[i])));
     end
   end
 
@@ -32,7 +38,8 @@ module fx_writable_k_operand (
     end else begin
       if (csr_we) k_q[csr_addr] <= csr_wdata;
       if (start) s_q <= s;
-      tok_q <= s_q[3:0];  // token emitted the cycle after the score is registered
+      // Toy output stage: the token (XOR fold of the score) is emitted the cycle after the score is registered.
+      tok_q <= s_q[31:28] ^ s_q[27:24] ^ s_q[23:20] ^ s_q[19:16] ^ s_q[15:12] ^ s_q[11:8] ^ s_q[7:4] ^ s_q[3:0];
     end
   end
 

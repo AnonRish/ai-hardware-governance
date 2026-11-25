@@ -1,0 +1,38 @@
+# Annex C cycle-lease core (the safety core of cycle_auth_gate). The ACG1 receiver is abstracted away: every
+# rx_* input (parsed fields, format_ok, tag_ok, rx_valid) is unconstrained, so the properties hold for every
+# message the receiver could ever present, whatever the MAC outcome. The physical tamper fuse is modelled as a
+# never-resetting register sensed back through fuse_sense.
+#   (a) compute_en only with lease cycles left, never while / after being fused; exactly allowed_cycles
+#       enabled cycles per accepted lease (shadow counter), zero trailing ops after the last one;
+#   (b) tamper_fused never falls (also across resets) and rises only after tamper_trip;
+#   (c) a symbolic authorization ID is accepted at most once (auth_replay_window);
+#   (d) cap_compute_en / exec_en never assert with a zero capabilities quota or outside the workload mask,
+#       and respect the deployment-lag checkpoint policy.
+# prove: k-induction at the production replay window (64). cover: non-vacuity witnesses (lease accept,
+# compute, exact stall, renewal after expiry, recovery after suspension, seamless renewal, fuse after compute,
+# quota exhausted while serving continues, replay refused, wrong chip refused).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 14
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal cycle_auth_pkg.sv
+read -formal auth_replay_window.sv
+read -formal cycle_lease_core.sv
+prep -top cycle_lease_core
+async2sync
+
+[files]
+../rtl/flexheg/cycle_auth_pkg.sv
+../rtl/flexheg/auth_replay_window.sv
+../rtl/flexheg/cycle_lease_core.sv

@@ -1,5 +1,13 @@
-== awic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\awic_top-xilinx-01599314\synth.log
+== awic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\awic_top-xilinx-01599314\synth.log
 
-== hwic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_top-xilinx-01599314\synth.log
+== hwic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\hwic_top-xilinx-01599314\synth.log
 
-== pod_rate_limiter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\pod_rate_limiter-xilinx-01599314\synth.log
+== pod_rate_limiter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\pod_rate_limiter-xilinx-01599314\synth.log
+
+== cycle_auth_gate [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\cycle_auth_gate-xilinx-01599314\synth.log
+
+== cycle_guard_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\cycle_guard_top-xilinx-01599314\synth.log
+
+== op_limits_gate [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\op_limits_gate-xilinx-01599314\synth.log
+
+== link_latency_floor [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\synth\link_latency_floor-xilinx-01599314\synth.log

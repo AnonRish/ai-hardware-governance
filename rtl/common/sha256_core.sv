@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// sha256_core â€” iterative FIPS 180-4 SHA-256 compression function, one round per clock cycle.
+// sha256_core — iterative FIPS 180-4 SHA-256 compression function, one round per clock cycle.
 //
 // A `start` pulse loads chaining value `h_in` and message block `block` (word W0 in
 // block[511:480]) and restarts the core even if a compression is in flight. Exactly 64 cycles later
@@ -17,7 +17,7 @@ module sha256_core (
 );
 
   // ---------------------------------------------------------------------------------------------
-  // Round constants K[0..63] (FIPS 180-4 Â§4.2.2)
+  // Round constants K[0..63] (FIPS 180-4 §4.2.2)
   // ---------------------------------------------------------------------------------------------
   function automatic logic [31:0] k_const(input logic [5:0] idx);
     logic [31:0] k;
@@ -77,15 +77,13 @@ module sha256_core (
   // Combinational round function (uses W_t = w_q[0], K_t = k_const(round_q)).
   logic [31:0] ch, maj, t1, t2, w_next;
   logic [31:0] a_n, e_n;
-  always_comb begin
-    ch     = (e_q & f_q) ^ (~e_q & g_q);
-    maj    = (a_q & b_q) ^ (a_q & c_q) ^ (b_q & c_q);
-    t1     = h_q + big_sigma1(e_q) + ch + k_const(round_q) + w_q[0];
-    t2     = big_sigma0(a_q) + maj;
-    a_n    = t1 + t2;
-    e_n    = d_q + t1;
-    w_next = small_sigma1(w_q[14]) + w_q[9] + small_sigma0(w_q[1]) + w_q[0];
-  end
+  assign ch     = (e_q & f_q) ^ (~e_q & g_q);
+  assign maj    = (a_q & b_q) ^ (a_q & c_q) ^ (b_q & c_q);
+  assign t1     = h_q + big_sigma1(e_q) + ch + k_const(round_q) + w_q[0];
+  assign t2     = big_sigma0(a_q) + maj;
+  assign a_n    = t1 + t2;
+  assign e_n    = d_q + t1;
+  assign w_next = small_sigma1(w_q[14]) + w_q[9] + small_sigma0(w_q[1]) + w_q[0];
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin

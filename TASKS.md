@@ -112,3 +112,110 @@ external tool/environment limit (logged in `VERIFICATION_REPORT.md`).
 - [x] `THREAT_MODEL_AND_ASSUMPTIONS.md` (adversary, MIRI caveats with page references, component
       assumptions, residual risks), `FOUNDRY_AND_LAB_HANDOFF.md`
 - [x] `VERIFICATION_REPORT.md` (§1–§6 from observed results, incl. status matrix), `EXECUTIVE_BRIEF.md`
+
+---
+
+# Extensions A–D (FLI Draft Articles, MIRI26, Pacing AI / VCAD) — started 2026-11-19
+
+## Phase 9 — Phase 0 for the extensions: inspection, live sources, reconciliation
+- [x] Re-inspect toolchain (`which verilator iverilog yosys sby z3 boolector bitwuzla cargo pytest mypy ruff
+      kicad-cli openscad playwright`) on Windows and WSL; record in ARCHITECTURE §1
+- [x] Baseline Modules 1–4 before any change: pytest **227 passed / 1 failed** in a fresh Windows worktree —
+      the failure (`test_hwic.py::test_generation_is_deterministic_and_committed`) was CRLF conversion of the
+      committed LF generated RTL (`core.autocrlf=true`, no `.gitattributes`); fixed with `.gitattributes`
+      (`* text=auto eol=lf`) and a lossless re-normalisation → 228/228; `cargo test` 17/17
+- [x] Fixed a pre-existing hygiene bug: the KiCad check overwrote the committed `.net` snapshots (absolute path +
+      timestamp churn) on every run; the snapshot is now refreshed only when connectivity changes
+- [x] Read FLI (Annexes A, B.1, B.2, C.1, C.2 + commentary; Art. 3–8, 10, 13, 16); MIRI26 is **not** in `docs/`
+      (`bill.pdf` is a different document) — read arXiv:2511.10783v3 HTML instead
+- [x] Fetch PAI (all supplements and appendices are server-rendered) and AIF; record URL, UTC time, HTTP status,
+      bytes, SHA-256 in `docs/fetched/README.md`; structured extractions (no verbatim copies) in `docs/fetched/`;
+      Supplement B measure × attack matrix extracted from the figure's SVG data attributes (40 cells + 2 "all")
+- [x] Log unresolvable items under `[REQUIRES_SOURCE_INSPECTION]` (CoT-informativeness definition, client-side
+      JS views, MIRI26 page numbers, a summariser claim about a second model run that is not in the page text)
+- [x] ARCHITECTURE §9–§15: Mode Reconciliation Matrix, cross-layer schema, demarcation boundary, Extensions A–D
+
+## Phase 10 — Cross-layer schema and golden vectors
+- [x] `specs/protocol_schema.json` (ACL1, ACG1, SUS1, RCP1 + enums + HKDF labels)
+- [x] `hwgov.annexc.schema` (schema-driven codecs) + `hwgov.annexc.golden` (deterministic vectors, `.json` + `.txt`)
+- [x] Consistency tests: Python ↔ schema, Rust ↔ `protocol_layout.txt`, RTL packages ↔ schema (schema +
+      protocol tests 12 passed; Rust `golden_vectors` tests passed; golden ACG1 messages verify in silicon)
+
+## Phase 11 — Extension A: RTL
+- [x] `cycle_auth_pkg`, `acg1_pkg`, `rcp1_pkg`, `auth_replay_window`, `acg1_receiver`, `cycle_lease_core`,
+      `cycle_auth_gate`, `vcad_meter`, `vcad_hw_telemetry`, `cycle_guard_top`, `awic_leased_top` — slang 0/0
+      (Yosys generic / xc7: recorded in the Gate 1 run, `VERIFICATION_REPORT.md` §7)
+- [x] SBY `cycle_lease_core` prove (k-induction, 36 s) + cover: properties (a)–(d) + 10 non-vacuous covers
+- [x] SBY `vcad_meter` prove (k-induction at 64-bit width, ~5 min) + cover: property (e), monotonic / no-wrap
+      meters and the partition theorem Σ active + idle ≤ total (the first two formulations timed out; the
+      direct 9-term sum is carried by formal-only running partial sums — ARCHITECTURE §9.6)
+- [x] Python bit-exact twin (`hwgov.annexc.gate_model`) + CXXRTL co-sim incl. randomized lockstep (18 passed)
+
+## Phase 12 — Extension A: firmware + end-to-end
+- [x] Rust `lease`, `replay`, `receipt`, `flops` (u128) modules + `EnforcementMode` + simulator commands;
+      clippy -D warnings, fmt (cargo test 30 passed in development; final counts in the Gate 2 run)
+- [x] Python harness tests for all three modes (16 passed; legacy tests #1–#9 unchanged)
+- [x] End-to-end: Python-signed ACL1 → Rust firmware → ACG1 → CXXRTL `cycle_guard_top` / `awic_leased_top`
+      → RCP1 receipt → firmware countersignature → Python verification (3 passed). Found and fixed on the way:
+      two test-harness bugs (golden model recomputed every cycle; batch ticket not held until `tk_ready`) and
+      a simulator modelling gap (CXXRTL lost the derived `gclk` edges → `derived_clock_levels`)
+
+## Phase 13 — Extension B
+- [x] CCC/TPP classifier + admission controller; `op_limits_gate` RTL + twin + SBY (prove, prove_rate,
+      cover) + lockstep co-sim; power-off policy + quorum resume orders; `link_latency_floor` (VII.4(a)
+      latency) RTL + twin + SBY prove/cover + lockstep co-sim
+- [x] Annex B.2 digital perimeter, auditor-managed log, canary channel, ZDR gate, deployment-lag gate
+
+## Phase 14 — Extension C
+- [x] Registry (120/90-day, staged consolidation, 14-day transfers, destruction certificates, 700 W screening)
+- [x] FLOP tiers (exact ints) + AI Technique Whitelist AST/config verifier
+- [x] Authorization server (certificate, suspensions, tax, VCAD gate for capabilities-capable leases only,
+      IV.2 approvals + whitelist, exact pooled quota, authority-chosen lag checkpoint)
+
+## Phase 15 — Extension D
+- [x] VCAD accounting DB, H100e aggregation (PAI appendix example exact: 595,941,600 H100e-h, 64/2/19/4/4/7 %),
+      reconciliation, scoping
+- [x] Supplement C classifier; biweekly disclosures + 5 tier validators (tier 5: receipts + ZK ledger);
+      beacon-seeded compute-weighted N-project sampling
+- [x] Two-tier auditing engine (attacks 1–8, measures 1–17, Scenario 1/2 tables exact)
+- [x] Pacing / overhang / Cobb-Douglas / deployment-lag simulator incl. conditional (safety-case) caps
+
+## Phase 16 — Gates, red team, dossier
+- [x] Gate runner: new tops, formal jobs, adversarial items 10–24 (176 test references across items 1–24,
+      all resolving); `scripts/verify_all.sh`
+- [x] Independent fresh-context red-team audit of Extensions A–D (Gate 3): 18 findings, two critical —
+      `reports/redteam_extensions_findings.md`
+- [x] Fix every finding, each with regression tests (finding 1 first reproduced against the unfixed RTL: a
+      zero-tag ACG1 forgery accepted on a stale MAC completion in CXXRTL, and a BMC counterexample):
+  - [x] receiver MAC freshness + `formal/acg1_receiver.sby` (prove + cover)
+  - [x] persisted anti-replay / suspension / ruleset state (`nvstore`, write-ahead), schema v2 (`ACL1.not_after`,
+        `SUS1.min_authorization_id`), gate floor interlock, cross-reset non-replay proof
+  - [x] per-chip lease rate + validity, registry device IDs, suspension revocation floor (stockpiling, chip
+        binding, pool pumping)
+  - [x] tier-5 anchors (every chip, opening receipts, ratios), pre-beacon population commitment, verifier
+        scenario, ZK opening ranges
+  - [x] always-on tamper and power-off latches (`aon_rst_n`), `power_enable` only when configured, resume
+        orders bound to facility and age
+  - [x] fail-closed whitelist allowlist, CCC aggregate per component, exact-set admission, thresholds as
+        parameters, duplicate authority keys refused, enum range checks, stray files removed, doc fixes
+- [x] Gate 1 and Gate 2 from scratch after the final edit (`scripts/verify_all.sh`, 2026-11-20, 2 h 20 min,
+      exit 0): Gate 1 13/13 (0 errors, 0 warnings), Gate 2 28/28 (pytest 483 passed, cargo test 33, native
+      C 29, 24 SBY tasks PASS, adversarial 24/24); Verilator / Icarus `[UNEXECUTED_OFFLINE]`
+- [x] Update ARCHITECTURE, THREAT_MODEL_AND_ASSUMPTIONS, FOUNDRY_AND_LAB_HANDOFF for the fixes
+- [x] VERIFICATION_REPORT §8 and EXECUTIVE_BRIEF with the final run's numbers
+
+## Phase 17 — Lint+ with Verilator and Icarus (2026-11-25)
+- [x] Install Verilator 5.032 and Icarus Verilog 12.0 in WSL Ubuntu (user-approved)
+- [x] Fix the Lint+ step of `verify_all.sh`: drop the invalid `-Werror`, pass `--top-module` as two arguments,
+      lint the same 30 tops as slang by index (so `AWIC_DFT_BUILD` is included), fail on any output
+      (`verilator --quiet`; Icarus "sorry" notes exit 0), keep per-top logs
+- [x] Fix every finding without changing behaviour: unused bits (`sha256_stream`, `awic_batch_gate`,
+      `awic_attention`), synchronous and asynchronous use of one reset (`monotonic_counter`), index width
+      (`link_latency_floor`), an Icarus elaboration error and sensitivity notes (`awic_attention`,
+      `sha256_core`, `sha256_stream`, `awic_batch_gate`, `cycle_lease_core`), and the audit fixtures
+- [x] Regenerate `reports/audit_*.json` (new netlist statistics; the committed files also predated the
+      current auditor's finding wording)
+- [x] `scripts/verify_all.sh` from scratch after the last edit, with `HWGOV_REQUIRE_VERILATOR=1`
+      (2026-11-25, 1 h 52 min, exit 0): Gate 1 13/13, Lint+ 60/60 runs with no output, Gate 2 28/28
+      (pytest 483 passed, cargo test 33, native C 29, 24 SBY tasks PASS, adversarial 24/24)
+- [x] VERIFICATION_REPORT §8.1–§8.4 and EXECUTIVE_BRIEF with that run's numbers

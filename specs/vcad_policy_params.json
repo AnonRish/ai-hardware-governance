@@ -1,0 +1,51 @@
+{
+  "schema": "hwgov-vcad-policy-params",
+  "version": 1,
+  "note": "Every value here is a configurable policy or simulation parameter, not a physical invariant. 'source' points at docs/fetched/*.md anchors; 'choice' marks values that are this repository's defaults where no source fixes a number. Rationals are decimal strings.",
+  "parameters": {
+    "capabilities_cap_fraction": {"value": "0.20", "source": "PAI Supplement A: errors measured against a 20% cap", "configurable": true},
+    "headline_cap_fraction": {"value": "0.15", "source": "AIF headline: 15% cap from Jan 2027 ~ one-year delay", "configurable": true},
+    "baseline_capabilities_fraction": {"value": "0.75", "source": "AIF: ~75% of compute on capabilities R&D at a leading company today", "configurable": true},
+    "robust_error_fraction": {"value": "0.06", "source": "PAI Supplement B: ~6% under Scenario 2 with robust auditing", "configurable": true},
+    "cobb_douglas_alpha_range": {"value": ["0.4", "0.6"], "source": "AIF footnote 3", "configurable": true},
+    "cobb_douglas_alpha_central": {"value": "0.5", "source": "AIF footnote 3 (3^0.5 = 1.73x)", "configurable": true},
+    "disclosure_period_days": {"value": 14, "source": "PAI Step 3: e.g. every two weeks", "configurable": true},
+    "sampled_projects_n": {"value": 30, "source": "PAI Step 3: N (e.g. 30)", "configurable": true},
+    "robust_published_projects_n": {"value": 100, "source": "PAI Supplement B measure 2: e.g. 100 compute-weighted projects", "configurable": true},
+    "large_customer_fraction": {"value": "0.01", "source": "PAI appendix A3: >1% of total AI-company compute", "configurable": true},
+    "zdr_inference_fraction": {"value": "0.30", "source": "PAI appendix A2: perhaps 30% of inference", "configurable": true},
+    "h100_power_watts": {"value": 700, "source": "MIRI26 App. D.3", "configurable": true},
+    "h100_idle_power_watts": {"value": 70, "source": "choice: ~10% of the 700 W board power for an idle H100 (no source gives a number; Gate 3 audit finding 16)", "configurable": true},
+    "power_reconciliation_tolerance": {"value": "0.20", "source": "PAI Supplement B row 2 (S2): power monitoring with a 20% error margin", "configurable": true},
+    "capacity_completeness_tolerance": {"value": "0.01", "source": "choice: PAI 3.1 completeness check flags more than 1% of contracted chip-hours unaccounted for (Gate 3 audit finding 16)", "configurable": true},
+    "benchmark_replay_tolerance": {"value": "0.10", "source": "choice: PAI Supplement B measures 11/12 replay flags a workload replaying >10% cheaper than reported (Gate 3 audit finding 16)", "configurable": true},
+    "pue_default": {"value": "1.2", "source": "choice", "configurable": true},
+    "training_run_cap_fraction": {"value": "0.10", "source": "PAI Supplement D attack 8 mitigation", "configurable": true},
+    "deployment_lag_days": {"value": 182, "source": "PAI Supplement D: N months; the carve-out example uses six months (182 days chosen)", "configurable": true},
+    "certificate_validity_days": {"value": 183, "source": "FLI Art. 7.4: renewed every six months (183 days chosen)", "configurable": true},
+    "min_ai_gains_tax_bps": {"value": 500, "source": "FLI Art. 10.4: at least five percent", "configurable": false},
+    "lease_renewal_seconds": {"value": 300, "source": "FLI Annex C: renewed periodically (potentially every few minutes); 5 minutes chosen", "configurable": true},
+    "lease_validity_seconds": {"value": 600, "source": "choice: ACL1 not_after = issue time + two renewal periods, so an unused (stockpiled) lease is dead 10 minutes after issuance (Gate 3 audit finding 3)", "configurable": true},
+    "chip_clock_hz": {"value": 1000000000, "source": "choice (reference clock for cycle budgets)", "configurable": true},
+    "min_idle_window_cycles": {"value": 16, "source": "PAI Supplement C: idle for a non-negligible time; 16 cycles chosen for the reference RTL", "configurable": true},
+    "registry_baseline_days": {"value": 120, "source": "MIRI26 Art. V.3 / V.5", "configurable": false},
+    "registry_update_days": {"value": 90, "source": "MIRI26 Art. V.5", "configurable": false},
+    "transfer_notice_days": {"value": 14, "source": "MIRI26 Art. V.6", "configurable": false},
+    "emergency_notice_hours": {"value": 24, "source": "MIRI26 Art. V.6 says 'as soon as practicable'; 24 h chosen", "configurable": true},
+    "verification_confidence_power_off_threshold": {"value": "0.90", "source": "MIRI26 Art. VII.3 (no number given); 0.90 chosen", "configurable": true},
+    "resume_order_max_age_seconds": {"value": 3600, "source": "choice: a CTB resume order (MIRI26 Art. VII.3) is acted on at most one hour after issue, so a stale order cannot be replayed (Gate 3 audit finding 9)", "configurable": true},
+    "algorithmic_progress_per_year": {"value": ["3", "30"], "source": "AIF: 3x-30x per year (range of estimates)", "configurable": true},
+    "compute_growth_per_year": {"value": "5", "source": "AIF: ~5x per year", "configurable": true},
+    "disclosure_trust_target_fraction": {"value": "0.05", "source": "AIF verification tiers: disclosures trusted within ~5% of total compute", "configurable": true},
+    "hardware_reconciliation_tolerance": {"value": "0.01", "source": "choice (tier-5 receipt vs disclosure reconciliation, fraction of disclosed total)", "configurable": true},
+    "zk_range_bits": {"value": 64, "source": "choice (range-proof width for committed per-workload H100e-chip-second units)", "configurable": true}
+  },
+  "chip_conversion_ratios": {
+    "source": "PAI appendix A1 worked example (published per company; illustrative)",
+    "ratios": {"H100": "1", "GB200": "2.5", "TPUv7": "2.33", "Trainium2": "0.66"}
+  },
+  "reference_trajectories": {
+    "source": "AIF 'how much slowdown' section; AI Futures Model runs, quoted as reference data only (not reproduced here)",
+    "modified_model": {"sar_no_pacing": "2027-08", "ted_ai_no_pacing": "2027-10", "sar_delay_months": 4, "ted_ai_delay_months": 5, "milestone_rate_slowdown": "0.24"}
+  }
+}

@@ -1,9 +1,9 @@
-summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:04 (4)
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:13 (13)
 summary: Elapsed process time unvailable on Windows
 summary: engine_0 (smtbmc z3) returned pass
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\flexheg_zeroize_fsm_cover\engine_0\trace0.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\flexheg_zeroize_fsm_cover\engine_0\trace0.vcd
 summary:   reached cover statement flexheg_zeroize_fsm._witness_.cover_cover_flexheg_zeroize_fsm_sv_148_245 at flexheg_zeroize_fsm.sv:148.7-148.27 step 3
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\flexheg_zeroize_fsm_cover\engine_0\trace1.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\flexheg_zeroize_fsm_cover\engine_0\trace1.vcd
 summary:   reached cover statement flexheg_zeroize_fsm._witness_.cover_cover_flexheg_zeroize_fsm_sv_150_249 at flexheg_zeroize_fsm.sv:150.7-150.51 step 4
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\flexheg_zeroize_fsm_cover\engine_0\trace2.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\flexheg_zeroize_fsm_cover\engine_0\trace2.vcd
 summary:   reached cover statement flexheg_zeroize_fsm._witness_.cover_cover_flexheg_zeroize_fsm_sv_149_246 at flexheg_zeroize_fsm.sv:149.7-149.51 step 8

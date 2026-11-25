@@ -1,11 +1,11 @@
 == compliance_bus_opto
 Found 0 violations
-Saved ERC Report to C:/Users/USER/Desktop/ai-hardware-governance/build/kicad/compliance_bus_opto_erc.json
+Saved ERC Report to C:/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-verification-repo-unify-05601e/build/kicad/compliance_bus_opto_erc.json
 
 == power_isolation_guard
 Found 0 violations
-Saved ERC Report to C:/Users/USER/Desktop/ai-hardware-governance/build/kicad/power_isolation_guard_erc.json
+Saved ERC Report to C:/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-verification-repo-unify-05601e/build/kicad/power_isolation_guard_erc.json
 
 == tamper_mesh_monitor
 Found 0 violations
-Saved ERC Report to C:/Users/USER/Desktop/ai-hardware-governance/build/kicad/tamper_mesh_monitor_erc.json
+Saved ERC Report to C:/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-verification-repo-unify-05601e/build/kicad/tamper_mesh_monitor_erc.json

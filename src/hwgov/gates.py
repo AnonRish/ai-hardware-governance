@@ -6,7 +6,8 @@ top, Yosys generic + Xilinx 7-series synthesis, ruff check, ruff format --check,
 --hardwarnings renders + STL validation, kicad-cli ERC + netlist match.
 
 Gate 2 — simulation, formal and adversarial negatives: pytest (all suites, JUnit XML), cargo test, the native
-C self-test, every SymbiYosys task, and the adversarial checklist 1-9 mapped onto the observed results.
+C self-test, every SymbiYosys task, and the adversarial checklist (items 1-9 for Modules 1-4, 10-20 for
+Extensions A-D, 21-24 for rules found in Phase 0) mapped onto the observed results.
 
 Writes ``reports/gate<N>.json`` (command, exit status, parsed counts, duration, UTC timestamp per check) and
 ``reports/gate<N>.md``; full tool output goes to ``reports/logs/``. A check is PASS only when the tool's own
@@ -159,6 +160,361 @@ ADVERSARIAL: dict[int, tuple[str, list[TestRef], list[str]]] = {
         [],
     ),
 }
+
+_EA, _EB = "tests.ext_a_cycle_auth", "tests.ext_b_perimeter"
+_EC, _ED = "tests.ext_c_treaty", "tests.ext_d_vcad"
+_RTL_A, _FW_A, _E2E = f"{_EA}.test_rtl_cycle_auth", f"{_EA}.test_firmware_annexc", f"{_EA}.test_e2e_annexc"
+
+
+def _all(module: str, *names: str) -> list[TestRef]:
+    return [(module, name) for name in names]
+
+
+# Extensions A-D (user specification items 10-20, plus 21-24 for rules found in Phase 0).
+ADVERSARIAL.update(
+    {
+        10: (
+            (
+                "Exact-cycle stall (N cycles, then zero trailing ops), replayed authorization_id and "
+                "wrong target_chip_id rejected, clean renewal recovery; no forged ACG1 is accepted on a "
+                "stale MAC completion; used leases stay dead across power cycles (persisted window, gate "
+                "floors)"
+            ),
+            [
+                *_all(
+                    _RTL_A,
+                    "test_exact_cycle_stall_with_zero_trailing_ops",
+                    "test_replay_wrong_chip_bad_mac_rejected_and_renewal_recovers",
+                    "test_renewal_while_running_replaces_the_lease",
+                    "test_randomized_lockstep_core_matches_twin",
+                    "test_gate_refuses_to_lock_until_the_persisted_floors_are_restored",
+                    "test_abandoned_mac_completion_never_validates_the_next_message",
+                    "test_abort_on_the_last_tag_byte_does_not_swallow_the_next_message",
+                ),
+                *_all(
+                    _FW_A,
+                    "test_lease_grants_exactly_n_cycles_then_suspends_reversibly",
+                    "test_lease_rejections",
+                    "test_power_cycle_never_revives_a_consumed_lease_or_an_old_ruleset",
+                    "test_lease_validity_end_on_the_secure_clock",
+                    "test_store_failure_releases_no_gate_message_and_suspensions_fail_safe",
+                ),
+                *_all(
+                    _E2E,
+                    "test_signed_lease_to_silicon_to_signed_receipt",
+                    "test_awic_freezes_exactly_when_the_lease_runs_out_and_resumes_on_renewal",
+                    "test_power_cycling_processor_and_gate_keeps_every_used_lease_dead",
+                ),
+                (f"{_EA}.test_protocol", "test_replay_window_matches_a_naive_reference"),
+            ],
+            [
+                "cycle_lease_core:prove",
+                "cycle_lease_core:cover",
+                "acg1_receiver:prove",
+                "acg1_receiver:cover",
+            ],
+        ),
+        11: (
+            (
+                "Physical tamper latches tamper_fused permanently and wipes firmware (also when sampled "
+                "during, or followed by, a functional reset); expiry, Art. 8 suspension and quota exhaustion "
+                "stay reversible; a suspension voids every lease issued before it, across power cycles"
+            ),
+            [
+                *_all(
+                    _RTL_A,
+                    "test_tamper_fuses_irreversibly_and_survives_reset",
+                    "test_tamper_latch_is_not_withdrawn_by_a_functional_reset",
+                    "test_suspension_is_reversible_and_never_touches_the_fuse",
+                    "test_quota_exhaustion_stalls_capabilities_but_not_serving",
+                ),
+                *_all(
+                    _FW_A,
+                    "test_suspension_is_reversible_and_tamper_is_not",
+                    "test_heartbeat_absence_never_bricks_a_lease_device",
+                    "test_suspension_voids_stockpiled_leases_also_across_power_cycles",
+                ),
+                (_E2E, "test_firmware_suspension_stalls_silicon_and_a_new_lease_resumes"),
+            ],
+            ["cycle_lease_core:prove", "cycle_lease_core:cover"],
+        ),
+        12: (
+            (
+                "Splitting 17 H100e across chassis (>25 Gbit/s aggregate over any star or chain of links, "
+                "co-location, joint workloads) or >1,280 GB of memory is still a CCC; formation or any "
+                "change of a CCC outside declared facilities is refused"
+            ),
+            _all(
+                f"{_EB}.test_ccc",
+                "test_h100e_tpp_and_thresholds_match_the_treaty_text",
+                "test_tpp_takes_the_highest_precision_mode",
+                "test_split_across_unlinked_remote_chassis_is_not_a_cluster",
+                "test_seventeen_h100e_split_over_fast_links_is_a_ccc",
+                "test_aggregate_bandwidth_counts_across_a_star_or_chain_of_slow_links",
+                "test_co_location_and_joint_workloads_network_chassis_without_links",
+                "test_memory_criterion_catches_low_compute_high_memory_clusters",
+                "test_admission_controller_refuses_ccc_formation_outside_declared_facilities",
+                "test_admission_compares_exact_chip_sets_not_rounded_descriptions",
+            ),
+            [],
+        ),
+        13: (
+            (
+                "Annex B.2: a 1-bit dataset/code/weight mutation fails the neutral verifier's check; "
+                "perimeter traffic is authenticated and three-way metered; the auditor log detects tampering"
+            ),
+            _all(
+                f"{_EB}.test_digital_perimeter",
+                "test_rfc6962_inclusion_proofs_for_every_size_and_index",
+                "test_one_bit_mutation_of_any_committed_shard_fails_the_spot_check",
+                "test_published_result_binds_the_exact_commitment",
+                "test_reconciled_traffic_and_spot_checks_through_the_gateways",
+                "test_tampered_replayed_and_dropped_frames_are_caught",
+                "test_traffic_bypassing_the_gateways_shows_up_on_the_tap",
+                "test_forged_meter_reading_and_egress_budget",
+                "test_handshake_rejects_an_unregistered_peer",
+                "test_auditor_log_detects_edits_deletions_truncation_and_forks",
+            ),
+            [],
+        ),
+        14: (
+            (
+                "An unwhitelisted 1e22-1e24 training script, a missing/stale six-month certificate, a "
+                "missing or sub-5 % tax attestation or an active suspension blocks Annex C renewal; leases "
+                "name the registered device, expire, and cannot be stockpiled past a suspension"
+            ),
+            [
+                *_all(
+                    f"{_EC}.test_authz_server",
+                    "test_compliant_provider_gets_verifiable_leases_with_fresh_ids",
+                    "test_renewal_is_blocked_by_any_missing_precondition",
+                    "test_whitelisted_monitored_run_with_both_approvals_is_authorized",
+                    "test_suspensions_stall_chips_and_are_reversible",
+                    "test_annex_a_findings_are_administrative_flags_that_drive_suspension",
+                    "test_leases_cannot_be_stockpiled_or_outlive_a_suspension",
+                    "test_lease_names_the_registered_device_id_never_a_requested_one",
+                ),
+                *_all(
+                    f"{_EC}.test_whitelist",
+                    "test_clean_script_with_matching_declaration_passes",
+                    "test_unverifiable_or_unwhitelisted_code_fails",
+                    "test_prohibited_or_unlisted_declared_techniques_fail",
+                ),
+            ],
+            [],
+        ),
+        15: (
+            (
+                "Underutilised cores reported as IDLE, capacity shortfall against compute contracts and "
+                "power beyond 700 W/H100e fail VCAD completeness; silicon never meters partial use as idle"
+            ),
+            [
+                *_all(
+                    f"{_ED}.test_accounting",
+                    "test_appendix_a1_example_reproduces_exactly",
+                    "test_ledger_rejects_malformed_rows",
+                    "test_underutilised_cores_reported_as_idle_are_capabilities_and_contradict_the_silicon",
+                    "test_capacity_shortfall_against_contracts_fails_completeness",
+                    "test_power_beyond_700w_per_h100e_reveals_hidden_or_fake_idle_compute",
+                ),
+                *_all(
+                    _RTL_A,
+                    "test_underutilised_cores_are_never_metered_idle",
+                    "test_randomized_meter_lockstep_and_receipt_mac",
+                ),
+                (f"{_EC}.test_registry", "test_power_screening_flags_undeclared_chips"),
+            ],
+            ["vcad_meter:prove", "vcad_meter:cover"],
+        ),
+        16: (
+            (
+                "Classifier/monitor training, RLAIF/scalable oversight, closed-loop tuning or missing "
+                "public pre/post reports are reclassified CAPABILITIES_RND and fail the audit"
+            ),
+            [
+                *_all(
+                    f"{_ED}.test_classifier",
+                    "test_goodharting_and_capability_externalities_are_capabilities",
+                    "test_unknown_activities_default_to_capabilities",
+                    "test_narrow_exceptions_remain_non_capabilities",
+                ),
+                (f"{_ED}.test_auditing", "test_reclassification_concentration_benchmarks_and_provenance"),
+            ],
+            [],
+        ),
+        17: (
+            (
+                "ZDR RL-environment generation, trained-on customer traffic and subsidised un-KYC'd "
+                "inference are refused or billed as CAPABILITIES_RND and red-flagged; ZDR retains nothing"
+            ),
+            _all(
+                f"{_EB}.test_zdr_and_lag",
+                "test_zdr_rl_environment_generation_is_refused_or_billed_as_capabilities",
+                "test_ai_companies_and_unverified_customers_cannot_use_zdr",
+                "test_internal_zdr_is_capabilities_and_benign_traffic_is_served",
+                "test_zdr_gate_retains_no_content",
+                "test_trained_on_and_outsourced_external_inference_is_capabilities",
+                "test_subsidised_unverified_external_inference_raises_red_flags",
+            ),
+            [],
+        ),
+        18: (
+            (
+                "A logging-code hash mismatch or a dropped/misclassified/under-reported canary job fails "
+                "the integrity audit; a silent liveness canary raises the alarm"
+            ),
+            _all(
+                f"{_EB}.test_canary",
+                "test_canary_ids_are_secret_and_recognisable_only_by_the_auditor",
+                "test_dropped_misclassified_and_underreported_canaries_fail_integrity",
+                "test_logging_backdoor_is_caught_by_the_build_hash",
+                "test_liveness_canary_silence_is_the_alarm",
+            ),
+            [],
+        ),
+        19: (
+            (
+                "Cap breach, lapsed biweekly disclosure or a checkpoint younger than the lag blocks "
+                "CAPABILITIES_RND leases while verified external inference continues"
+            ),
+            [
+                *_all(
+                    f"{_EC}.test_authz_server",
+                    "test_cap_breach_blocks_capabilities_but_not_external_inference",
+                    "test_pool_is_exact_over_many_small_leases",
+                    "test_capabilities_pool_is_bounded_by_wall_clock_capacity",
+                    "test_lapsed_disclosure_blocks_capabilities_but_not_external_inference",
+                    "test_authority_clears_only_checkpoints_older_than_the_lag",
+                ),
+                *_all(
+                    f"{_EB}.test_zdr_and_lag",
+                    "test_only_checkpoints_older_than_the_lag_are_cleared",
+                    "test_backdated_forged_or_orphan_registrations_are_rejected",
+                    "test_authority_rule_matches_the_silicon_twin_exhaustively",
+                ),
+                *_all(
+                    _RTL_A,
+                    "test_quota_exhaustion_stalls_capabilities_but_not_serving",
+                    "test_young_checkpoint_is_blocked_for_internal_work",
+                ),
+                (_FW_A, "test_vcad_quota_mask_and_lag_in_the_firmware_mirror"),
+                (f"{_ED}.test_disclosure", "test_each_tier_validates_exactly_at_its_level"),
+            ],
+            ["cycle_lease_core:prove"],
+        ),
+        20: (
+            (
+                "Final-run overhang vs reallocation, Cobb-Douglas limits alpha = 0 / 0.5 / 1, cap dial + "
+                "error, 1e24 FLOP boundaries (Python ints and firmware u128)"
+            ),
+            [
+                *_all(
+                    f"{_ED}.test_pacing",
+                    "test_cap_dial_plus_error_matches_the_published_arithmetic",
+                    "test_cobb_douglas_limiting_cases_and_sensitivity",
+                    "test_phantom_company_lag_bounds_the_milestone_delays",
+                    "test_final_run_only_cap_builds_an_overhang_reallocation_does_not",
+                    "test_alpha_zero_means_reallocation_cannot_slow_progress",
+                    "test_internal_deployment_lag_slows_the_ai_rnd_feedback_loop",
+                    "test_conditional_safety_case_cap_engages_only_at_its_trigger",
+                    "test_reference_trajectories_are_data_with_provenance_not_a_reimplementation",
+                ),
+                (f"{_EC}.test_whitelist", "test_flop_tiers_at_and_around_every_threshold_in_exact_integers"),
+                *_all(_FW_A, "test_u128_flop_tiers_in_firmware", "test_u128_h100e_hours_in_firmware"),
+            ],
+            [],
+        ),
+        21: (
+            (
+                "Supplement D attack 8: a training run above the 10 % cap is flagged; Supplement A/B error "
+                "tables and error budgets reproduce exactly"
+            ),
+            _all(
+                f"{_ED}.test_auditing",
+                "test_attack8_training_run_cap_and_lag_designs",
+                "test_published_aggregate_tables_reproduce_exactly",
+                "test_error_budget_tracks_implemented_measures",
+                "test_measure_matrix_matches_the_figure",
+            ),
+            [],
+        ),
+        22: (
+            (
+                "MIRI26 VII.3/VII.4: insufficient verification forces power-off (an order survives "
+                "functional resets); resume needs a fresh quorum order for this facility; op_limits_gate "
+                "grants nothing and powers nothing while off or unconfigured; the link latency floor never "
+                "delivers early; both match their twins"
+            ),
+            _all(
+                f"{_EB}.test_op_limits",
+                "test_caps_round_down_and_are_clamped_by_the_synthesized_ceiling",
+                "test_insufficient_verification_forces_power_off",
+                "test_resume_requires_a_fresh_quorum_order_with_enough_confidence",
+                "test_op_limits_gate_rtl_matches_the_twin_cycle_by_cycle",
+                "test_power_off_survives_functional_resets_and_power_needs_a_configuration",
+                "test_latency_floor_rounds_up_and_respects_the_synthesized_maximum",
+                "test_link_latency_floor_rtl_matches_the_twin_and_never_delivers_early",
+            ),
+            [
+                "op_limits_gate:prove",
+                "op_limits_gate:prove_rate",
+                "op_limits_gate:cover",
+                "link_latency_floor:prove",
+                "link_latency_floor:cover",
+            ],
+        ),
+        23: (
+            (
+                "Cross-layer golden vectors: Python, Rust (cargo test golden_vectors) and RTL agree "
+                "bit-for-bit on ACL1/ACG1/SUS1/RCP1 layouts, MACs and signatures"
+            ),
+            [
+                *_all(
+                    f"{_EA}.test_schema_consistency",
+                    "test_acg1_package_matches_schema",
+                    "test_rcp1_package_matches_schema",
+                    "test_enum_package_matches_schema",
+                    "test_core_reject_codes_match_the_twin",
+                    "test_python_codecs_place_every_field_at_its_schema_offset",
+                    "test_schema_loader_rejects_gaps_and_enum_drift",
+                    "test_golden_files_are_reproducible_and_committed",
+                ),
+                (_RTL_A, "test_golden_acg1_messages_verify_in_silicon"),
+                *_all(
+                    f"{_EA}.test_protocol",
+                    "test_lease_constraints",
+                    "test_profiles_and_quorum",
+                    "test_enum_fields_only_take_defined_codes",
+                    "test_gate_message_tag_is_bound_to_key_and_body",
+                    "test_receipt_countersignature_and_deltas",
+                ),
+            ],
+            [],
+        ),
+        24: (
+            (
+                "Tier-5 disclosures: silicon receipts from every registered chip reconcile with the "
+                "disclosure under verifier-anchored ratios and a ZK-committed ledger proves the bucket "
+                "totals; relabelled, inflated, omitted, forged or tampered evidence fails; samples cannot "
+                "be ground"
+            ),
+            _all(
+                f"{_ED}.test_disclosure",
+                "test_tier5_validates_with_receipts_and_zk_ledger",
+                "test_tier5_catches_relabelled_capabilities_and_inflated_idle",
+                "test_tier5_catches_missing_forged_and_reordered_receipts",
+                "test_tier5_binds_receipts_to_the_period_and_to_the_previous_closing",
+                "test_tier5_requires_every_registered_chip_and_verifier_anchored_ratios",
+                "test_tier5_rejects_a_tampered_zk_opening",
+                "test_auditor_spot_check_opens_exactly_one_committed_workload",
+                "test_tier1_rejects_inconsistent_or_cherry_picked_content",
+                "test_sample_cannot_be_ground_through_the_name_or_a_late_population",
+                "test_signatures_bind_content_and_roles",
+            ),
+            [],
+        ),
+    }
+)
 
 
 @dataclass
@@ -493,7 +849,7 @@ def check_adversarial(state: Gate2State) -> Outcome:
         )
     return (
         covered == len(ADVERSARIAL),
-        f"{covered}/9 items covered by passing tests/proofs",
+        f"{covered}/{len(ADVERSARIAL)} items covered by passing tests/proofs",
         {"items": rows},
         "\n".join(lines),
     )
@@ -528,8 +884,8 @@ def run_gate2(skip_formal: bool, formal_only: bool) -> list[CheckResult]:
         results.append(
             timed(
                 2,
-                "adversarial_1_9",
-                "map items 1-9 onto JUnit + SBY results",
+                f"adversarial_1_{max(ADVERSARIAL)}",
+                f"map items 1-{max(ADVERSARIAL)} onto JUnit + SBY results",
                 lambda: check_adversarial(state),
             )
         )

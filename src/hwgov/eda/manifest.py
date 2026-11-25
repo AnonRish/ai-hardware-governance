@@ -33,6 +33,30 @@ HWIC = (
     "rtl/hwic/hwic_weight_rom.sv",
     "rtl/hwic/hwic_top.sv",
 )
+# Extension A — Annex C cycle-lease gate, VCAD telemetry and their integrations (ARCHITECTURE.md §9).
+LEASE_CORE = (
+    "rtl/flexheg/cycle_auth_pkg.sv",
+    "rtl/flexheg/auth_replay_window.sv",
+    "rtl/flexheg/cycle_lease_core.sv",
+)
+CYCLE_AUTH_GATE = (
+    *COMMON,
+    "rtl/flexheg/acg1_pkg.sv",
+    *LEASE_CORE,
+    "rtl/flexheg/acg1_receiver.sv",
+    "rtl/flexheg/cycle_auth_gate.sv",
+)
+VCAD_METER = ("rtl/flexheg/vcad_meter.sv",)
+TELEMETRY_ONLY = ("rtl/flexheg/rcp1_pkg.sv", *VCAD_METER, "rtl/flexheg/vcad_hw_telemetry.sv")
+VCAD_TELEMETRY = (*COMMON, *TELEMETRY_ONLY)
+CYCLE_GUARD = (*CYCLE_AUTH_GATE, *TELEMETRY_ONLY, "rtl/flexheg/cycle_guard_top.sv")
+AWIC_LEASED = (
+    *CYCLE_GUARD,
+    *AWIC[len(COMMON) :],
+    "rtl/integration/awic_leased_top.sv",
+)
+OP_LIMITS = ("rtl/interconnect/op_limits_gate.sv",)
+LATENCY_FLOOR = ("rtl/interconnect/link_latency_floor.sv",)
 
 
 @dataclass(frozen=True)
@@ -86,6 +110,50 @@ RTL_TOPS: tuple[RtlTop, ...] = (
         ("rtl/interconnect/pod_rate_limiter.sv",),
         synth_xilinx=True,
         description="Asymmetric inter-pod policer with maintenance window and unidirectional mode",
+    ),
+    RtlTop(
+        "cycle_lease_core",
+        LEASE_CORE,
+        description="Annex C lease core: exact-cycle stall, tamper fuse, anti-replay, quota/mask/lag gating",
+    ),
+    RtlTop(
+        "cycle_auth_gate",
+        CYCLE_AUTH_GATE,
+        synth_xilinx=True,
+        description="Annex C cycle-lease gate: ACG1 receiver + on-chip HMAC + lease core + key register",
+    ),
+    RtlTop(
+        "vcad_meter",
+        VCAD_METER,
+        description="VCAD cumulative meters: per-class active cycles, whole-chip idle rule, stalled, total",
+    ),
+    RtlTop(
+        "vcad_hw_telemetry",
+        VCAD_TELEMETRY,
+        description="VCAD meters + snapshot / on-chip HMAC RCP1 receipts",
+    ),
+    RtlTop(
+        "cycle_guard_top",
+        CYCLE_GUARD,
+        synth_xilinx=True,
+        description="Annex C / VCAD guarantee hardware (gate + telemetry, one key bus)",
+    ),
+    RtlTop(
+        "awic_leased_top",
+        AWIC_LEASED,
+        description="AWIC behind the cycle-lease gate on a flop-gated datapath clock",
+    ),
+    RtlTop(
+        "op_limits_gate",
+        OP_LIMITS,
+        synth_xilinx=True,
+        description="MIRI26 VII.4 precision / FLOP-rate / memory-bandwidth caps, VII.3 mandatory power-off",
+    ),
+    RtlTop(
+        "link_latency_floor",
+        LATENCY_FLOOR,
+        synth_xilinx=True,
+        description="MIRI26 VII.4(a) inter-chip latency floor (fail-closed delay line)",
     ),
 )
 

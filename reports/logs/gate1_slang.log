@@ -62,6 +62,70 @@ Top level design units:
 
 Build succeeded: 0 errors, 0 warnings
 
+== cycle_lease_core []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    cycle_lease_core
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== cycle_auth_gate []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    cycle_auth_gate
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== vcad_meter []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    vcad_meter
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== vcad_hw_telemetry []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    vcad_hw_telemetry
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== cycle_guard_top []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    cycle_guard_top
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== awic_leased_top []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    awic_leased_top
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== op_limits_gate []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    op_limits_gate
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== link_latency_floor []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    link_latency_floor
+
+
+Build succeeded: 0 errors, 0 warnings
+
 == hwic_cm_wq []
 HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
 Top level design units:
