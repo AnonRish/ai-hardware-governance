@@ -58,10 +58,16 @@ pub struct AuthoritySet {
 }
 
 impl AuthoritySet {
-    /// Build a set of `keys` requiring `threshold` distinct valid signatures (1 <= threshold <= n).
+    /// Build a set of `keys` requiring `threshold` distinct valid signatures (1 <= threshold <= n). Signers
+    /// are counted by index, so the same key listed twice would let one party count twice: refused.
     pub fn new(keys: &[[u8; 32]], threshold: usize) -> Result<Self, FwError> {
         if keys.is_empty() || keys.len() > MAX_SIGNERS || threshold == 0 || threshold > keys.len() {
             return Err(FwError::BadConfig);
+        }
+        for (i, key) in keys.iter().enumerate() {
+            if keys[i + 1..].contains(key) {
+                return Err(FwError::BadConfig);
+            }
         }
         let mut stored = [[0u8; 32]; MAX_SIGNERS];
         stored[..keys.len()].copy_from_slice(keys);
@@ -191,5 +197,8 @@ mod tests {
         assert_eq!(AuthoritySet::new(&pks, 0).err(), Some(FwError::BadConfig));
         assert_eq!(AuthoritySet::new(&pks, 5).err(), Some(FwError::BadConfig));
         assert_eq!(AuthoritySet::new(&[], 1).err(), Some(FwError::BadConfig));
+        // One party listed twice could reach a 2-of-n threshold alone.
+        let twice = [pks[0], pks[1], pks[0]];
+        assert_eq!(AuthoritySet::new(&twice, 2).err(), Some(FwError::BadConfig));
     }
 }

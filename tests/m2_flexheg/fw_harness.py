@@ -89,7 +89,15 @@ def signed(keys: list[Ed25519PrivateKey], signers: list[int], context: bytes, bo
 class FirmwareSim:
     """One running `flexheg-sim` process."""
 
-    def __init__(self, auth: Authorities, *, fw: int = 2, burned: int = 0, hb_threshold: int = 3) -> None:
+    def __init__(
+        self,
+        auth: Authorities,
+        *,
+        fw: int = 2,
+        burned: int = 0,
+        hb_threshold: int = 3,
+        extra_config: str = "",
+    ) -> None:
         self.auth = auth
         self.proc = subprocess.Popen(
             [str(simulator_binary())],
@@ -100,6 +108,7 @@ class FirmwareSim:
         )
         self.hb_epoch = 0
         self.license_seq = 0
+        self.boot_counter = 7
         config = " ".join(
             [
                 "CONFIG",
@@ -110,9 +119,11 @@ class FirmwareSim:
                 f"rel_keys={_hex_keys(auth.release)} rel_t=2",
                 f"cls_keys={auth.classifier.public_key.hex()} cls_meas={auth.classifier.measurement.hex()}",
                 f"model={auth.classifier.model_id.hex()}",
-                f"fw={fw} boot=7 fuses=32 burned={burned} min_policy=1",
+                f"fw={fw} boot={self.boot_counter} fuses=32 burned={burned} min_policy=1",
             ]
         )
+        if extra_config:  # Annex C modes (Extension A); empty = the original legacy device
+            config += " " + extra_config
         self.config_reply = self.cmd(config)
 
     def cmd(self, line: str) -> str:
@@ -138,6 +149,14 @@ class FirmwareSim:
 
     def status(self) -> dict[str, str]:
         return self.fields(self.cmd("STATUS"))
+
+    def reboot(self) -> str:
+        """Power cycle: RAM and keys are lost; the fuses and the rollback-protected store survive, and secure
+        boot runs with the next boot counter (call ``provision`` again to re-derive the keys)."""
+        reply = self.cmd(f"REBOOT boot={self.boot_counter + 1}")
+        if reply == "OK":
+            self.boot_counter += 1
+        return reply
 
     def provision(self, identity: bytes = PUF_IDENTITY, noise_ppm: int = 20_000) -> dict[str, str]:
         helper = self.fields(self.cmd(f"ENROLL identity={PUF_IDENTITY.hex()} seed={PUF_SEED.hex()}"))[

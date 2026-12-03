@@ -7,13 +7,13 @@
     "frontend": "yosys proc;flatten;memory_collect;opt_clean"
   },
   "netlist": {
-    "cells": 2110,
-    "nodes": 35730,
-    "edges": 87885,
+    "cells": 2106,
+    "nodes": 35590,
+    "edges": 87504,
     "tagged": {
       "activation": 416,
       "dyn_operand": 194,
-      "dyn_result": 499,
+      "dyn_result": 490,
       "token_out": 8,
       "weight_rom": 8
     }

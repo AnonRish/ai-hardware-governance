@@ -1,0 +1,12 @@
+{
+  "schema": "hwgov-ccc-agnostic",
+  "version": 1,
+  "notes": "Architecture-agnostic AI-chip status for the MIRI26 II.16 aggregation (hwgov.treaty.ccc_agnostic, ARCHITECTURE.md §19). TPP is the II.15 formula 2 x MacTOPS x multiply bit length, with MacTOPS the larger of the vendor declaration and the auditor's measured MAC-equivalent throughput on reference kernels. The three bounds below decide which parts count as AI chips at all; they are this repository's policy parameters (choices, not treaty text) and are listed with their reasoning.",
+  "bounds": {
+    "reticle_mm2": 858,
+    "reticle_provenance": "26 mm x 33 mm, the exposure field of current lithography scanners: the largest area one die can have without stitching",
+    "tpp_floor": {"value": "1000", "provenance": "policy choice: about 1/16 of an H100e (TPP 15,824, MIRI26 II.15); 253 such parts already exceed the II.16 threshold of 16 H100e"},
+    "tpp_per_reticle": {"value": "1600", "provenance": "policy choice: a part reaching 1,600 TPP per 858 mm^2 is a dense AI accelerator even when its absolute TPP is small (a chiplet, a fraction of a wafer); about 1/10 of an H100's density"},
+    "tpp_per_watt": {"value": "5", "provenance": "policy choice: 5 TPP per watt, about a quarter of an H100's 22.6 (15,824 TPP at 700 W); catches efficient low-power accelerator arrays"}
+  }
+}

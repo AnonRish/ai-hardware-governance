@@ -1,0 +1,5 @@
+name = "gov_contracts"
+defaultTargets = ["GovContracts"]
+
+[[lean_lib]]
+name = "GovContracts"

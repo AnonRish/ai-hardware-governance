@@ -1,0 +1,34 @@
+# cycle_auth_gate key isolation (specs/gov_contracts.json GATE.Gkey): K_gate changes only through the
+# in-enclosure key bus while KEYLOAD is open, or by zeroization / reset. The real lease core is elaborated without
+# its own formal block (its properties are formal/cycle_lease_core.sby) and the ACG1 receiver is the free stub:
+# the key property holds for any behaviour of keyload_open and key_zeroize, so nothing about them is assumed.
+# prove: k-induction. cover: a key loaded over the bus in KEYLOAD, and a loaded key zeroized.
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 2
+cover: mode cover
+cover: depth 8
+
+[engines]
+smtbmc z3
+
+[script]
+read -sv cycle_auth_pkg.sv
+read -sv auth_replay_window.sv
+read -sv cycle_lease_core.sv
+read -formal stub_acg1_receiver.sv
+read -formal cycle_auth_gate.sv
+prep -top cycle_auth_gate
+async2sync
+
+[files]
+../rtl/flexheg/cycle_auth_pkg.sv
+../rtl/flexheg/auth_replay_window.sv
+../rtl/flexheg/cycle_lease_core.sv
+stubs/stub_acg1_receiver.sv
+../rtl/flexheg/cycle_auth_gate.sv

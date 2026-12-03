@@ -1,24 +1,35 @@
 
-running 17 tests
+running 28 tests
 test counter::tests::ram_fuses_never_unburn ... ok
 test counter::tests::rollback_is_rejected_forever ... ok
-test crypto::tests::constant_time_compare_semantics ... ok
 test crypto::tests::sha256_nist_vector ... ok
-test crypto::tests::ed25519_rfc8032_test1_and_domain_separation ... ok
-test crypto::tests::hmac_rfc4231_case2 ... ok
-test hsm::tests::keys_are_deterministic_labelled_and_zeroizable ... ok
-test log::tests::chain_links_across_wraparound ... ok
-test wire::tests::license_and_classifier_roundtrip ... ok
-test puf::tests::different_device_or_tampered_helper_fails_closed ... ok
 test log::tests::any_edit_is_detected_including_the_oldest_entry ... ok
+test flops::tests::accumulation_is_exact_and_checked ... ok
+test crypto::tests::constant_time_compare_semantics ... ok
+test hsm::tests::keys_are_deterministic_labelled_and_zeroizable ... ok
+test lease::tests::acl1_roundtrip_and_constraints ... ok
+test lease::tests::mirror_stalls_exactly_and_gates_quota_mask_and_lag ... ok
+test lease::tests::lag_policies ... ok
+test crypto::tests::ed25519_rfc8032_test1_and_domain_separation ... ok
+test nvstore::tests::record_roundtrip_and_corruption_is_refused ... ok
+test nvstore::tests::store_refuses_rollback_and_injected_faults ... ok
+test flops::tests::tier_boundaries_are_exact_at_ten_to_the_twenty_fourth ... ok
+test log::tests::chain_links_across_wraparound ... ok
+test crypto::tests::hmac_rfc4231_case2 ... ok
+test puf::tests::branch_free_bit_helpers_match_their_definitions ... ok
+test puf::tests::different_device_or_tampered_helper_fails_closed ... ok
+test puf::tests::excessive_noise_fails_closed_instead_of_returning_a_wrong_key ... ok
+test replay::tests::each_id_is_accepted_at_most_once_including_out_of_order ... ok
+test replay::tests::covers_detects_any_reenabled_id_and_parts_roundtrip ... ok
+test replay::tests::floor_marks_everything_below_as_used_and_never_lowers ... ok
+test puf::tests::reconstructs_through_realistic_noise ... ok
 test tamper::tests::nominal_is_healthy_and_each_channel_trips ... ok
 test quorum::tests::malformed_lists_and_configs_rejected ... ok
-test puf::tests::excessive_noise_fails_closed_instead_of_returning_a_wrong_key ... ok
 test wire::tests::heartbeat_roundtrip_and_exactness ... ok
-test puf::tests::reconstructs_through_realistic_noise ... ok
+test wire::tests::license_and_classifier_roundtrip ... ok
 test quorum::tests::quorum_counts_distinct_valid_signers_only ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 0 tests
@@ -30,7 +41,26 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-    Finished `release` profile [optimized] target(s) in 0.07s
-     Running unittests src\lib.rs (target\release\build\flexheg-fw/72e4d636f0ecfb2d\out\flexheg_fw-72e4d636f0ecfb2d.exe)
-     Running unittests src\bin\flexheg_sim.rs (target\release\build\flexheg-fw/4de66f0f285c0a4a\out\flexheg_sim-4de66f0f285c0a4a.exe)
+
+running 6 tests
+test rust_layouts_match_the_shared_schema ... ok
+test u128_tiers_and_h100e_hours_match_python ... ok
+test suspension_and_receipt_vectors ... ok
+test key_hierarchy_matches_python ... ok
+test receipt_parser_reads_every_field_at_its_schema_offset ... ok
+test leases_verify_or_fail_exactly_as_python_says ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling flexheg-fw v0.1.0 (C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\firmware\flexheg)
+    Finished `release` profile [optimized] target(s) in 3.80s
+     Running unittests src\lib.rs (target\release\build\flexheg-fw/3c3538ae35cddcdb\out\flexheg_fw-3c3538ae35cddcdb.exe)
+     Running unittests src\bin\ct_bench.rs (target\release\build\flexheg-fw/1f3f39dc79e78703\out\ct_bench-1f3f39dc79e78703.exe)
+     Running unittests src\bin\flexheg_sim.rs (target\release\build\flexheg-fw/c0980a3330a22dfe\out\flexheg_sim-c0980a3330a22dfe.exe)
+     Running tests\golden_vectors.rs (target\release\build\flexheg-fw/030490cb8ca9c7ed\out\golden_vectors-030490cb8ca9c7ed.exe)
    Doc-tests flexheg_fw

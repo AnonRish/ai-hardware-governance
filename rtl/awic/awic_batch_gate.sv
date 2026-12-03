@@ -89,19 +89,22 @@ module awic_batch_gate #(
   );
 
   // Message bytes: 0..3 magic, 4..7 counter (big-endian), 8 token count, 9.. tokens.
-  logic [4:0]      tok_pos;
+  localparam int unsigned POSW = (CTX > 1) ? $clog2(CTX) : 1;  // prompt-position width
+  logic [POSW-1:0] tok_pos;
+  logic [4:0]      word_msb;       // MSB of big-endian byte idx_q[1:0] within a 32-bit word
   logic [7:0]      len_byte, tok_byte;
   logic [5:0]      msg_last_idx;
-  assign tok_pos      = idx_q - 5'd9;
+  assign tok_pos      = POSW'(idx_q - 5'd9);
+  assign word_msb     = {~idx_q[1:0], 3'b111};
   assign len_byte     = {{(8 - LENW){1'b0}}, len_q};
-  assign tok_byte     = {{(8 - TOKW){1'b0}}, tokens_q[tok_pos[$clog2(CTX)-1:0]]};
+  assign tok_byte     = {{(8 - TOKW){1'b0}}, tokens_q[tok_pos]};
   assign msg_last_idx = 6'd8 + {{(6 - LENW){1'b0}}, len_q};
 
   always_comb begin
     if (idx_q < 5'd4) begin
-      mac_byte = awic_pkg::BATCH_MAGIC[{~idx_q[1:0], 3'b111} -: 8];
+      mac_byte = awic_pkg::BATCH_MAGIC[word_msb -: 8];
     end else if (idx_q < 5'd8) begin
-      mac_byte = ctr_q[{~idx_q[1:0], 3'b111} -: 8];
+      mac_byte = ctr_q[word_msb -: 8];
     end else if (idx_q == 5'd8) begin
       mac_byte = len_byte;
     end else begin

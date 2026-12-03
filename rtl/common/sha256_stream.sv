@@ -34,7 +34,7 @@ module sha256_stream (
 
   state_t      state_q;
   state_t      after_compress_q;   // state to enter once the in-flight compression completes
-  logic [511:0] block_q;
+  logic [503:0] block_q;           // bytes 0..62 of the block; byte 63 goes straight into core_block
   logic [5:0]  fill_q;             // bytes already placed in block_q
   logic [31:0] len_bytes_q;        // message length in bytes (supports < 4 GiB)
   logic        pad80_done_q;       // 0x80 terminator already appended
@@ -64,8 +64,8 @@ module sha256_stream (
   // Byte appended during padding, as a function of the current fill position.
   logic [7:0] pad_byte;
   logic [2:0] len_byte_idx;
+  assign len_byte_idx = fill_q[2:0];
   always_comb begin
-    len_byte_idx = fill_q[2:0];
     if (!pad80_done_q) begin
       pad_byte = 8'h80;
     end else if (len_here_q && fill_q >= 6'd56) begin
@@ -83,7 +83,7 @@ module sha256_stream (
   // The block handed to the core is the current block with the byte of this cycle shifted in.
   logic [7:0] byte_now;
   assign byte_now   = (state_q == S_PAD) ? pad_byte : in_byte;
-  assign core_block = {block_q[503:0], byte_now};
+  assign core_block = {block_q, byte_now};
   assign core_start = ((state_q == S_ABSORB) && in_valid && (fill_q == 6'd63)) ||
                       ((state_q == S_PAD) && (fill_q == 6'd63));
 
@@ -113,7 +113,7 @@ module sha256_stream (
           S_IDLE: ;
           S_ABSORB: begin
             if (accept) begin
-              block_q     <= {block_q[503:0], in_byte};
+              block_q     <= {block_q[495:0], in_byte};
               fill_q      <= fill_q + 6'd1;
               len_bytes_q <= len_bytes_q + 32'd1;
               if (fill_q == 6'd63) begin
@@ -125,7 +125,7 @@ module sha256_stream (
             end
           end
           S_PAD: begin
-            block_q <= {block_q[503:0], pad_byte};
+            block_q <= {block_q[495:0], pad_byte};
             fill_q  <= fill_q + 6'd1;
             if (!pad80_done_q) begin
               pad80_done_q <= 1'b1;

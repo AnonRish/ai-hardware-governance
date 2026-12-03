@@ -1,0 +1,30 @@
+# MIRI26 VII.4(a) inter-chip latency floor.
+#   fail-closed until a delay is committed; the delay is clamped to [1, MAX_DELAY] and frozen until reset;
+#   a solver-chosen word (tracked by a formal-only marker in a mirror pipeline) sits in exactly the stage its
+#   age says, valid and unmodified, and leaves exactly `delay` cycles after it entered — never earlier;
+#   no data is emitted on invalid cycles.
+# prove: k-induction at the default (production) parameters (W 32, MAX_DELAY 16).
+# cover: watched word delivered at delay 1 and at MAX_DELAY; full pipeline draining at line rate
+#        (reduced to W 4, MAX_DELAY 4 for shallow witnesses).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal link_latency_floor.sv
+cover: chparam -set W 4 -set MAX_DELAY 4 link_latency_floor
+prep -top link_latency_floor
+async2sync
+
+[files]
+../rtl/interconnect/link_latency_floor.sv

@@ -63,6 +63,20 @@ pub enum FwError {
     ClockFault,
     /// A configuration parameter is out of range.
     BadConfig,
+    /// The operation does not exist in the device's enforcement mode (Mode Reconciliation Matrix).
+    WrongMode,
+    /// The lease or order names a key profile the device is not provisioned for.
+    WrongProfile,
+    /// A lease field violates a protocol constraint (zero cycles, quota above cycles, non-canonical mode 1).
+    BadLease,
+    /// No Annex C lease cycles are left (or the lease was suspended): computation refused, reversibly.
+    NotAuthorized,
+    /// An exact-integer accounting operation would overflow.
+    Overflow,
+    /// The lease's authorization ID is below the floor raised by a suspension order (stockpiled lease).
+    Revoked,
+    /// The rollback-protected store refused or failed a commit (nothing was released).
+    StorageFault,
 }
 
 impl fmt::Display for FwError {

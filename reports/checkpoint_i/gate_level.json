@@ -1,0 +1,178 @@
+{
+  "provenance": "[VERIFIED_IN_TOOL] generic CMOS gates (Yosys abc -g cmos2); absolute area / timing [REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]",
+  "blocks": {
+    "cycle_auth_gate": {
+      "cells": 36243,
+      "gates": 31531,
+      "flip_flops": 4712,
+      "transistors": 111910,
+      "logic_depth": 147,
+      "by_type": {
+        "$_DFFE_PN0N_": 4,
+        "$_DFFE_PN0P_": 4435,
+        "$_DFFE_PN1P_": 267,
+        "$_DFF_PN0_": 6,
+        "$_NAND_": 11575,
+        "$_NOR_": 12849,
+        "$_NOT_": 7107
+      }
+    },
+    "vcad_hw_telemetry": {
+      "cells": 36761,
+      "gates": 31500,
+      "flip_flops": 5261,
+      "transistors": 114078,
+      "logic_depth": 104,
+      "by_type": {
+        "$_DFFE_PN0N_": 64,
+        "$_DFFE_PN0P_": 5055,
+        "$_DFFE_PN1P_": 136,
+        "$_DFF_PN0_": 6,
+        "$_NAND_": 15692,
+        "$_NOR_": 9847,
+        "$_NOT_": 5961
+      }
+    },
+    "act_tile": {
+      "cells": 17573,
+      "gates": 15922,
+      "flip_flops": 1651,
+      "transistors": 60192,
+      "logic_depth": 68,
+      "by_type": {
+        "$_DFFE_PN0N_": 64,
+        "$_DFFE_PN0P_": 563,
+        "$_DFFE_PP_": 1024,
+        "$_NAND_": 8601,
+        "$_NOR_": 5573,
+        "$_NOT_": 1748
+      }
+    },
+    "verif_native_tile": {
+      "cells": 22374,
+      "gates": 21465,
+      "flip_flops": 909,
+      "transistors": 79486,
+      "logic_depth": 718,
+      "by_type": {
+        "$_DFFE_PN0P_": 189,
+        "$_DFFE_PP_": 512,
+        "$_DFF_PN0_": 200,
+        "$_DFF_PN1_": 8,
+        "$_NAND_": 10295,
+        "$_NOR_": 7983,
+        "$_NOT_": 3187
+      }
+    }
+  },
+  "governance_total": {
+    "cells": 73004,
+    "transistors": 225988,
+    "flip_flops": 9973
+  },
+  "against_baselines": {
+    "act_tile": {
+      "cells_ratio": "73004/17573",
+      "transistor_ratio": "56497/15048",
+      "flip_flop_ratio": "9973/1651"
+    },
+    "verif_native_tile": {
+      "cells_ratio": "36502/11187",
+      "transistor_ratio": "112994/39743",
+      "flip_flop_ratio": "9973/909"
+    }
+  },
+  "equivalence": {
+    "cycle_auth_gate": {
+      "equiv_cells": 11089,
+      "proven": 11089,
+      "unproven": [],
+      "seconds": 1688.2,
+      "shared_arithmetic_leaves": [
+        "sha256_core"
+      ]
+    },
+    "vcad_hw_telemetry": {
+      "equiv_cells": 11447,
+      "proven": 11447,
+      "unproven": [],
+      "seconds": 1873.7,
+      "shared_arithmetic_leaves": [
+        "sha256_core"
+      ]
+    },
+    "verif_native_tile": {
+      "equiv_cells": 2294,
+      "proven": 2294,
+      "unproven": [],
+      "seconds": 1406.1,
+      "shared_arithmetic_leaves": [
+        "fp32_add",
+        "fp32_from_int"
+      ]
+    }
+  },
+  "leaf_equivalence": {
+    "cycle_auth_gate/sha256_core": {
+      "equiv_cells": 2638,
+      "proven": 2638,
+      "unproven": [],
+      "seconds": 1499.6
+    },
+    "vcad_hw_telemetry/sha256_core": {
+      "equiv_cells": 2638,
+      "proven": 2638,
+      "unproven": [],
+      "seconds": 1508.7
+    },
+    "verif_native_tile/fp32_add": {
+      "equiv_cells": 408,
+      "proven": 408,
+      "unproven": [],
+      "seconds": 35.0
+    },
+    "verif_native_tile/fp32_from_int": {
+      "equiv_cells": 34,
+      "proven": 34,
+      "unproven": [],
+      "seconds": 4.0
+    }
+  },
+  "traps": {
+    "tamper_path_gate": {
+      "equiv_cells": 11164,
+      "proven": 11161,
+      "unproven": [
+        "tamper_fuse_burn",
+        "u_core.tamper_fuse_burn",
+        "u_core.tamper_q"
+      ],
+      "seconds": 1496.5,
+      "rejected": true
+    },
+    "trigger_trojan": {
+      "equiv_cells": 11164,
+      "proven": 11163,
+      "unproven": [
+        "tamper_fused"
+      ],
+      "seconds": 694.8,
+      "rejected": true
+    },
+    "sha256_round_gate": {
+      "equiv_cells": 2638,
+      "proven": 2512,
+      "unproven": [
+        "a_n",
+        "e_n",
+        "h_fin",
+        "t1",
+        "t1_a",
+        "t1_b",
+        "t1_c"
+      ],
+      "seconds": 247.4,
+      "rejected": true
+    }
+  }
+}

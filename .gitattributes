@@ -1,0 +1,13 @@
+# Byte-exact checkouts on every platform. Generated RTL (rtl/hwic), golden vectors (specs/golden),
+# wire-format fixtures and schemas are compared byte-for-byte by the test-suite, so text files are
+# always checked out with LF line endings, regardless of core.autocrlf.
+* text=auto eol=lf
+
+# Binary artefacts: never converted.
+*.pdf   binary
+*.bin   binary
+*.png   binary
+*.jpg   binary
+*.stl   binary
+*.dll   binary
+*.exe   binary

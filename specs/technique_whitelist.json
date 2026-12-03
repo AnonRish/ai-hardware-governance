@@ -1,0 +1,69 @@
+{
+  "schema": "hwgov-technique-whitelist",
+  "version": 2,
+  "source": "MIRI26 Art. II.20 and IV.5: the Coalition Technical Body maintains the AI Technique Whitelist; MIRI26 publishes no contents. Every entry below is this repository's illustrative configuration ('choice'), to be replaced by the CTB's list. Prohibited entries follow Art. VIII.1(a)-(b) restricted-research categories (capability-boosting training improvements; distributed training that evades monitored facilities or Article IV thresholds). Version 2 (Gate 3 audit finding 10): every name reached through an import must match allowed_names (fnmatch patterns over fully dotted names); prohibited_calls override them.",
+  "techniques": {
+    "objective": ["next_token_prediction", "supervised_finetuning", "classification", "regression"],
+    "optimizer": ["sgd", "adam", "adamw"],
+    "architecture": ["transformer_decoder", "transformer_encoder", "mlp", "cnn"],
+    "parallelism": ["single_device", "data_parallel", "tensor_parallel", "pipeline_parallel"],
+    "precision": ["fp32", "bf16", "fp16"],
+    "schedule": ["constant", "cosine", "linear_warmup"]
+  },
+  "prohibited_techniques": [
+    "parallelism:low_communication_distributed_training",
+    "parallelism:cross_site_federated_training",
+    "objective:automated_ai_research_loop",
+    "optimizer:learned_optimizer"
+  ],
+  "allowed_modules": [
+    "torch", "torch.nn", "torch.nn.functional", "torch.optim", "torch.optim.lr_scheduler", "torch.utils.data",
+    "torch.distributed", "torch.nn.parallel", "numpy", "math", "json", "dataclasses", "typing", "pathlib", "time",
+    "hashlib", "functools", "itertools", "collections", "random"
+  ],
+  "allowed_names": [
+    "math.*",
+    "json.dumps", "json.loads", "json.dump", "json.load",
+    "dataclasses.*", "typing.*", "pathlib.Path", "pathlib.PurePath",
+    "time.time", "time.monotonic", "time.perf_counter",
+    "hashlib.sha256", "functools.partial", "functools.reduce", "functools.lru_cache", "functools.cache",
+    "itertools.*", "collections.*",
+    "random.Random", "random.seed", "random.random", "random.randint", "random.shuffle", "random.choice",
+    "torch.nn.*", "torch.optim.*", "torch.utils.data.*", "torch.nn.parallel.*",
+    "torch.distributed.init_process_group", "torch.distributed.destroy_process_group",
+    "torch.distributed.get_rank", "torch.distributed.get_world_size", "torch.distributed.barrier",
+    "torch.distributed.all_reduce", "torch.distributed.ReduceOp.*",
+    "torch.Tensor", "torch.tensor", "torch.as_tensor", "torch.zeros", "torch.ones", "torch.empty", "torch.full",
+    "torch.rand", "torch.randn", "torch.randint", "torch.arange", "torch.linspace", "torch.cat", "torch.stack",
+    "torch.where", "torch.clamp", "torch.matmul", "torch.softmax", "torch.exp", "torch.log", "torch.sqrt",
+    "torch.mean", "torch.sum", "torch.max", "torch.min", "torch.argmax", "torch.manual_seed", "torch.no_grad",
+    "torch.inference_mode", "torch.autocast", "torch.device", "torch.save",
+    "torch.float32", "torch.float16", "torch.bfloat16", "torch.int64", "torch.long", "torch.bool",
+    "torch.cuda.is_available", "torch.cuda.device_count", "torch.cuda.set_device", "torch.cuda.synchronize",
+    "numpy.array", "numpy.asarray", "numpy.zeros", "numpy.ones", "numpy.arange", "numpy.concatenate",
+    "numpy.stack", "numpy.mean", "numpy.std", "numpy.sum", "numpy.sqrt", "numpy.float32", "numpy.int64",
+    "numpy.random.default_rng", "numpy.random.seed"
+  ],
+  "call_techniques": {
+    "torch.optim.SGD": "optimizer:sgd",
+    "torch.optim.Adam": "optimizer:adam",
+    "torch.optim.AdamW": "optimizer:adamw",
+    "torch.optim.lr_scheduler.CosineAnnealingLR": "schedule:cosine",
+    "torch.optim.lr_scheduler.LinearLR": "schedule:linear_warmup",
+    "torch.nn.TransformerDecoder": "architecture:transformer_decoder",
+    "torch.nn.TransformerEncoder": "architecture:transformer_encoder",
+    "torch.nn.Conv2d": "architecture:cnn",
+    "torch.nn.Linear": "architecture:mlp",
+    "torch.nn.functional.cross_entropy": "objective:next_token_prediction",
+    "torch.nn.parallel.DistributedDataParallel": "parallelism:data_parallel",
+    "torch.distributed.init_process_group": "parallelism:data_parallel"
+  },
+  "prohibited_calls": [
+    "exec", "eval", "compile", "__import__", "importlib.*", "builtins.*", "sys.*", "os.*", "shutil.*",
+    "subprocess.*", "ctypes.*", "cffi.*", "pickle.*", "marshal.*", "dill.*", "shelve.*", "socket.*", "urllib.*",
+    "http.*", "requests.*",
+    "torch.load", "torch.hub.*", "torch.jit.load", "torch.package.*", "torch.utils.cpp_extension.*",
+    "torch.ops.load_library", "torch.classes.load_library", "torch.utils.model_zoo.*",
+    "numpy.load", "numpy.lib.*", "numpy.ctypeslib.*", "numpy.f2py.*"
+  ]
+}

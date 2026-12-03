@@ -19,6 +19,12 @@ pub const CTX_FWUPDATE: &[u8] = b"FLEXHEG-FWUPDATE-v1";
 pub const CTX_LOCATION: &[u8] = b"FLEXHEG-LOCATION-v1";
 /// Signature domain for high-bandwidth maintenance-window tickets.
 pub const CTX_WINDOW: &[u8] = b"HWGOV-BWWINDOW-v1";
+/// Signature domain for Annex C cycle leases (`ACL1`).
+pub const CTX_LEASE: &[u8] = b"HWGOV-ANNEXC-LEASE-v1";
+/// Signature domain for suspension orders (`SUS1`).
+pub const CTX_SUSPEND: &[u8] = b"HWGOV-ANNEXC-SUSPEND-v1";
+/// Signature domain for countersigned hardware receipts (`RCP1`).
+pub const CTX_RECEIPT: &[u8] = b"HWGOV-VCAD-RECEIPT-v1";
 /// Domain separator of the AWIC batch MAC.
 pub const AWIC_BATCH_MAGIC: &[u8; 4] = b"AWB1";
 

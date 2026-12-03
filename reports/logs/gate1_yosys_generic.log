@@ -1,33 +1,67 @@
-== sha256_stream [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\sha256_stream-generic-3a2e8954\synth.log
+== sha256_stream [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\sha256_stream-generic-3a2e8954\synth.log
 
-== hmac_sha256 [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hmac_sha256-generic-3a2e8954\synth.log
+== hmac_sha256 [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hmac_sha256-generic-3a2e8954\synth.log
 
-== awic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\awic_top-generic-3a2e8954\synth.log
+== awic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\awic_top-generic-3a2e8954\synth.log
 
-== awic_top ['AWIC_DFT_BUILD'] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\awic_top-generic-a1b29955\synth.log
+== awic_top ['AWIC_DFT_BUILD'] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\awic_top-generic-a1b29955\synth.log
 
-== hwic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_top-generic-3a2e8954\synth.log
+== hwic_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_top-generic-3a2e8954\synth.log
 
-== flexheg_zeroize_fsm [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\flexheg_zeroize_fsm-generic-3a2e8954\synth.log
+== flexheg_zeroize_fsm [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\flexheg_zeroize_fsm-generic-3a2e8954\synth.log
 
-== monotonic_counter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\monotonic_counter-generic-3a2e8954\synth.log
+== monotonic_counter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\monotonic_counter-generic-3a2e8954\synth.log
 
-== pod_rate_limiter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\pod_rate_limiter-generic-3a2e8954\synth.log
+== pod_rate_limiter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\pod_rate_limiter-generic-3a2e8954\synth.log
 
-== hwic_cm_wq [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_wq-generic-3a2e8954\synth.log
+== cycle_lease_core [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\cycle_lease_core-generic-3a2e8954\synth.log
 
-== hwic_cm_wk [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_wk-generic-3a2e8954\synth.log
+== cycle_auth_gate [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\cycle_auth_gate-generic-3a2e8954\synth.log
 
-== hwic_cm_wv [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_wv-generic-3a2e8954\synth.log
+== vcad_meter [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\vcad_meter-generic-3a2e8954\synth.log
 
-== hwic_cm_wo [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_wo-generic-3a2e8954\synth.log
+== vcad_hw_telemetry [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\vcad_hw_telemetry-generic-3a2e8954\synth.log
 
-== hwic_cm_w1 [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_w1-generic-3a2e8954\synth.log
+== cycle_guard_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\cycle_guard_top-generic-3a2e8954\synth.log
 
-== hwic_cm_w2 [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_w2-generic-3a2e8954\synth.log
+== awic_leased_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\awic_leased_top-generic-3a2e8954\synth.log
 
-== hwic_cm_wu [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_cm_wu-generic-3a2e8954\synth.log
+== op_limits_gate [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\op_limits_gate-generic-3a2e8954\synth.log
 
-== hwic_lut_e [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_lut_e-generic-3a2e8954\synth.log
+== link_latency_floor [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\link_latency_floor-generic-3a2e8954\synth.log
 
-== hwic_lut_p [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\build\synth\hwic_lut_p-generic-3a2e8954\synth.log
+== guaranteeable_mem_ctrl [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\guaranteeable_mem_ctrl-generic-3a2e8954\synth.log
+
+== conf_net_logger [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\conf_net_logger-generic-3a2e8954\synth.log
+
+== gov_compose_top [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\gov_compose_top-generic-3a2e8954\synth.log
+
+== act_tile [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\act_tile-generic-3a2e8954\synth.log
+
+== act_telemetry [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\act_telemetry-generic-3a2e8954\synth.log
+
+== act_node [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\act_node-generic-3a2e8954\synth.log
+
+== fp32_add [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\fp32_add-generic-3a2e8954\synth.log
+
+== fp32_from_int [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\fp32_from_int-generic-3a2e8954\synth.log
+
+== verif_native_tile [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\verif_native_tile-generic-3a2e8954\synth.log
+
+== hwic_cm_wq [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_wq-generic-3a2e8954\synth.log
+
+== hwic_cm_wk [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_wk-generic-3a2e8954\synth.log
+
+== hwic_cm_wv [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_wv-generic-3a2e8954\synth.log
+
+== hwic_cm_wo [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_wo-generic-3a2e8954\synth.log
+
+== hwic_cm_w1 [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_w1-generic-3a2e8954\synth.log
+
+== hwic_cm_w2 [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_w2-generic-3a2e8954\synth.log
+
+== hwic_cm_wu [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_cm_wu-generic-3a2e8954\synth.log
+
+== hwic_lut_e [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_lut_e-generic-3a2e8954\synth.log
+
+== hwic_lut_p [] ok=True log=C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\synth\hwic_lut_p-generic-3a2e8954\synth.log

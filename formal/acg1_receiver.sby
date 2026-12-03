@@ -1,0 +1,40 @@
+# Annex C ACG1 receiver: MAC freshness and framing (Gate 3 audit finding 1).
+#   hmac_sha256 is formal/stubs/stub_hmac_sha256.sv (every output free in every cycle), constrained only by
+#   the engine's interface contract stated in acg1_receiver.sv (ACG1_RECEIVER_FORMAL): start restarts it;
+#   msg_ready only while it accepts the message; done at most once per computation and only after the
+#   msg_last handshake; tag zero except from done until the next start. An abandoned computation may complete
+#   in any later cycle, in particular in the cycle in which the next message starts.
+#   Property: rx_valid && rx_tag_ok => the engine completed the computation started by this message and the
+#   received tag equals its result; with rx_format_ok the MAC covered exactly ACG1 bytes [0, 116).
+# prove: k-induction at the production layout (148-byte ACG1, schema version 2).
+# cover: the attack timing (a start coinciding with a stale done) is reachable; a message started then is
+#        reported (no hang); an abandoned computation is still running while the receiver drains.
+#        Acceptance of a full-length ACG1 after a stale completion needs a >= 150-step trace (a depth-172 BMC
+#        cover timed out after 3,600 s with z3); it is witnessed by CXXRTL co-simulation with the real HMAC
+#        engine instead (test_abandoned_mac_completion_never_validates_the_next_message).
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read -define ACG1_RECEIVER_FORMAL
+read -formal acg1_pkg.sv
+read -formal stub_hmac_sha256.sv
+read -formal acg1_receiver.sv
+prep -top acg1_receiver
+async2sync
+
+[files]
+../rtl/flexheg/acg1_pkg.sv
+stubs/stub_hmac_sha256.sv
+../rtl/flexheg/acg1_receiver.sv

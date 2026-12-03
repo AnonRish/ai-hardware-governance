@@ -1,7 +1,7 @@
-summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:12 (12)
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:07 (7)
 summary: Elapsed process time unvailable on Windows
 summary: engine_0 (smtbmc z3) returned pass
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\awic_batch_gate_cover\engine_0\trace0.vcd
-summary:   reached cover statement awic_batch_gate._witness_.cover_cover_awic_batch_gate_sv_249_113 at awic_batch_gate.sv:249.7-249.24 step 11
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\build\formal\awic_batch_gate_cover\engine_0\trace1.vcd
-summary:   reached cover statement awic_batch_gate._witness_.cover_cover_awic_batch_gate_sv_248_112 at awic_batch_gate.sv:248.7-248.20 step 16
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\awic_batch_gate_cover\engine_0\trace0.vcd
+summary:   reached cover statement awic_batch_gate._witness_.cover_cover_awic_batch_gate_sv_252_112 at awic_batch_gate.sv:252.7-252.24 step 11
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\awic_batch_gate_cover\engine_0\trace1.vcd
+summary:   reached cover statement awic_batch_gate._witness_.cover_cover_awic_batch_gate_sv_251_111 at awic_batch_gate.sv:251.7-251.20 step 16

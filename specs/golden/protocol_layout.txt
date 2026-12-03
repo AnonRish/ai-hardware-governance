@@ -1,0 +1,51 @@
+ACG1 size 148
+ACG1.magic 0 4 magic
+ACG1.lease 4 112 message
+ACG1.tag 116 32 bytes
+ACL1 size 112
+ACL1.magic 0 4 magic
+ACL1.target_chip_id 4 32 bytes
+ACL1.authorization_id 36 8 u64
+ACL1.key_profile 44 1 u8
+ACL1.mode 45 1 u8
+ACL1.workload_mask 46 1 u8
+ACL1.lag_policy 47 1 u8
+ACL1.allowed_cycles 48 8 u64
+ACL1.cap_quota_cycles 56 8 u64
+ACL1.cleared_ckpt_digest 64 32 bytes
+ACL1.ruleset_version 96 4 u32
+ACL1.min_fw_version 100 4 u32
+ACL1.not_after 104 8 u64
+ACT1 size 120
+ACT1.magic 0 4 magic
+ACT1.chip_id 4 32 bytes
+ACT1.authorization_id 36 8 u64
+ACT1.receipt_seq 44 8 u64
+ACT1.mac_lanes 52 4 u32
+ACT1.total_cycles 56 8 u64
+ACT1.active_cycles 64 8 u64
+ACT1.whole_chip_idle_cycles 72 8 u64
+ACT1.sram_reads 80 8 u64
+ACT1.sram_writes 88 8 u64
+ACT1.interconnect_flits 96 8 u64
+ACT1.mac_ops 104 8 u64
+ACT1.stall_cycles 112 8 u64
+RCP1 size 176
+RCP1.magic 0 4 magic
+RCP1.chip_id 4 32 bytes
+RCP1.authorization_id 36 8 u64
+RCP1.receipt_seq 44 8 u64
+RCP1.ckpt_epoch 52 4 u32
+RCP1.ckpt_digest 56 32 bytes
+RCP1.active_cycles 88 64 u64[8]
+RCP1.whole_chip_idle_cycles 152 8 u64
+RCP1.stalled_cycles 160 8 u64
+RCP1.total_cycles 168 8 u64
+SUS1 size 93
+SUS1.magic 0 4 magic
+SUS1.target_chip_id 4 32 bytes
+SUS1.order_id 36 8 u64
+SUS1.article 44 1 u8
+SUS1.issued_at 45 8 u64
+SUS1.reason_digest 53 32 bytes
+SUS1.min_authorization_id 85 8 u64

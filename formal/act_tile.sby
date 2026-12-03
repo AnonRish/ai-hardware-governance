@@ -1,0 +1,33 @@
+# act_tile activity counters (ARCHITECTURE.md §18): the counters the ACT1 receipts attest and the power calibrator
+# reads. Every input is unconstrained after the initial reset (scheduler, lease gate, interconnect).
+#   nothing executes, stalls or hands out a flit without exec_en;
+#   executing, stalled and idle-credited cycles are mutually exclusive: active + idle + stall <= total;
+#   reads, writes and flits <= active; mac_ops <= LANES * active (exact, no wrap in the check);
+#   every counter is monotonic and all freeze once total saturates (none wraps);
+#   idle is credited only after MIN_IDLE_WINDOW - 1 idle cycles in a row;
+#   clock gating is functionally safe: no datapath state changes across a gated cycle.
+# prove: k-induction with the production 64-bit counters (datapath reduced: LANES 2, DW 4, AW 2; the counter
+# properties do not depend on the datapath width). cover: every operation, a stall, idle credit, and an
+# operation right after a gated stretch.
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal act_tile.sv
+chparam -set LANES 2 -set DW 4 -set AW 2 -set MIN_IDLE_WINDOW 4 act_tile
+prep -top act_tile
+async2sync
+
+[files]
+../rtl/compute/act_tile.sv

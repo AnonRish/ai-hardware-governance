@@ -1,0 +1,25 @@
+{
+  "schema": "hwgov-power-model",
+  "version": 1,
+  "provenance": "[CALIBRATED_SIMULATION_ONLY] Illustrative switched-capacitance parameters for the Yosys / ABC generic two-input CMOS gates (abc -g cmos2: NAND, NOR, NOT) and flip-flops of the gate-level netlists in build/gatelevel. No PDK, liberty file or silicon measurement exists on this host ([UNAVAILABLE_IN_ENV]); the values are of the order of a mature planar node and are a modelling choice, not foundry data. The power they produce is the simulation ground truth the counter-based calibrator is fitted to; it says nothing about any real chip.",
+  "units": {"capacitance": "fF", "energy": "fJ", "leakage": "nW", "voltage": "V", "frequency": "Hz"},
+  "vdd": "4/5",
+  "clock_hz": "1000000000",
+  "wire": {"base": "1/5", "per_fanout": "1/2"},
+  "primary_output_load": "2",
+  "cells": {
+    "$_NOT_": {"pins": {"A": "1"}, "output": "Y", "internal_per_toggle": "1/20", "leakage": "1/50"},
+    "$_NAND_": {"pins": {"A": "6/5", "B": "6/5"}, "output": "Y", "internal_per_toggle": "1/12", "leakage": "1/25"},
+    "$_NOR_": {"pins": {"A": "7/5", "B": "7/5"}, "output": "Y", "internal_per_toggle": "1/10", "leakage": "1/25"},
+    "flip_flop": {"pins": {"D": "3/2", "E": "6/5", "R": "1"}, "output": "Q", "internal_per_toggle": "1/2", "leakage": "1/5", "clock_pin": "2", "clock_internal_per_cycle": "3/2"}
+  },
+  "clock_gating": {
+    "enable_net": "clk_gate_en",
+    "gated_registers": ["mem_q", "w_q", "acc_q"],
+    "note": "the datapath registers sit behind one integrated clock gate enabled by clk_gate_en; the counters and the idle-run register are always clocked"
+  },
+  "nameplate": {
+    "activity_factor": "1/10",
+    "note": "iteration 0 of the calibration: every cycle costs leakage + full clock + activity_factor x the switching energy of every net (a textbook a-priori estimate, no simulation data)"
+  }
+}

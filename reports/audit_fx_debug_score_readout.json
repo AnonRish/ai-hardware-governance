@@ -22,7 +22,7 @@
       "status": "FAIL",
       "findings": [
         {
-          "message": "port dbg_rdata is reachable from sensitive state score_q[119]",
+          "message": "port dbg_rdata carries or derives from dyn_result state score_q[119]",
           "path": [
             "score_q[119]",
             "dbg_rdata[0]"
@@ -39,7 +39,7 @@
           "message": "input w_q_const drives dyn_result score_q[0] through a data path",
           "path": [
             "w_q_const[0]",
-            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_debug_score_readout.sv:24$8_Y[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-verification-repo-unify-05601e/rtl/audit_fixtures/fx_debug_score_readout.sv:30$64_Y[0]",
             "$0\\score_q[127:0][0]",
             "score_q[0]"
           ]
@@ -48,7 +48,7 @@
           "message": "input x_in drives dyn_result score_q[0] through a data path",
           "path": [
             "x_in[0]",
-            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/rtl/audit_fixtures/fx_debug_score_readout.sv:24$8_Y[0]",
+            "$mul$C:/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-verification-repo-unify-05601e/rtl/audit_fixtures/fx_debug_score_readout.sv:30$64_Y[0]",
             "$0\\score_q[127:0][0]",
             "score_q[0]"
           ]

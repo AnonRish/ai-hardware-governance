@@ -21,7 +21,7 @@ module fx_unauthenticated_weights (
     if (w_we) wmem[w_addr] <= w_data;
     w_rd  <= wmem[r_addr];
     y_q   <= $unsigned($signed({{8{w_rd[7]}}, w_rd}) * $signed({{8{x_in[7]}}, x_in}));
-    tok_q <= y_q[3:0];
+    tok_q <= y_q[15:12] ^ y_q[11:8] ^ y_q[7:4] ^ y_q[3:0];  // toy output stage: XOR fold of the activation
   end
 
   assign token_out = tok_q;

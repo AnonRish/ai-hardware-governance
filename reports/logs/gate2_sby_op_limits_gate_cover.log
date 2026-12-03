@@ -1,0 +1,15 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\op_limits_gate_cover\engine_0\trace0.vcd
+summary:   reached cover statement op_limits_gate._witness_.cover_cover_op_limits_gate_sv_262_276 at op_limits_gate.sv:262.7-262.44 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\op_limits_gate_cover\engine_0\trace1.vcd
+summary:   reached cover statement op_limits_gate._witness_.cover_cover_op_limits_gate_sv_260_269 at op_limits_gate.sv:260.7-260.23 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\op_limits_gate_cover\engine_0\trace2.vcd
+summary:   reached cover statement op_limits_gate._witness_.cover_cover_op_limits_gate_sv_261_270 at op_limits_gate.sv:261.7-261.65 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\op_limits_gate_cover\engine_0\trace3.vcd
+summary:   reached cover statement op_limits_gate._witness_.cover_cover_op_limits_gate_sv_259_268 at op_limits_gate.sv:259.7-259.23 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\op_limits_gate_cover\engine_0\trace4.vcd
+summary:   reached cover statement op_limits_gate._witness_.cover_cover_op_limits_gate_sv_263_279 at op_limits_gate.sv:263.7-263.30 step 4
+summary: and 2 further traces
+summary: see C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\op_limits_gate_cover/PASS for a complete summary

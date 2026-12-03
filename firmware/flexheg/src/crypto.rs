@@ -12,8 +12,8 @@ use subtle::ConstantTimeEq;
 
 use crate::error::FwError;
 
-/// Largest `context || body` that is ever signed (context <= 32 bytes, body <= 128 bytes).
-const MAX_SIGNED: usize = 192;
+/// Largest `context || body` that is ever signed (context <= 32 bytes, body <= 176 bytes for `RCP1`).
+const MAX_SIGNED: usize = 256;
 
 /// SHA-256 over the concatenation of `parts`.
 pub fn sha256(parts: &[&[u8]]) -> [u8; 32] {

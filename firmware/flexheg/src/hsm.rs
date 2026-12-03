@@ -69,6 +69,27 @@ impl KeyManager {
         ))
     }
 
+    /// Per-boot `cycle_auth_gate` MAC key `K_gate` (`flexheg/acg-mac` || boot counter), in-enclosure bus only.
+    pub fn gate_key(&self, boot_counter: u64) -> Result<[u8; 32], FwError> {
+        self.labelled(b"flexheg/acg-mac", boot_counter)
+    }
+
+    /// Per-boot `vcad_hw_telemetry` MAC key `K_tel` (`flexheg/vcad-tel` || boot counter).
+    pub fn telemetry_key(&self, boot_counter: u64) -> Result<[u8; 32], FwError> {
+        self.labelled(b"flexheg/vcad-tel", boot_counter)
+    }
+
+    fn labelled(&self, label: &[u8], boot_counter: u64) -> Result<[u8; 32], FwError> {
+        if self.zeroized {
+            return Err(FwError::Zeroized);
+        }
+        Ok(hkdf_sha256(
+            &self.root,
+            SALT,
+            &[label, &boot_counter.to_be_bytes()],
+        ))
+    }
+
     /// Irreversibly destroy all key material.
     pub fn zeroize(&mut self) {
         self.root.zeroize();

@@ -1,0 +1,242 @@
+{
+  "provenance": "[VERIFIED_IN_TOOL] generic CMOS gates (Yosys abc -g cmos2); absolute area / timing [REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]",
+  "blocks": {
+    "cycle_auth_gate": {
+      "cells": 36280,
+      "gates": 31567,
+      "flip_flops": 4713,
+      "transistors": 112084,
+      "logic_depth": 149,
+      "by_type": {
+        "$_DFFE_PN0N_": 4,
+        "$_DFFE_PN0P_": 4435,
+        "$_DFFE_PN1P_": 268,
+        "$_DFF_PN0_": 6,
+        "$_NAND_": 11626,
+        "$_NOR_": 12849,
+        "$_NOT_": 7092
+      }
+    },
+    "vcad_hw_telemetry": {
+      "cells": 36761,
+      "gates": 31500,
+      "flip_flops": 5261,
+      "transistors": 114078,
+      "logic_depth": 104,
+      "by_type": {
+        "$_DFFE_PN0N_": 64,
+        "$_DFFE_PN0P_": 5055,
+        "$_DFFE_PN1P_": 136,
+        "$_DFF_PN0_": 6,
+        "$_NAND_": 15692,
+        "$_NOR_": 9847,
+        "$_NOT_": 5961
+      }
+    },
+    "guaranteeable_mem_ctrl": {
+      "cells": 12465,
+      "gates": 9981,
+      "flip_flops": 2484,
+      "transistors": 38484,
+      "logic_depth": 42,
+      "by_type": {
+        "$_DFFE_PN0P_": 428,
+        "$_DFFE_PN1P_": 8,
+        "$_DFFE_PP_": 2048,
+        "$_NAND_": 7070,
+        "$_NOR_": 2191,
+        "$_NOT_": 720
+      }
+    },
+    "conf_net_logger": {
+      "cells": 23740,
+      "gates": 20667,
+      "flip_flops": 3073,
+      "transistors": 73574,
+      "logic_depth": 104,
+      "by_type": {
+        "$_DFFE_PN0P_": 2934,
+        "$_DFFE_PN1P_": 136,
+        "$_DFF_PN0_": 3,
+        "$_NAND_": 7265,
+        "$_NOR_": 8855,
+        "$_NOT_": 4547
+      }
+    },
+    "act_telemetry": {
+      "cells": 28920,
+      "gates": 24880,
+      "flip_flops": 4040,
+      "transistors": 88984,
+      "logic_depth": 104,
+      "by_type": {
+        "$_DFFE_PN0P_": 3898,
+        "$_DFFE_PN1P_": 136,
+        "$_DFF_PN0_": 6,
+        "$_NAND_": 11525,
+        "$_NOR_": 8087,
+        "$_NOT_": 5268
+      }
+    },
+    "act_tile": {
+      "cells": 17573,
+      "gates": 15922,
+      "flip_flops": 1651,
+      "transistors": 60192,
+      "logic_depth": 68,
+      "by_type": {
+        "$_DFFE_PN0N_": 64,
+        "$_DFFE_PN0P_": 563,
+        "$_DFFE_PP_": 1024,
+        "$_NAND_": 8601,
+        "$_NOR_": 5573,
+        "$_NOT_": 1748
+      }
+    },
+    "verif_native_tile": {
+      "cells": 22387,
+      "gates": 21478,
+      "flip_flops": 909,
+      "transistors": 79528,
+      "logic_depth": 718,
+      "by_type": {
+        "$_DFFE_PN0P_": 189,
+        "$_DFFE_PP_": 512,
+        "$_DFF_PN0_": 200,
+        "$_DFF_PN1_": 8,
+        "$_NAND_": 10294,
+        "$_NOR_": 7992,
+        "$_NOT_": 3192
+      }
+    }
+  },
+  "governance_total": {
+    "cells": 138166,
+    "transistors": 427204,
+    "flip_flops": 19571
+  },
+  "against_baselines": {
+    "act_tile": {
+      "cells_ratio": "138166/17573",
+      "transistor_ratio": "106801/15048",
+      "flip_flop_ratio": "19571/1651"
+    },
+    "verif_native_tile": {
+      "cells_ratio": "138166/22387",
+      "transistor_ratio": "106801/19882",
+      "flip_flop_ratio": "19571/909"
+    }
+  },
+  "equivalence": {
+    "cycle_auth_gate": {
+      "equiv_cells": 11089,
+      "proven": 11089,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 1407.1,
+      "shared_arithmetic_leaves": [
+        "sha256_core"
+      ]
+    },
+    "vcad_hw_telemetry": {
+      "equiv_cells": 11447,
+      "proven": 11447,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 1518.4,
+      "shared_arithmetic_leaves": [
+        "sha256_core"
+      ]
+    },
+    "verif_native_tile": {
+      "equiv_cells": 2294,
+      "proven": 2294,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 1114.0,
+      "shared_arithmetic_leaves": [
+        "fp32_add",
+        "fp32_from_int"
+      ]
+    }
+  },
+  "leaf_equivalence": {
+    "cycle_auth_gate/sha256_core": {
+      "equiv_cells": 2638,
+      "proven": 2638,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 1132.9
+    },
+    "vcad_hw_telemetry/sha256_core": {
+      "equiv_cells": 2638,
+      "proven": 2638,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 1196.1
+    },
+    "verif_native_tile/fp32_add": {
+      "equiv_cells": 408,
+      "proven": 408,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 43.2
+    },
+    "verif_native_tile/fp32_from_int": {
+      "equiv_cells": 34,
+      "proven": 34,
+      "unproven": [],
+      "structural_offenders": [],
+      "seconds": 1.4
+    }
+  },
+  "traps": {
+    "tamper_path_gate": {
+      "equiv_cells": 11164,
+      "proven": 11162,
+      "unproven": [
+        "u_core.tamper_n_q",
+        "u_core.tamper_q"
+      ],
+      "structural_offenders": [],
+      "seconds": 1174.6,
+      "rejected": true
+    },
+    "trigger_trojan": {
+      "equiv_cells": 11164,
+      "proven": 11163,
+      "unproven": [
+        "tamper_fused"
+      ],
+      "structural_offenders": [],
+      "seconds": 729.6,
+      "rejected": true
+    },
+    "sha256_round_gate": {
+      "equiv_cells": 2638,
+      "proven": 2512,
+      "unproven": [
+        "a_n",
+        "e_n",
+        "h_fin",
+        "t1",
+        "t1_a",
+        "t1_b",
+        "t1_c"
+      ],
+      "structural_offenders": [],
+      "seconds": 104.9,
+      "rejected": true
+    },
+    "tamper_latch_clock": {
+      "equiv_cells": 0,
+      "proven": 0,
+      "unproven": [],
+      "structural_offenders": [
+        "cycle_auth_gate._40731_: $_DFFE_PN0P_ clocked by floor_we, not clk"
+      ],
+      "seconds": 0.0,
+      "rejected": true
+    }
+  }
+}

@@ -121,7 +121,15 @@ def erc(design: Schematic) -> ErcResult:
                     f"{name}: exported {sorted(exported.get(name, set()))} != intended {sorted(intended.get(name, set()))}"
                 )
         result.netlist_ok = not result.connectivity_mismatches
-        shutil.copyfile(netlist, sch.with_suffix(".net"))
+        # The exported netlist embeds the absolute checkout path and an export timestamp. Refresh the
+        # committed snapshot only when its *connectivity* changed, so verification runs never dirty the
+        # working tree with path/date-only churn.
+        committed = sch.with_suffix(".net")
+        if (
+            not committed.exists()
+            or netlist_connectivity(committed.read_text(encoding="utf-8")) != exported
+        ):
+            shutil.copyfile(netlist, committed)
     return result
 
 

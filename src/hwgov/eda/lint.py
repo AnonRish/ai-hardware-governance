@@ -1,9 +1,9 @@
 """Strict SystemVerilog lint with slang (pyslang): every warning group enabled, counts reported.
 
-Verilator is not available on the verification host, so slang — a fully elaborating IEEE 1800-2017
-compiler — is the strictest available linter. It runs with ``-Weverything`` and the gate treats any
-warning as a failure. The driver runs in a child process so its C++-side diagnostic output is
-captured verbatim.
+slang — a fully elaborating IEEE 1800-2017 compiler — is Gate 1's lint because it runs in-process on any
+host. It runs with ``-Weverything`` and the gate treats any warning as a failure. Verilator and Icarus
+Verilog, when installed, lint the same tops additionally from ``scripts/verify_all.sh`` (Lint+). The driver
+runs in a child process so its C++-side diagnostic output is captured verbatim.
 """
 
 from __future__ import annotations

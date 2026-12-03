@@ -19,11 +19,17 @@ module fx_split_head_partial_sums (
   (* hwgov_class = "dyn_result" *)  logic [31:0]     partial_q;
   logic valid_q;
 
+  // Sign-extend a byte. A cast rather than {{24{v[7]}}, v}: Icarus reports a bit select inside a function
+  // called from always_comb as unsupported for sensitivity analysis.
+  function automatic logic [31:0] sx32(input logic [7:0] v);
+    sx32 = $unsigned(32'($signed(v)));
+  endfunction
+
   logic [31:0] partial;
   always_comb begin
     partial = '0;
     for (int unsigned i = 0; i < 4; i++) begin
-      partial = partial + $unsigned($signed({{24{q_q[i][7]}}, q_q[i]}) * $signed({{24{k_q[i][7]}}, k_q[i]}));
+      partial = partial + $unsigned($signed(sx32(q_q[i])) * $signed(sx32(k_q[i])));
     end
   end
 
