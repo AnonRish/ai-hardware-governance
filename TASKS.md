@@ -219,3 +219,104 @@ external tool/environment limit (logged in `VERIFICATION_REPORT.md`).
       (2026-11-25, 1 h 52 min, exit 0): Gate 1 13/13, Lint+ 60/60 runs with no output, Gate 2 28/28
       (pytest 483 passed, cargo test 33, native C 29, 24 SBY tasks PASS, adversarial 24/24)
 - [x] VERIFICATION_REPORT §8.1–§8.4 and EXECUTIVE_BRIEF with that run's numbers
+
+---
+
+# Extensions E–I (compositional contracts, power calibration, verification-native tile, gate-level and ZK evidence, fault / side-channel drills) — started 2026-11-25
+
+**Checkpoint rule.** `scripts/verify_all.sh` runs from scratch after each extension, in the order E → F → G → H → I,
+and must exit 0 before work on the next extension starts. Modules 1–4, Extensions A–D and their checklist items
+stay green throughout; no assertion is relaxed and no threshold lowered.
+
+**Checklist numbering.** The user's items #21–#30 are this phase's tests. The four supplementary items the
+previous phase added as 21–24 (Supplement D attack 8, MIRI26 VII.3/VII.4, cross-layer golden vectors, tier-5
+receipts + ZK ledger) keep their content and test mapping and are renumbered 31–34.
+
+## Phase 18 — Phase 0 for E–I: baseline, open-gap inventory, toolchain
+- [x] Base the branch on `claude/hw-verification-repo-unify-05601e` @ 8193de4 (Modules 1–4 + Extensions A–D,
+      fast-forward); re-normalise 153 working-tree files that the first checkout had left with CRLF (index
+      unchanged, `git diff` empty)
+- [x] Baseline `scripts/verify_all.sh` from scratch with `HWGOV_REQUIRE_VERILATOR=1` (2026-11-25T19:57:48Z →
+      2026-11-26T00:04:47Z, exit 0): Gate 1 13/13, Lint+ 60/60 clean runs, Gate 2 28/28 (pytest 483 passed, cargo
+      test 33, native C 29, 24 SBY tasks PASS, adversarial 24/24). Artifacts: `reports/baseline_phase0/`
+- [x] Open-gap inventory of every `[UNEXECUTED_OFFLINE]`, `[SYNTAX_CHECKED_ONLY]`, `[DRAFT_REQUIRES_EE_ME_REVIEW]`,
+      `[REQUIRES_SOURCE_INSPECTION]` and `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` item (VERIFICATION_REPORT §9.1)
+- [x] Toolchain probe on Windows and WSL (lean, lake, coqc, z3, boolector, bitwuzla, yosys, eqy, sby, verilator,
+      iverilog, openroad, openlane, magic, netgen, klayout, cargo, pytest, mypy, ruff), offline Cargo cache and
+      PDK search (VERIFICATION_REPORT §9.2)
+- [x] Feasibility probes in a scratch directory: Lean 4.33.1 offline (`omega`, `bv_decide`, `decide`); Yosys
+      `equiv_make` / `equiv_simple` / `equiv_induct` of `cycle_lease_core` against its CMOS-mapped netlist (1,496 of
+      1,496 `$equiv` cells proven) and a one-gate Trojan on `tamper_fused` left unproven; CXXRTL VCD C API present
+
+## Phase 19 — Extension E: compositional formal contract layer  (checkpoint E)
+- [x] `guaranteeable_mem_ctrl` (RTL, twin, SBY prove + cover) and `conf_net_logger` (RTL, twin, SBY prove +
+      cover); `gov_compose_top` with an untrusted MMIO host, raw issue port, clock enables, warm / partial resets
+- [x] Fault-shadow hardening of `cycle_lease_core` (complement registers for state / remaining cycles / quota,
+      `compute_en` also needs `rem != 0`); every existing lease-core property re-proved
+- [x] Lean 4 specification `formal/contracts/GovContracts.lean`: block contracts, C1–C3, MMIO non-interference,
+      cover witness; axiom audit of every root theorem
+- [x] Bit-precise SMT-LIB2 contract checks (`formal/contracts/smt/`, z3) incl. non-interference and a BMC cover
+- [x] Composed SBY proof `formal/gov_compose.sby` by assume-guarantee composition: the gate's port contract
+      (`formal/contracts/gate_port_contract.svh`) asserted of the real core in `cycle_lease_core.sby`, assumed by
+      the gate abstraction, transferred by straight wiring (netlist check); block assumptions asserted, i.e.
+      discharged; covers in the same model; key isolation `cycle_auth_gate.sby`; contract mutants refuted
+- [x] Contract registry `specs/gov_contracts.json` + consistency tests; structural MMIO-isolation check
+- [x] CXXRTL suites (memory controller, logger, composed boundary); checklist item #21
+- [x] Checkpoint: `verify_all.sh` from scratch, exit 0 (2026-11-26T02:38:48Z → 04:56:24Z: Gate 1 13/13, Lint+ 66/66
+      clean runs on 33 tops, Gate 2 38/38 — pytest 539 passed, 32 SBY tasks PASS, adversarial 25/25 items;
+      `reports/checkpoint_e/`)
+
+## Phase 20 — Extension F: RTL-counter-to-power calibration and covert-training detection  (checkpoint F)
+- [x] Compute tile `act_tile` with attested activity counters (`total_cycles`, `active_cycles`,
+      `whole_chip_idle_cycles`, `sram_reads`, `sram_writes`, `interconnect_flits`, `mac_ops`, `stall_cycles`)
+      and a clock gate on exactly the idle-credited cycles; ACT1 receipts (`act_telemetry`, schema, golden);
+      counter contract proved (`formal/act_tile.sby`)
+- [x] Gate-level switching activity: generic-CMOS netlist → `tools/gatesim` (Rust; checked net for net against
+      CXXRTL of the same netlist and cycle for cycle against the RTL) → VCD → SAIF (Rust and Python, byte-
+      identical) → switched-capacitance energy (`specs/power_model.json`) for the five workload profiles and the
+      disguised-training scenarios
+- [x] `hwgov.power.calibrator`: interpretable counter-only exact NNLS, strictly disjoint train / held-out seeds,
+      pre-registered iteration schedule with cross-validated selection, held-out median error <= 5 %
+      (`reports/power_calibration.md`); VCAD residual and class-signature detectors (`hwgov.vcad.auditing`)
+- [x] Checklist item #23; checkpoint: `verify_all.sh` from scratch, exit 0 (2026-11-26, 2 h 19 min; Gate 1 16/16,
+      Gate 2 42/42, pytest 570 passed, 34 SBY tasks PASS, adversarial 26/26; VERIFICATION_REPORT §9.4)
+
+## Phase 21 — Extension G: verification-native tile, architecture-agnostic CCC, EDA-swarm classification  (checkpoint G)
+- [x] `verif_native_tile`: single-owner local SRAM, fixed reduction order (bit-exact) vs nondeterministic order;
+      DiFR verifier; tenant isolation via the Guaranteeable Memory handshake (formal + co-simulation)
+- [x] Architecture-agnostic CCC (non-GPU ASICs, CGRA / spatial dataflow / interaction-net, mature-node arrays,
+      reticle-area and power-normalised bounds); Supplement C `HW_ARCHITECTURE_RND` / `AUTONOMOUS_EDA_SWARMS`
+- [x] Checklist items #24–#26; checkpoint: `verify_all.sh` from scratch, exit 0 (2026-11-27, 3 h 06 min; Gate 1
+      16/16, Gate 2 44/44, pytest 604 passed, 36 SBY tasks PASS, adversarial 29/29; VERIFICATION_REPORT §9.5)
+
+## Phase 22 — Extension H: gate-level equivalence, overhead report, zero-knowledge VCAD proofs  (checkpoint H)
+- [x] Gate-level synthesis (generic CMOS cells; no PDK on this host) and RTL-vs-netlist equivalence of the
+      governance blocks, compositional with both halves proven (each block around its kept arithmetic leaves,
+      cut out; each leaf netlist against its RTL, operator outputs kept as cut points); base case by
+      co-simulation from reset; three planted edits rejected; area / cell / transistor / logic-depth overhead
+      report (`reports/gate_level.md`)
+- [x] `zk_vcad` (Rust): Pedersen + Schnorr / CDS proofs over Ristretto255 for quota & completeness and
+      deployment lag; benchmarks; Python bridge
+- [x] Checklist items #27–#28; checkpoint: `verify_all.sh` from scratch, exit 0 (2026-11-28, second run, 8 h
+      14 min; the first failed only on a cover killed while the computer slept; Gate 1 19/19, Gate 2 47/47,
+      pytest 626 passed, 36 SBY tasks PASS, adversarial 31/31; VERIFICATION_REPORT §9.6)
+
+## Phase 23 — Extension I: fault injection, side channels, multi-cluster drill  (checkpoint I)
+- [x] Checklist items #22, #29, #30 (with #21, #23–#28 from E–H: ten new items): fault-injection campaign on the
+      shadow-protected registers (`tests/ext_i_faults`, `CxxrtlSimulator.force`); constant-time checks and the
+      dudect-style `ct-bench` (`tests/ext_i_sidechannel`, `firmware/flexheg/src/bin/ct_bench.rs`); the
+      three-cluster treaty drill (`tests/ext_i_drill`); ARCHITECTURE §21, THREAT_MODEL §8.7
+- [x] Checkpoint: `verify_all.sh` from scratch, exit 0 (2026-11-28, 2 h 39 min; Gate 1 19/19, Lint+ 76/76, Gate 2
+      47/47, pytest 641 passed, 36 SBY tasks PASS, adversarial 34/34; VERIFICATION_REPORT §9.7)
+
+## Phase 24 — Fresh-context adversarial audit, fixes, final run, dossier
+- [x] Independent fresh-context audit of Extensions E–I: 14 findings (2 high, 5 medium, 4 low, 3 informational),
+      every one fixed, with regression tests for F1–F10 and F14 (VERIFICATION_REPORT §9.8)
+- [x] Post-fix `verify_all.sh` from scratch, exit 0 (2026-12-03, 1 h 52 min; the first attempt was cut off by
+      standby and is not counted; Gate 1 19/19, Lint+ 78/78, Gate 2 47/47, pytest 663 passed, 36 SBY tasks
+      PASS, adversarial 34/34; VERIFICATION_REPORT §9.9)
+- [x] Refresh ARCHITECTURE, THREAT_MODEL, VERIFICATION_REPORT, EXECUTIVE_BRIEF, FOUNDRY_AND_LAB_HANDOFF with the
+      post-fix run's figures
+- [~] Final `verify_all.sh` from scratch, launched as the last action, with no edit of any file afterwards. This
+      list was written before it, so it cannot record the outcome: that run's own `reports/` output is its
+      record (VERIFICATION_REPORT §9.10)

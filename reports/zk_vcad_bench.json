@@ -1,0 +1,21 @@
+{
+  "provenance": "[PROTOTYPE_CRYPTO_REQUIRES_AUDIT] Pedersen + Schnorr / Sigma over Ristretto255; timings [CALIBRATED_SIMULATION_ONLY] (host- and VM-dependent)",
+  "rows": [
+    {
+      "statement": "quota",
+      "items": 12,
+      "bits": 64,
+      "proof_bytes": 24864,
+      "prove_ms": 36.349,
+      "verify_ms": 18.421
+    },
+    {
+      "statement": "lag",
+      "items": 24,
+      "bits": 40,
+      "proof_bytes": 126720,
+      "prove_ms": 183.986,
+      "verify_ms": 117.294
+    }
+  ]
+}

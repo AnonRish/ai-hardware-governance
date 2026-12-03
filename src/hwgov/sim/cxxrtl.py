@@ -218,6 +218,30 @@ class CxxrtlSimulator:
         for i in range((width + 31) // 32):
             target[i] = (masked >> (32 * i)) & 0xFFFFFFFF
 
+    def force(self, name: str, value: int) -> None:
+        """Overwrite a register's committed value in place, ``curr`` and ``next`` both (fault injection):
+        the next ``step`` evaluates the logic from the corrupted state. (``poke`` only stages ``next``, which
+        CXXRTL commits after evaluating from ``curr``, so the logic would see the fault one step late.)"""
+        obj = self._obj(name)
+        width = int(obj.width)
+        masked = value & ((1 << width) - 1)
+        for i in range((width + 31) // 32):
+            word = (masked >> (32 * i)) & 0xFFFFFFFF
+            obj.curr[i] = word
+            if obj.next:
+                obj.next[i] = word
+
+    def poke_word(self, name: str, index: int, value: int) -> None:
+        """Overwrite word ``index`` of a memory in place (e.g. to model arbitrary power-up contents)."""
+        obj = self._obj(name)
+        width, depth = int(obj.width), int(obj.depth)
+        if not 0 <= index < depth:
+            raise IndexError(f"{name}[{index}] outside a memory of depth {depth}")
+        chunks = (width + 31) // 32
+        masked = value & ((1 << width) - 1)
+        for i in range(chunks):
+            obj.curr[index * chunks + i] = (masked >> (32 * i)) & 0xFFFFFFFF
+
     def step(self) -> None:
         if self._handle is None:
             raise ToolchainError("simulator already closed")

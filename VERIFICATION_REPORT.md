@@ -2,8 +2,8 @@
 
 > Every number in this file was **observed** from a tool run in this repository's session. Nothing
 > is extrapolated. Results recorded during development are labelled *interim*; they are superseded
-> by the Gate 1/2/3 runs (§3–§5 for Modules 1–4, §8 for Extensions A–D, both re-executed from scratch on
-> the final sources).
+> by the Gate 1/2/3 runs (§3–§5 for Modules 1–4, §8 for Extensions A–D, §9 for Extensions E–I). The runs
+> of §9.9 and §9.10 re-executed everything from scratch on the final sources.
 
 ## 1. Host and toolchain (as observed)
 
@@ -335,6 +335,8 @@ wsl env HWGOV_PYTHON=/mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scri
     HWGOV_REQUIRE_VERILATOR=1 bash scripts/verify_all.sh
 ```
 
+`USER` stands for the reference host's Windows user name (§9.10).
+
 - **Host and duration.** WSL bash drove the Windows toolchain: Python 3.12.10 from the project `.venv`,
   YoWASP Yosys/SBY, libz3, MSVC for CXXRTL, Rust (MSVC host). Verilator and Icarus ran inside WSL.
   `HWGOV_REQUIRE_VERILATOR=1` makes their absence fatal rather than `[UNEXECUTED_OFFLINE]`. The run went
@@ -407,3 +409,537 @@ The tags are those of §6.
 No Extension A–D artifact is `[SYNTAX_CHECKED_ONLY]`. Nothing here is tapeout-ready or physically
 tamper-resistant. "Verified in tool" means the RTL, firmware and Python models passed the checks above on
 this host.
+
+---
+
+## 9. Extensions E–I — Phase 0 (2026-11-25)
+
+New provenance tags used from here on, in addition to those of §6: `[FORMALLY_PROVED_COMPOSABLE]` (a block
+contract or system theorem machine-checked in Lean and by the SMT-LIB2 / SymbiYosys checks), `[GATE_LEVEL_EQUIVALENT]`
+(RTL proven equivalent to its synthesized netlist), `[CALIBRATED_SIMULATION_ONLY]` (calibrated against simulated
+switching activity, not silicon), `[PROTOTYPE_CRYPTO_REQUIRES_AUDIT]` (real cryptography, not independently
+reviewed), `[UNAVAILABLE_IN_ENV]` (the requested tool or PDK does not exist on this host).
+
+**Baseline.** The branch was fast-forwarded to `claude/hw-verification-repo-unify-05601e` @ 8193de4. The worktree
+had first been checked out at `main`, before `.gitattributes` existed, so 153 files were rewritten from CRLF to LF
+in the working tree (the index and `git diff` unchanged). Then, before any edit:
+
+```
+wsl env HWGOV_PYTHON=/mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe \
+    HWGOV_REQUIRE_VERILATOR=1 bash scripts/verify_all.sh
+```
+
+ran from 2026-11-25T19:57:48Z to 2026-11-26T00:04:47Z and exited 0: Gate 1 13/13, Lint+ 60/60 runs clean
+(Verilator 5.032 and Icarus 12.0 on 30 tops), Gate 2 28/28 (pytest 483 passed / 0 failed / 0 skipped, cargo test 33,
+native C 29, all 24 SBY tasks PASS, adversarial 24/24). The run took 4 h 07 min instead of the earlier 1 h 52 min
+because scratch-directory feasibility proofs ran concurrently (one SBY cover took 1 h 54 min); checkpoint runs
+from here on run without concurrent solver work. The reports are archived in `reports/baseline_phase0/`.
+
+### 9.1 Open-gap inventory
+
+| Tag | Item | Software-solvable here? | Disposition in this phase |
+|---|---|---|---|
+| `[UNEXECUTED_OFFLINE]` | `netgw/pod_limiter.bpf.c` (compile + kernel load) | no: no clang / bpftool on Windows or in WSL (installing is a download that needs approval) | unchanged |
+| `[UNEXECUTED_OFFLINE]` | generated `tc` / `bpftool` commands | partly: WSL has `tc` (iproute2 6.19); running them needs root and a throwaway network namespace in the WSL kernel, a system change not approved for this phase | unchanged; listed for approval |
+| `[UNEXECUTED_OFFLINE]` | Verilator / Icarus *testbenches* | not a gap by design (CXXRTL is the simulator; Verilator / Icarus lint every top) | unchanged |
+| `[SYNTAX_CHECKED_ONLY]` | — (no artifact carries it) | — | — |
+| `[DRAFT_REQUIRES_EE_ME_REVIEW]` | OpenSCAD enclosure, Faraday rack, bandwidth switch; KiCad compliance bus, power guard, tamper-mesh monitor | no (mechanical / electrical review) | unchanged |
+| `[REQUIRES_SOURCE_INSPECTION]` | six source-document items (`docs/fetched/README.md`) | no (they concern the source texts, not tooling) | unchanged |
+| `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` | gate-level logical equivalence (handoff §1) | yes, with generic cells (no PDK) | Extension H: RTL-vs-netlist equivalence with Yosys `equiv_*` |
+| `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` | gate-level simulation of the gated clock / exact stall (handoff §5) | partly (generic cells, no ICG timing) | Extensions F / H: gate-level CXXRTL simulation |
+| `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` | fault-injection resistance of the lease gate (handoff §1, §5) | partly: RTL-level glitch model, not laser / EM | Extensions E / I: complement-shadow hardening, simulated glitches |
+| `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` | side-channel resistance of tag compares and the ZK prover (handoff §5) | partly: structural constant-time and cycle-invariance checks | Extension I |
+| `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` | real telemetry detection rates (handoff §4) | partly: calibration against simulated switching activity | Extension F, `[CALIBRATED_SIMULATION_ONLY]` |
+| `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` | PUF, tamper sensors, battery zeroization, fuse, NV store, always-on domain, secure clock, multi-GPU TEEs, air gap / tap / HSMs, silicon, layout, DFT | no | unchanged |
+
+### 9.2 Toolchain (probed 2026-11-25, Windows 11 and WSL Ubuntu)
+
+| Tool | Windows | WSL Ubuntu | Used as |
+|---|---|---|---|
+| Lean 4 / Lake | Lean 4.33.1 and Lake 5.0.0-src+819816b via elan 4.2.4 (`lean --version` with elan's default toolchain triggered an automatic install of Lean 4.36.0 from releases.lean-lang.org during this probe; the repository pins the pre-existing 4.33.1) | absent | Extension E contracts |
+| Coq (`coqc`) | absent | absent | — |
+| z3 | libz3 5.3.2 (`z3-solver` wheel) through `tools/z3shim` (`z3 -smt2 -in`) | absent | SBY engine, SMT-LIB2 checks |
+| Boolector, Bitwuzla | absent | absent | `[UNAVAILABLE_IN_ENV]` |
+| Yosys / SBY | YoWASP Yosys 0.70 (28ba3cb92) and YoWASP SBY in the project `.venv` | absent | synthesis, CXXRTL, formal, `equiv_*` |
+| EQY | absent (not shipped by YoWASP) | absent | `[UNAVAILABLE_IN_ENV]`; Yosys `equiv_*` instead |
+| Verilator / Icarus | absent | 5.032 / 12.0 | Lint+ |
+| OpenROAD, OpenLane, Magic, Netgen, KLayout | absent | absent | `[UNAVAILABLE_IN_ENV]` |
+| PDKs (sky130, asap7, gf180) | none found (user profile and `C:\` to depth 4) | none found (filesystem to depth 6 outside `/mnt`) | `[UNAVAILABLE_IN_ENV]`; generic CMOS cells |
+| Rust | cargo 1.100.0, rustc 1.100.0 (MSVC host) | absent | firmware, `zk_vcad` |
+| Offline Cargo cache | 24 crates: block-buffer, cfg-if, cpufeatures, crypto-common, curve25519-dalek 4.1.3, curve25519-dalek-derive, digest, ed25519, ed25519-dalek 2.2.0, generic-array, hkdf, hmac, proc-macro2, quote, rustc_version, semver, sha2 0.10.9, signature, subtle 2.6.1, syn, typenum, unicode-ident, version_check, zeroize 1.9.1 | — | no `ark-groth16`, `halo2`, `winterfell`, `plonky2/3`, `bulletproofs`, `merlin`, `p256`: `zk_vcad` uses Ristretto255 from curve25519-dalek |
+| Python | 3.12.10 + `.venv` (pytest 8.1.1, mypy 2.4.1, ruff 0.17.5, numpy 2.5.2, scipy 1.18.1, sympy 1.14.0, cryptography 43.0.1, jsonschema 4.26.0, pyslang 12.1.0) | 3.14.4 (unused) | everything Python |
+| Other | MSVC 14.44, KiCad 10, OpenSCAD 2021.01 | gcc 15.2.0, `tc` (iproute2 6.19.0, libbpf 1.6.3), kernel 6.18.33.2 | as before |
+
+**Verilator `-Werror`.** The requested `verilator --lint-only -Wall -Werror` is rejected by Verilator 5.032
+(`%Error: Invalid option: -Werror... Suggested alternative: '-Werror-'`, exit 1; `--Werror` likewise); that
+release only knows the per-message form `-Werror-<MSG>`. Without `-Wno-fatal`, `--lint-only -Wall` already exits
+non-zero on any warning: an 8-to-4-bit assignment probe gave `%Warning-WIDTHTRUNC` and exit 1. Lint+ therefore runs
+`verilator --quiet --lint-only -Wall` and also fails a top on any output at all. That is at least as strict as
+`-Wall -Werror`.
+
+**Feasibility probes (scratch directory, before any repository edit).** Lean 4.33.1 builds a probe project
+offline with `omega`, `bv_decide` and `decide`. Yosys `equiv_make` + `equiv_simple` + `equiv_induct` +
+`equiv_status -assert`, after `async2sync; dffunmap` on both sides, proved `cycle_lease_core` equivalent to its
+`synth -flatten; abc -g cmos2` netlist read back with `read_verilog -icells` (10,410 cells, 35,340 estimated
+transistors; 1,496 of 1,496 `$equiv` cells proven in 180 s). Replacing the inverter that drives `tamper_fused` by a
+NOR with `floor_ruleset[31]` left exactly that `$equiv` cell unproven and `equiv_status -assert` exited 1. The
+CXXRTL runtime bundled with YoWASP Yosys contains the VCD C API (`cxxrtl_capi_vcd.h`).
+
+### 9.3 Checkpoint E — compositional contract layer `[FORMALLY_PROVED_COMPOSABLE]`
+
+```
+wsl env HWGOV_PYTHON=/mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe \
+    HWGOV_REQUIRE_VERILATOR=1 bash scripts/verify_all.sh
+```
+
+ran from scratch from 2026-11-26T02:38:48Z to 04:56:24Z (2 h 18 min) and exited 0. Results:
+
+* Gate 1: 13/13 (slang 33 tops 0/0, Yosys generic 28 tops and Xilinx 7 tops with 0 warnings, ruff, ruff format,
+  mypy 148 files, cargo build / no_std / clippy / fmt, MSVC C, OpenSCAD, KiCad ERC).
+* Lint+: 66/66 runs clean, Verilator 5.032 and Icarus 12.0 on 33 tops.
+* Gate 2: 38/38:
+  * pytest 539 passed / 0 failed / 0 skipped;
+  * cargo test 33, native C 29;
+  * Lean 20 root theorems, standard axioms only; SMT-LIB2 21/21 expected verdicts;
+  * all 32 SBY tasks PASS;
+  * adversarial checklist 25/25 items (1–21 and 31–34) covered by passing tests and proofs.
+
+Reports: `reports/checkpoint_e/`.
+
+| Extension E job | Task | Result | Time |
+|---|---|---|---|
+| `guaranteeable_mem_ctrl` | prove / cover | PASS / PASS | 93 s / 32 s |
+| `conf_net_logger` | prove / cover | PASS / PASS | 17 s / 19 s |
+| `cycle_lease_core` (now with the gate's port contract asserted) | prove / cover | PASS / PASS | 145 s / 18 s |
+| `cycle_auth_gate` (GATE.Gkey, new) | prove / cover | PASS / PASS | 17 s / 10 s |
+| `gov_compose` (C1–C3, assume-guarantee) | prove / cover | PASS / PASS | 55 s / 90 s |
+
+The assume-guarantee cut (ARCHITECTURE §17.4) replaced a monolithic composed proof that did not converge in
+more than 10 minutes. Its soundness rests on three checked facts:
+
+1. the contract text is asserted of the real core (`cycle_lease_core:prove`);
+2. the composed proof reads no gate RTL (`test_gate_port_contract_is_asserted_by_the_core_and_assumed_by_the_abstraction`);
+3. the contract ports are the core's own nets (`test_gate_contract_ports_are_the_core_ports`; a planted glue gate
+   is detected).
+
+The cut is not vacuous: in scratch copies of the contract, dropping the countdown clause gives a BMC
+counterexample to the budget equation at step 3, and dropping "no acceptance under tamper" gives a C3
+counterexample at step 1. The composed cover reaches all 12 cover statements of the model within 14 steps.
+
+### 9.4 Checkpoint F — counter-to-power calibration `[CALIBRATED_SIMULATION_ONLY]`
+
+The same command ran from scratch from 2026-11-26T16:25:36Z to 18:44:42Z (2 h 19 min) and exited 0
+(`verify_all.sh` now also removes `build/gatelevel` and `build/power` and runs `cargo clean` in `tools/gatesim`,
+so the netlist, the simulator and all 100 calibration windows are rebuilt). Results:
+
+* Gate 1: 16/16 (slang 35 tops 0/0, Yosys generic 30 tops and Xilinx 7 tops with 0 warnings, ruff, ruff format
+  158 files, mypy 163 files, firmware cargo build / no_std / clippy / fmt, `tools/gatesim` build / clippy `-D
+  warnings` / fmt, MSVC C, OpenSCAD 3/3, KiCad ERC 3/3).
+* Lint+: 70/70 runs clean, Verilator 5.032 and Icarus 12.0 on 35 tops.
+* Gate 2: 42/42:
+  * pytest 570 passed / 0 failed / 0 skipped;
+  * cargo test 33 (firmware), 5 (`tools/gatesim`), native C 29;
+  * power calibration accepted (below);
+  * Lean 20 root theorems, standard axioms only; SMT-LIB2 21/21 expected verdicts;
+  * all 34 SBY tasks PASS, among them `act_tile` prove (311 s, k-induction with the production 64-bit counters)
+    and cover (27 s);
+  * adversarial checklist 26/26 items (1–21, 23 and 31–34) covered by passing tests and proofs.
+
+Reports: `reports/checkpoint_f/` (with `power_calibration.{json,md}`).
+
+| Model (pre-registered schedule) | Train median | CV median | Held-out median | Held-out max |
+|---|---|---|---|---|
+| 0 nameplate (static TDP x time) | 26.95 % | – | 27.01 % | 333.32 % |
+| 1 utilisation | 3.33 % | 3.66 % | 2.92 % | 12.13 % |
+| 2 events | 1.62 % | 1.77 % | 1.43 % | 11.47 % |
+| **3 clock gating and stalls (selected by 5-fold CV on the training seeds)** | 0.47 % | 0.49 % | **0.36 %** | 1.82 % |
+| 4 full | 0.48 % | 0.52 % | 0.41 % | 1.84 % |
+
+Train seeds 1–10 and held-out seeds 101–110 are disjoint; the held-out seeds never enter fitting or selection.
+The residual-detector tolerance is fixed from the training errors (6 %). Disguised training that the counters do
+not see raises the metered energy above the counter prediction by +108.3 % (a hidden training netlist on the
+rail of a serving tile) and +486.7 % (next to a "fake idle" tile); training declared as inference is caught by
+its counter signature instead. At this checkpoint those two residuals came from a development script and were
+not in any report; the tests asserted only that they exceed the tolerance (audit finding F11, §9.8). From the
+post-fix run on, Gate 2's `power_calibration` step measures both and records them in
+`reports/power_calibration.md` (§9.9). All of this is pre-silicon simulation on generic gates with
+`specs/power_model.json` energies: it shows the method, not a silicon calibration
+(`[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` for the real one).
+
+One defect was found and fixed during integration: the net-for-net comparison of `tools/gatesim` with the CXXRTL
+model of the same netlist failed on one net, `_13164_`, an enumerated net that only aliased another. Yosys'
+`opt_clean` treats `_N_` names as internal and deleted it from the CXXRTL reference. The reference flow now
+marks every netlist wire `keep` before techmapping (recipe `gate-cxxrtl-2`), and the comparison holds on every
+net.
+
+### 9.5 Checkpoint G — verification-native tile, architecture-agnostic CCC, hardware-R&D classification
+
+The same command ran from scratch from 2026-11-26T21:17:53Z to 2026-11-27T00:23:42Z (3 h 06 min; other work
+shared the machine) and exited 0. Results:
+
+* Gate 1: 16/16 (slang 38 tops 0/0, Yosys generic 33 tops and Xilinx 7 tops with 0 warnings, ruff, ruff format
+  168 files, mypy 173 files, the firmware and `tools/gatesim` cargo checks, MSVC C, OpenSCAD 3/3, KiCad 3/3).
+* Lint+: 76/76 runs clean, Verilator 5.032 and Icarus 12.0 on 38 tops (`fp32_add`, `fp32_from_int` and
+  `verif_native_tile` added).
+* Gate 2: 44/44:
+  * pytest 604 passed / 0 failed / 0 skipped;
+  * cargo test 33 + 5, native C 29;
+  * power calibration unchanged (held-out median 0.36 %);
+  * Lean 20, SMT 21/21;
+  * all 36 SBY tasks PASS, among them `verif_native_tile` prove (42 s) and cover (449 s);
+  * adversarial checklist 29/29 items (1–21, 23–26 and 31–34).
+
+Reports: `reports/checkpoint_g/`.
+
+One RTL defect was found and fixed before the run. The randomized lockstep of `verif_native_tile` against its
+Python twin diverged in the nondeterministic mode: at the first MAC the RTL summed only two of the four lanes.
+The order select `f[2'(k) + start]` was elaborated by Yosys without the 2-bit wrap, so two lane indices fell
+outside the array and read as zero. The fixed-order tests could not see it (`start = 0` never wraps), and the
+first formal property only covered the fixed order. Three changes followed:
+* the RTL now assigns `(k + start) mod 4` to a 2-bit net per position;
+* the proof gained a clause, valid in both modes, that restates the rotation as an explicit table;
+* a scratch copy with the original expression fails that clause in 24 s.
+
+The lockstep, the nondeterministic-mode and the DiFR tests pass on the fixed RTL.
+
+### 9.6 Checkpoint H — gate-level equivalence, overhead, zero-knowledge VCAD proofs
+
+The same command ran from scratch twice. No file changed between the two runs.
+
+* **First run** (2026-11-27T07:02:01Z to 16:52:16Z): exit 1, with one failing check and the checklist item that
+  depends on it.
+  * `sby_awic_batch_gate_cover` was killed by its 3,600 s per-task limit, reported as 8,469 s. In SBY's own log
+    the engine reached both cover statements in 16 s and finished PASS. A Yosys `prep` step that normally takes
+    seconds spanned 1 h 56 min.
+  * The run started at night and the computer idle-slept. Checklist item 6 failed with the cover.
+  * Everything else passed: Gate 1 19/19, Lint+ 76/76, pytest 626 passed and the other 46 Gate 2 checks.
+* **Second run** (2026-11-27T16:57:57Z to 2026-11-28T01:12:22Z, 8 h 14 min): exit 0. The computer was kept awake
+  by the app's keep-awake and by a per-process "system required" power request that ended with the run.
+
+Results of the second run:
+
+* Gate 1: 19/19, all with 0 errors and 0 warnings:
+  * slang on 38 tops;
+  * Yosys generic on 33 tops and Xilinx on 7 tops;
+  * ruff, ruff format (177 files) and mypy (182 files);
+  * the firmware, `tools/gatesim` and `tools/zk_vcad` cargo build / clippy `-D warnings` / fmt;
+  * MSVC C, OpenSCAD 3/3, KiCad 3/3.
+* Lint+: 76/76 runs clean, Verilator 5.032 and Icarus 12.0 on 38 tops.
+* Gate 2: 47/47.
+  * `gate_level` (3,801 s) ran the seven proofs and the three planted edits concurrently (below).
+  * pytest: 626 passed, 0 failed, 0 skipped.
+  * cargo test: 33 (firmware), 5 (`tools/gatesim`), 20 (`tools/zk_vcad`); native C 29.
+  * `zk_vcad` bench, Statement 1 (12 chips, 64-bit slacks): 24,864 B, prove 160 ms, verify 80 ms.
+  * `zk_vcad` bench, Statement 2 (24 executions, 40-bit slacks): 126,720 B, prove 791 ms, verify 325 ms.
+  * Power calibration unchanged: held-out median 0.36 %, max 1.82 %.
+  * Lean 20, SMT 21/21; all 36 SBY tasks PASS.
+  * Adversarial checklist: 31/31 items (1–21, 23–28 and 31–34).
+
+The wall time is long. Two calibration tests that took 36 s and 362 s at checkpoint G each spanned about two
+hours in this run. The host was evidently suspended or starved during them, despite the power request (a closed
+lid or a manual sleep overrides it). No result depends on wall time.
+
+Reports: `reports/checkpoint_h/`, including `gate_level.{json,md}` and `zk_vcad_bench.{json,md}`.
+
+| Proof (ten Yosys runs at once) | Pairs | Proven | Seconds |
+|---|---|---|---|
+| `cycle_auth_gate` around its SHA-256 leaf | 11,089 | 11,089 | 3,008 |
+| `vcad_hw_telemetry` around its SHA-256 leaf | 11,447 | 11,447 | 3,505 |
+| `verif_native_tile` around its two binary32 leaves | 2,294 | 2,294 | 1,904 |
+| `sha256_core` (in the gate) against its RTL | 2,638 | 2,638 | 2,661 |
+| `sha256_core` (in the telemetry) against its RTL | 2,638 | 2,638 | 2,671 |
+| `fp32_add` (in the tile) against its RTL | 408 | 408 | 62 |
+| `fp32_from_int` (in the tile) against its RTL | 34 | 34 | 13 |
+
+| Planted edit of `cycle_auth_gate` | Checked by | Verdict | Unproven pairs |
+|---|---|---|---|
+| one gate on the tamper latch's input | against the signed-off netlist | rejected | `u_core.tamper_q`, `tamper_fuse_burn` (3) |
+| 156-gate trigger trojan on `tamper_fused` | against the signed-off netlist | rejected | `tamper_fused` (1) |
+| one gate in the SHA-256 round (`t1_a`) | leaf proof | rejected | `t1_a` and its downstream sums (7) |
+
+The base-case co-simulation passes for all three blocks: from reset, on 2,000 random cycles, every output of the
+netlist (`gatesim`) equals the RTL's (CXXRTL). Overhead figures are in ARCHITECTURE §20.2.
+
+Bringing the compositional flow up found these problems (none reached a checkpoint; each is fixed):
+
+* **Kept leaves not flattened.** `flatten` does not inline a module marked `keep_hierarchy`, so the first "flat"
+  netlists still held the kept leaves and the proof stopped on a cell with no SAT model. Synthesis now unmarks
+  the kept modules before writing the hierarchical netlist and flattening (recipe `keep-3`).
+* **Pairs that proved nothing.** `rename -enumerate` gave every gate inside the kept leaves a public `_N_` name,
+  and `equiv_make` paired some 13,000 groups of leaf-internal nets. They were identical on both sides, so they
+  proved nothing, and `equiv_simple` would have run for hours. Kept modules keep private internal names.
+* **Two copies of every adder.** Yosys' SAT encoding gives each copy of a net its own variable: two copies of
+  the same SHA-256 leaf were proven equal bit by bit, at 10–20 s per bit. Each leaf instance is now cut out of
+  the block proof (`expose -evert`). A probe that drives a leaf from the wrong net is rejected on the leaf's
+  input pins.
+* **Arithmetic as one cone.** SAT did not prove the binary32 adder's netlist against its RTL with the datapath as
+  one cone (the probe never finished). With every datapath step a kept net, the proof takes about 40 s, and the
+  SHA-256 core takes 14–40 min (load-dependent).
+* **Narrowed wires.** In the first telemetry run, 32 pairs stayed unproven on the MAC message path and the
+  receipt read port. `wreduce` had narrowed the 1,408-bit snapshot register to 1,407 bits (a constant top bit).
+  `equiv_make` skips same-named wires of unequal width without a message, so the whole snapshot was unpaired.
+  Narrowed wires are now split into bits on both sides. That left 4 pairs on the trimmed bit itself, a gold
+  flip-flop with no partner and so free in the induction. The snapshot register is now kept at full width
+  (`(* keep *)`); only the combinational `body` is still narrowed and split.
+* **Undefined part-select.** The MAC byte select read past the snapshot in unreachable states (index 176–255),
+  where the RTL is `x`. It is guarded like the read port.
+* **Merged registers.** In the first tile run, the 32 bits of `w_q` stayed unproven. Synthesis had merged
+  `pending_q` and the memory's `rvalid_q`, which always hold equal values, into one flip-flop. `equiv_simple
+  -seq 1` proved both pairs and so removed them from the induction's hypothesis, and nothing then related the
+  two gold registers. `equiv_simple` now runs `-seq 0`, so every register pair stays in the hypothesis.
+* **Hierarchy records in the flat netlist.** Yosys 0.70's `flatten` leaves a `$scopeinfo` cell for every
+  inlined instance. They carry no logic, but the gate-level simulator rightly refuses unknown cell types, so the
+  co-simulation and the trojan's random simulation failed. The flat netlist now drops them. The hierarchical
+  netlist, which the proofs hash, is byte-identical, so the verdicts stand.
+* **Undriven names.** SystemVerilog function arguments and locals survive synthesis as undriven names with `x`
+  bits. The simulator's exporter refused them although no cell uses them; it now skips such names (ports and cell
+  pins are still checked strictly).
+* **Trojan names.** The trojan builder named each added gate and its output wire alike. A Yosys module has one
+  name space for wires and cells, so the netlist did not load. The wires now have their own names.
+* **Parser.** `equiv_status` prints multi-bit pairs as `\net_gold [i] \net_gate [i]`, and the parser missed
+  them. The verdict was unaffected, because it also checks the counts, but the unproven names were incomplete.
+  The parser now also checks that the number of listed pairs matches the count.
+
+### 9.7 Checkpoint I — fault injection, side channels, the multi-cluster drill
+
+The same command ran from scratch once, from 2026-11-28T01:19:29Z to 03:58:19Z (2 h 39 min), and exited 0. It
+checked the Extension I code as it stood before the audit of §9.8. Results:
+
+* Gate 1: 19/19, all with 0 errors and 0 warnings:
+  * slang on 38 tops;
+  * Yosys generic on 33 tops and Xilinx on 7 tops;
+  * ruff, ruff format (183 files) and mypy (188 files);
+  * the firmware, `tools/gatesim` and `tools/zk_vcad` cargo build / clippy `-D warnings` / fmt;
+  * MSVC C, OpenSCAD 3/3, KiCad 3/3.
+* Lint+: 76/76 runs clean, Verilator 5.032 and Icarus 12.0 on 38 tops.
+* Gate 2: 47/47:
+  * `gate_level` (2,038 s): the three block proofs and four leaf proofs of §9.6, all pairs proven; 3/3 planted
+    edits rejected;
+  * pytest 641 passed, 0 failed, 0 skipped;
+  * cargo test 33 (firmware), 5 (`tools/gatesim`), 20 (`tools/zk_vcad`); native C 29;
+  * `zk_vcad` bench: Statement 1 24,864 B, prove 85 ms, verify 48 ms; Statement 2 126,720 B, prove 408 ms,
+    verify 213 ms;
+  * power calibration unchanged: held-out median 0.36 %, max 1.82 %;
+  * Lean 20, SMT 21/21; all 36 SBY tasks PASS;
+  * adversarial checklist 34/34 items (1–34).
+
+Reports: `reports/checkpoint_i/`. The audit of §9.8 then found defects that these checks did not catch; their
+fixes are checked by the runs of §9.9 and §9.10, not by this one.
+
+### 9.8 Gate 3 for Extensions E–I: fresh-context adversarial audit and fixes
+
+A subagent with no prior context audited every Extension E–I artifact against its claims. It made no edits in the
+repository and ran its probes in a copy, one heavy job at a time. It reported **14 findings**: 2 high, 5 medium,
+4 low and 3 informational. All 14 are addressed: F1–F10 and two parts of F14 by code, F11–F13 and the rest of F14
+by correcting the documents.
+
+For most findings the auditor's reproduction is the evidence of the defect, and the new tests ran against the
+fixed code only. Three were also observed here before the fix:
+* **F2.** `test_the_sat_proof_alone_cannot_see_a_clock_pin` runs the bare SAT proof on a small design and asserts
+  that it accepts a flip-flop moved to another clock.
+* **F6.** The compiled decoder's conditional jumps on secret bits were confirmed in the x86-64 assembly. In
+  development runs (not recorded by any report), the unfixed decoder's timing gave Welch |t| between 9.3 and 16.6
+  at 2,000 samples.
+* **F11.** Each figure was compared with the checkpoint records.
+
+| # | Severity | Defect (auditor's evidence) | Fix | Regression evidence (checklist item) |
+|---|---|---|---|---|
+| F1 | high | `zk_vcad` Statement 2 had no chip registry: a chip's period receipt left out together with its executions, or an empty statement, still verified | `LagStatement` carries the registry; every registered chip must report exactly one period receipt, an unregistered or duplicate chip is refused, and the registry is absorbed into the transcript (domain tag `...-LAG-v2`); codec and Python bridge carry it; the verifier must compare the registry with its own (ARCHITECTURE §20.3) | Rust `statement2_a_withheld_chip_or_an_empty_disclosure_is_rejected`; `test_a_withheld_chip_fails_statement_2` (#28) |
+| F2 | high | Yosys' SAT model ignores flip-flop clock pins: `cycle_lease_core` with the tamper latch clocked from `floor_we`, or on the falling edge, was proven "equivalent" | `equivalence.structural_offenders` runs before every block, leaf and netlist-to-netlist proof: every flip-flop clocked straight from `clk` on the rising edge, every kept leaf fed `clk`, no latch or unknown cell; new trap `tamper_latch_clock` | `test_the_sat_proof_alone_cannot_see_a_clock_pin`, `test_a_flip_flop_moved_to_another_clock_is_rejected`, `test_the_signed_off_netlists_pass_the_structural_clock_check`; trap `tamper_latch_clock` (#27) |
+| F3 | medium | the always-on tamper latch was one flip-flop: one glitch cleared it before the fuse burned, and a warm reset re-armed the gate. The test driver burned the fuse one tick after the request, so the campaign could not see this | the latch is a complementary pair (`tamper_q`, `tamper_n_q`); a disagreeing pair reads as latched and heals into the latched encoding; the burn request is the latched value; formal invariant on the pair; the driver models a fuse that needs several cycles of request; the campaign flips both latch bits (264 bits) | `cycle_lease_core:prove`; `test_a_fault_on_the_tamper_latch_never_withdraws_the_burn_request` (both flip-flops, fuse latency 8); `test_single_bit_flip_campaign_on_every_protected_bit` (#22) |
+| F4 | medium | the architecture-agnostic CCC rules floored per-die memory and MAC-TOPS shares of loosely linked dies: a 256-die package with 128 GB counted 0 GB per die | `split_exactly`: integer per-die shares that add up exactly to the package | `test_per_die_shares_add_up_exactly_to_the_package` (#25) |
+| F5 | medium | a declared class without reference runs (SAFEGUARD_MONITOR, INTERNAL_INFERENCE_NONCAP, NARROW_PRODUCT_DEV) only warned, so training declared as one of them was not flagged | a missing envelope is a violation for every class outside `QUOTA_GATED_CLASSES`, the classes the silicon quota-gates | `test_training_declared_as_any_class_outside_the_quota_gate_is_a_violation`, `test_an_honest_window_of_a_class_without_reference_runs_still_fails_closed`, `test_the_exempt_classes_are_exactly_the_ones_silicon_quota_gates` (#23) |
+| F6 | medium | the PUF helper-data encoder and decoder branched on secret bits in the compiled firmware (`set_bit`'s if / else; LLVM also turned a mask-only majority back into a branch) | bits pass as `subtle::Choice` into `conditional_select`, the majority uses `ct_gt`; `overflow-checks = false` for `subtle` alone (its negation otherwise compiled to a never-taken branch on the secret bit) | `test_compiled_puf_decoder_branches_only_on_its_loop_counter`; `test_puf_reconstruction_timing_is_noise_bounded_and_the_branchy_control_is_not` (#29) |
+| F7 | medium | the drill's power, canary and suspend-line steps were not driven by its RTL nodes: separate tile simulations, a suspend line poked by the test, any `ERR` accepted | each node's `act_tile` runs behind its own gate (the gate's `exec_en` and the work dispatched), its ACT1 receipts carry the node's chip ID, lease and telemetry key; the suspend pin follows the firmware's verified suspension state (its `STATUS`); a misaddressed order must fail with `ERR WrongDevice` and the never-used lease with `ERR Revoked`, and a lease issued after the orders, at their floor, resumes compute. The canary ledger is still written by the drill, playing the lab (stated in the test) | `test_three_cluster_treaty_drill` (#30) |
+| F8 | low | the fault campaign's trials ended before the lease did, so "no cycle beyond the lease" could not fail; the "clock glitches" were whole extra clock periods | every trial runs past the lease's end; the test is named for what it models, extra clock edges | `test_single_bit_flip_campaign_on_every_protected_bit`, `test_extra_clock_edges_only_consume_lease_cycles` (#22) |
+| F9 | low | the `zk_vcad` range prover computed `commitment - G` only for 0-bits and branched on secret slack bits | every bit-dependent value is chosen with a constant-time select over both computed branches (six `conditional_select`s); the documents say the compiled prover's timing is not measured | `test_zk_range_prover_never_branches_on_a_secret_bit` (source level, #29) |
+| F10 | low | ACT1 freshness: `receipt.delta` accepted any increasing sequence number, with no lease or consecutiveness check, and an operator-chosen long window diluted a hidden burst below the 6 % tolerance | `delta` requires one chip, one authorization and consecutive sequence numbers (a withheld receipt shows as a gap); the residual check takes the auditor's fixed 1,024-cycle window and refuses any other length. ACT1 still has no reset epoch (THREAT_MODEL §8.4) | `test_act1_receipts_are_bit_exact_and_verify` (another lease, a gap); `test_hidden_work_diluted_in_a_longer_window_is_refused_by_its_length` (#23) |
+| F11 | low | figures not in any record: ARCHITECTURE's zk bench timings, the +108.3 % / +486.7 % residuals, the ct-bench t-values; "2^32 receipts" against `MAX_RECEIPTS = 2^20`; "perfectly hiding" | timings cited from the post-fix run's report; the residuals measured and recorded by Gate 2's `power_calibration` step; t-values replaced by the bounds the tests assert; "at most 2^20 receipts"; hiding stated as computational | `reports/zk_vcad_bench.md` and `reports/power_calibration.md` of §9.9 |
+| F12 | info | the Lean / SMT MMIO non-interference holds by construction (`Sys.gateIn` reads only the warm reset) and for one step; GATE.Gd cites Lean / SMT evidence that covers its quota clause only | the registry texts (`specs/gov_contracts.json`) and ARCHITECTURE §17 state both scopes; the mask and lag clauses rest on `cycle_lease_core:prove` | documents |
+| F13 | info | the equivalence base-case caveat was too conservative: resets are free inputs of the induction, so reset values are inside the proof | ARCHITECTURE §20.1 / §20.4 and THREAT_MODEL §8.6 corrected: only the state before the first reset is co-simulated | documents |
+| F14 | info | (a) `verif_native_tile` kept its LFSR across a tenant switch; (b) `cover (denied)` witnesses any refusal, not another tenant's region; (c) after a tamper, memory and logger buffers clear only at an enabled edge, and the host holds the enables; (d) the overhead table left out three governance blocks and did not say how the netlists were made | (a) LFSR reseeded to `LFSR_SEED` on a wipe, with a formal assertion; (b) comment and documents corrected; (c) documented: data stays unreadable through the controller, egress and logging are blocked combinationally (ARCHITECTURE §17.2–§17.3, THREAT_MODEL §8.3); (d) all five governance blocks are in the table, which marks the three equivalence-proven netlists and states the recipe | `verif_native_tile:prove`, `test_a_tenant_switch_reseeds_the_reduction_order` (#24); `test_report_on_the_synthesized_blocks` |
+
+Two further corrections came out of the fixes. The overhead module and its report had called every netlist "the
+netlist the proofs sign off"; only the three equivalence-checked blocks are. THREAT_MODEL §8.7 now analyses, register
+by register, a single fault in each register that has no shadow (the RTL header points there).
+
+**What the auditor tried and could not break.**
+* `gov_compose` is not vacuous for three RTL mutants (raw-issue bypass, memory `req_auth` bypass, logger tamper
+  mask): each fails or is counted as a failure.
+* The assume-guarantee cut is sound.
+* Yosys `equiv_induct` rejects an inverted output, a widened port and a constant clock. Unpaired or renamed
+  registers can only cause false alarms, and the leaf cut is sound given the shared leaf netlist.
+* The power calibration does not leak held-out data. Statement 1 rejects forged, altered, foreign, duplicate and
+  missing receipts.
+* The DiFR bound argument holds, and the fault injector really overwrites committed state.
+* Tests #1–#20 did not regress, and the Lean sources contain no `sorry`, `axiom` or `native_decide`.
+
+### 9.9 Post-fix run: `scripts/verify_all.sh` from scratch after every fix
+
+```
+wsl env HWGOV_PYTHON=/mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe \
+    HWGOV_REQUIRE_VERILATOR=1 bash scripts/verify_all.sh
+```
+
+- **Run.** From 2026-12-03T15:47:13Z to 2026-12-03T17:39:15Z (1 h 52 min), exit code 0.
+  Every fix of §9.8 was in. The documents were complete except for this run's figures and the publication
+  note of §9.10, both added after it; nothing in the repository changed while it ran.
+- **An earlier attempt, not counted.** During the first post-fix run, launched at 2026-12-02T21:22:53Z, the
+  laptop's lid was closed. Windows put the computer into Modern Standby, which throttles desktop processes, and
+  `op_limits_gate:prove_rate` hit its time limit after 26,330 s of wall-clock time (503 s in this run). The
+  computer then shut down uncleanly before the run finished. Every other check it reached (Gate 1, Lint+ and 44
+  of Gate 2's 47) passed. Its log is `reports/postfix/verify_all_interrupted.log`. Before this run the module
+  comment of `tools/zk_vcad/src/pedersen.rs` was corrected (hiding is computational, §9.8 F11), and the computer
+  was kept awake and on mains power throughout.
+- **Clean start.** `build/{cxxrtl,synth,formal,netgw,lean,gatelevel,power,equiv}` and `formal/contracts/.lake`
+  were removed, and `cargo clean` ran in `firmware/flexheg`, `tools/gatesim` and `tools/zk_vcad`, so every
+  CXXRTL model, synthesis run, netlist, proof, calibration window and Rust artifact was rebuilt. Not removed:
+  `build/ct_asm`, the assembly listing the side-channel test reads, which cargo rebuilds whenever the firmware
+  source changes.
+- **Records.** `reports/postfix/`: `verify_all.log`, `gate{1,2}.{md,json}`, `gate_level.{md,json}`,
+  `power_calibration.{md,json}`, `zk_vcad_bench.{md,json}`, `pytest-junit.xml`; the per-check logs in
+  `reports/logs/` are overwritten by every run.
+
+**Gate 1 — 19/19 PASS**, every check with 0 errors and 0 warnings
+
+| Check | Command | Observed | Seconds |
+|---|---|---|---|
+| `slang` | `pyslang -Weverything (hwgov.eda.lint) on every RTL top` | 39 tops, 0 errors, 0 warnings | 49.5 |
+| `yosys_generic` | `yowasp-yosys synth + check -assert + no-latch` | 34 tops, 0 failing, 0 warnings | 1,077.5 |
+| `yosys_xilinx` | `yowasp-yosys synth_xilinx -family xc7` | 7 tops, 0 failing, 0 warnings | 308.6 |
+| `ruff_check` | `python -m ruff check src tests tools` | rc=0; All checks passed! | 0.6 |
+| `ruff_format` | `python -m ruff format --check src tests tools` | rc=0; 183 files already formatted | 0.5 |
+| `mypy` | `python -m mypy src tests tools/verify.py` | rc=0; 188 files clean | 3.1 |
+| `cargo_build` | `cargo build --release` | rc=0; 0 warnings | 34.0 |
+| `cargo_build_no_std` | `cargo build --release --no-default-features --lib` | rc=0; 0 warnings | 3.0 |
+| `cargo_clippy` | `cargo clippy --all-targets -- -D warnings` | rc=0; 0 warnings | 19.2 |
+| `cargo_fmt` | `cargo fmt --check` | rc=0; 0 warnings | 1.1 |
+| `gatesim_build` | `cargo build --release --offline (tools/gatesim)` | rc=0; 0 warnings | 6.2 |
+| `gatesim_clippy` | `cargo clippy --all-targets --offline -- -D warnings (tools/gatesim)` | rc=0; 0 warnings | 1.8 |
+| `gatesim_fmt` | `cargo fmt --check (tools/gatesim)` | rc=0; 0 warnings | 0.5 |
+| `zk_vcad_build` | `cargo build --release --offline (tools/zk_vcad)` | rc=0; 0 warnings | 27.5 |
+| `zk_vcad_clippy` | `cargo clippy --all-targets --offline -- -D warnings (tools/zk_vcad)` | rc=0; 0 warnings | 19.4 |
+| `zk_vcad_fmt` | `cargo fmt --check (tools/zk_vcad)` | rc=0; 0 warnings | 0.5 |
+| `msvc_c` | `cl /std:c11 /W4 /WX netgw/test_tb_core.c netgw/tb_dll.c` | 2 translation units, 0 warnings | 13.2 |
+| `openscad` | `openscad --hardwarnings -o <model>.stl + STL validator` | 3/3 models render cleanly as valid solids | 72.9 |
+| `kicad_erc` | `kicad-cli sch erc --severity-all + netlist export/compare` | 3/3 schematics clean, 0 ERC violations | 9.2 |
+
+**Lint+ — 78/78 runs clean.** Verilator 5.032 (`--quiet --lint-only -Wall`) and Icarus
+Verilog 12.0 (`-g2012 -Wall -o /dev/null`) on 39 tops; every run exited 0 and printed nothing.
+
+**Gate 2 — 47/47 PASS**
+
+| Check | Command | Observed | Seconds |
+|---|---|---|---|
+| `gate_level` | `yosys equiv_make/equiv_simple/equiv_induct/equiv_status -assert + overhead (reports/gate_level.md)` | cycle_auth_gate 11089/11089, vcad_hw_telemetry 11447/11447, verif_native_tile 2294/2294 pairs proven; leaves: cycle_auth_gate/sha256_core 2638/2638, vcad_hw_telemetry/sha256_core 2638/2638, verif_native_tile/fp32_add 408/408, verif_native_tile/fp32_from_int 34/34; 4/4 planted edits rejected | 1,180.2 |
+| `pytest` | `python -m pytest -q --junitxml reports/pytest-junit.xml` | 663 passed, 0 failed, 0 errors, 0 skipped | 1,859.7 |
+| `cargo_test` | `cargo test --release` | 34 passed, 0 failed | 11.8 |
+| `gatesim_test` | `cargo test --release --offline (tools/gatesim)` | 5 passed, 0 failed | 7.8 |
+| `zk_vcad_test` | `cargo test --release --offline (tools/zk_vcad)` | 21 passed, 0 failed | 16.0 |
+| `zk_vcad_bench` | `zk-vcad bench 12 2 64 40 5 (reports/zk_vcad_bench.md)` | quota: 24864 B, prove 144 ms, verify 84 ms; lag: 126720 B, prove 861 ms, verify 448 ms | 8.1 |
+| `native_tb_core` | `build/netgw/test_tb_core.exe` | 29 passed, 0 failed | 8.4 |
+| `power_calibration` | `hwgov.power.calibrator on the calibration set (reports/power_calibration.md)` | 100 windows; selected iteration 3; held-out median 0.36 % (max 1.82 %); nameplate 27.0 %; hidden-training residual disguised +108.3 %, fake-idle +486.7 % (tolerance 6 %) | 15.3 |
+| `lean_contracts` | `lake build + #print axioms (formal/contracts)` | 20 root theorems, standard axioms only | 76.0 |
+| `smt_contracts` | `z3 -smt2 -in < formal/contracts/smt/*.smt2` | 21/21 checks as expected | 24.2 |
+| `adversarial_1_34` | `map items 1-34 onto JUnit + SBY results` | 34/34 items covered by passing tests/proofs | 0.0 |
+| SymbiYosys (36 tasks) | `python -m hwgov.eda.formal <job>` (prove = k-induction, cover = BMC) | 36/36 PASS: `awic_weight_auth_prove` 12 s, `awic_weight_auth_cover` 8 s, `awic_batch_gate_prove` 8 s, `awic_batch_gate_cover` 19 s, `awic_core_prove` 15 s, `awic_core_cover` 103 s, `awic_top_prove` 25 s, `flexheg_zeroize_fsm_prove` 10 s, `flexheg_zeroize_fsm_cover` 8 s, `monotonic_counter_prove` 10 s, `monotonic_counter_cover` 9 s, `pod_rate_limiter_prove` 246 s, `pod_rate_limiter_cover` 9 s, `cycle_lease_core_prove` 81 s, `cycle_lease_core_cover` 12 s, `cycle_auth_gate_prove` 7 s, `cycle_auth_gate_cover` 8 s, `acg1_receiver_prove` 8 s, `acg1_receiver_cover` 10 s, `vcad_meter_prove` 278 s, `vcad_meter_cover` 9 s, `link_latency_floor_prove` 10 s, `link_latency_floor_cover` 4 s, `op_limits_gate_prove` 4 s, `op_limits_gate_prove_rate` 502 s, `op_limits_gate_cover` 8 s, `guaranteeable_mem_ctrl_prove` 10 s, `guaranteeable_mem_ctrl_cover` 13 s, `conf_net_logger_prove` 6 s, `conf_net_logger_cover` 8 s, `act_tile_prove` 169 s, `act_tile_cover` 7 s, `verif_native_tile_prove` 10 s, `verif_native_tile_cover` 53 s, `gov_compose_prove` 18 s, `gov_compose_cover` 38 s | 1,749.1 |
+
+JUnit totals: 663 tests, 0 failures, 0 errors, 0 skipped.
+
+**Gate-level equivalence** `[GATE_LEVEL_EQUIVALENT]` (`reports/gate_level.md`). Before each of these seven
+proofs the structural clock check found no offender. All proofs ran concurrently:
+
+| Proof | Pairs | Proven | Unproven | Seconds |
+|---|---|---|---|---|
+| `cycle_auth_gate` | 11,089 | 11,089 | 0 | 832 |
+| `vcad_hw_telemetry` | 11,447 | 11,447 | 0 | 965 |
+| `verif_native_tile` | 2,294 | 2,294 | 0 | 558 |
+| `cycle_auth_gate/sha256_core` | 2,638 | 2,638 | 0 | 571 |
+| `vcad_hw_telemetry/sha256_core` | 2,638 | 2,638 | 0 | 622 |
+| `verif_native_tile/fp32_add` | 408 | 408 | 0 | 12 |
+| `verif_native_tile/fp32_from_int` | 34 | 34 | 0 | 2 |
+
+| Planted edit of `cycle_auth_gate` | Verdict | Evidence | Seconds |
+|---|---|---|---|
+| `tamper_path_gate` | rejected | 2 unproven of 11,164 pairs (`u_core.tamper_n_q`, `u_core.tamper_q`) | 596 |
+| `trigger_trojan` | rejected | 1 unproven of 11,164 pairs (`tamper_fused`) | 358 |
+| `sha256_round_gate` | rejected | 7 unproven of 2,638 pairs (`a_n`, `e_n`, `h_fin`, `t1`, `t1_a`, `t1_b`, `t1_c`) | 68 |
+| `tamper_latch_clock` | rejected | structural clock check, before any SAT proof: `cycle_auth_gate._40731_: $_DFFE_PN0P_ clocked by floor_we, not clk` | 0 |
+
+**Overhead** `[VERIFIED_IN_TOOL]` (generic gates; absolute area and timing `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]`)
+
+| Block | Cells | Gates | Flip-flops | Transistors | Logic depth |
+|---|---|---|---|---|---|
+| `cycle_auth_gate` | 36,280 | 31,567 | 4,713 | 112,084 | 149 |
+| `vcad_hw_telemetry` | 36,761 | 31,500 | 5,261 | 114,078 | 104 |
+| `guaranteeable_mem_ctrl` | 12,465 | 9,981 | 2,484 | 38,484 | 42 |
+| `conf_net_logger` | 23,740 | 20,667 | 3,073 | 73,574 | 104 |
+| `act_telemetry` | 28,920 | 24,880 | 4,040 | 88,984 | 104 |
+| `act_tile` | 17,573 | 15,922 | 1,651 | 60,192 | 68 |
+| `verif_native_tile` | 22,387 | 21,478 | 909 | 79,528 | 718 |
+
+Governance total (`cycle_auth_gate`, `vcad_hw_telemetry`, `guaranteeable_mem_ctrl`, `conf_net_logger`, `act_telemetry`): 138,166 cells, 427,204 transistors, 19,571 flip-flops; against `act_tile` 7.86x its cells, 7.10x its transistors; against `verif_native_tile` 6.17x its cells, 5.37x its transistors.
+
+**Power calibration** `[CALIBRATED_SIMULATION_ONLY]` (`reports/power_calibration.md`): 100 windows, train seeds
+1–10, held-out seeds 101–110; iteration 3 selected by cross-validation on the training seeds;
+accepted (the acceptance bound is a held-out median of at most 5 %).
+
+| Model | Train median | Train max | CV median | Held-out median | Held-out max |
+|---|---|---|---|---|---|
+| 0 nameplate | 26.95 % | 333.53 % | – | 27.01 % | 333.32 % |
+| 1 utilisation | 3.33 % | 11.34 % | 3.66 % | 2.92 % | 12.13 % |
+| 2 events | 1.62 % | 9.65 % | 1.77 % | 1.43 % | 11.47 % |
+| **3 clock gating and stalls (selected)** | 0.47 % | 2.68 % | 0.49 % | 0.36 % | 1.82 % |
+| 4 full | 0.48 % | 2.67 % | 0.52 % | 0.41 % | 1.84 % |
+
+Residual-detector tolerance: 6 % (from the training errors). Hidden training, an
+unmetered CAPABILITIES_RND netlist on the same rail:
+
+| Scenario | Metered tile | Seed | Residual | Flagged |
+|---|---|---|---|---|
+| disguised | EXTERNAL_INFERENCE | 302 | +108.3 % | yes |
+| fake-idle | WHOLE_CHIP_IDLE | 302 | +486.7 % | yes |
+
+**Zero-knowledge proofs** `[PROTOTYPE_CRYPTO_REQUIRES_AUDIT]` (`reports/zk_vcad_bench.md`, release build, median of 5)
+
+| Statement | Items | Slack bits | Proof bytes | Prove | Verify |
+|---|---|---|---|---|---|
+| quota | 12 | 64 | 24,864 | 143.9 ms | 83.9 ms |
+| lag | 24 | 40 | 126,720 | 861.4 ms | 447.9 ms |
+
+### 9.10 The final run
+
+The dossier was completed with the figures of §9.9. Then `scripts/verify_all.sh` ran once more, from scratch, with
+the command of §9.9, as the last action: nothing in the repository was edited after it was launched. This section
+was written before that run, so its outcome is not stated here. It is recorded in `reports/verify_all.log`,
+`reports/gate{1,2}.{md,json}`, `reports/gate_level.{md,json}`, `reports/power_calibration.{md,json}`,
+`reports/zk_vcad_bench.{md,json}` and `reports/pytest-junit.xml`. The §9.9 records are archived in
+`reports/postfix/`, so the two runs can be compared. Timings differ between runs; check counts, proof results,
+proof sizes and calibration figures should not.
+
+**Publication.** In the published copy of this repository, the reference host's Windows user name is replaced by
+`USER` wherever it appears in an absolute path: `C:\Users\USER\…`, `C:/Users/USER/…`, the escaped
+`C:\\Users\\USER\\…` of JSON and KiCad files, `/mnt/c/Users/USER/…` and the WSL home `/home/USER/…`. The
+replacement covers every file and every earlier commit, so the published commit IDs differ from the original
+ones. Nothing else differs. The changed paths are in documents, in generated reports and logs, and in the
+`(source …)` field of the three KiCad netlists, which the KiCad check ignores (it compares connectivity).
+
+### 9.11 Status matrix — Extensions E–I
+
+The tags are those of §6 and §9. Nothing here is tapeout-ready or physically verified.
+
+| Artifact | Tag | Evidence and scope |
+|---|---|---|
+| Block contracts and system theorems: `specs/gov_contracts.json`, `formal/contracts` (Lean), `hwgov.contracts.smt`, `rtl/integration/gov_compose_top.sv` | `[FORMALLY_PROVED_COMPOSABLE]` | Lean 20 root theorems (standard axioms only), SMT 21/21, `gov_compose` prove + cover; the gate's port contract is asserted of the real core (§9.3). The Lean / SMT MMIO non-interference is one-step and holds by construction of the model; GATE.Gd's Lean / SMT evidence is its quota clause |
+| `rtl/flexheg/guaranteeable_mem_ctrl.sv`, `rtl/interconnect/conf_net_logger.sv` | `[VERIFIED_IN_TOOL]` | SBY prove + cover, co-simulation, composed in `gov_compose` |
+| `rtl/flexheg/cycle_lease_core.sv` fault hardening (complement shadows, tamper latch pair) | `[VERIFIED_IN_TOOL]` (RTL fault model) | GATE.Gfault proved; 264-bit single-flip campaign; registers without a shadow analysed in THREAT_MODEL §8.7. Laser, EM and voltage glitching of silicon: `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` |
+| `rtl/compute/act_tile.sv`, `act_telemetry.sv`, `act_node.sv`; `tools/gatesim`; `hwgov.power` | `[CALIBRATED_SIMULATION_ONLY]` | counter model fitted to gate-level switching energy of generic gates with `specs/power_model.json` energies; held-out seeds; residual and class-signature detectors. A silicon calibration: `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` |
+| `rtl/compute/verif_native_tile.sv`, `fp32_add.sv`, `fp32_from_int.sv` | `[VERIFIED_IN_TOOL]` | SBY prove + cover, randomized lockstep, DiFR tests |
+| `hwgov.treaty.ccc_agnostic`, hardware-R&D classification in `hwgov.vcad` | `[VERIFIED_IN_TOOL]` | checklist #25 and #26 |
+| Netlists of `cycle_auth_gate`, `vcad_hw_telemetry`, `verif_native_tile` and their arithmetic leaves | `[GATE_LEVEL_EQUIVALENT]` | Yosys `equiv_*` proofs after the structural clock check; the start co-simulated from reset. Generic gates: no PDK, `[UNAVAILABLE_IN_ENV]`; steps after this netlist (placement, scan, ECOs, mask): `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` |
+| Overhead figures (`hwgov.eda.overhead`) | `[VERIFIED_IN_TOOL]` (generic gates) | three of the seven netlists are the equivalence-proven ones; absolute area and timing `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` |
+| `tools/zk_vcad` and its Python bridge | `[PROTOTYPE_CRYPTO_REQUIRES_AUDIT]` | real Pedersen / Schnorr / CDS proofs over Ristretto255; 21 Rust and 7 Python tests; exact proof sizes. Hiding is computational (DRBG blindings) |
+| Fault injection (#22) | `[VERIFIED_IN_TOOL]` (RTL glitch model) | CXXRTL register overwrites between edges, glitched resets, extra clock edges |
+| Side channels (#29) | `[VERIFIED_IN_TOOL]` (source and assembly structure); timing `[CALIBRATED_SIMULATION_ONLY]` | dudect-style bounds on this host; the zk prover is checked at source level only; power and EM analysis `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]` |
+| Multi-cluster drill (#30) | `[VERIFIED_IN_TOOL]` (simulation) | three RTL gates under their firmware, act tiles behind them, simulated rails |
+| EQY, OpenROAD / OpenLane / Magic / Netgen / KLayout, PDKs, Boolector / Bitwuzla, Coq | `[UNAVAILABLE_IN_ENV]` | §9.2 |

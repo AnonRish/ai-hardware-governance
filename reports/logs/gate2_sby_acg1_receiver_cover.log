@@ -1,9 +1,9 @@
-summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:13 (13)
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:05 (5)
 summary: Elapsed process time unvailable on Windows
 summary: engine_0 (smtbmc z3) returned pass
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\acg1_receiver_cover\engine_0\trace0.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\acg1_receiver_cover\engine_0\trace0.vcd
 summary:   reached cover statement acg1_receiver._witness_.cover_cover_acg1_receiver_sv_386_161 at acg1_receiver.sv:386.7-386.36 step 6
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\acg1_receiver_cover\engine_0\trace1.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\acg1_receiver_cover\engine_0\trace1.vcd
 summary:   reached cover statement acg1_receiver._witness_.cover_cover_acg1_receiver_sv_388_167 at acg1_receiver.sv:388.7-388.52 step 6
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\acg1_receiver_cover\engine_0\trace2.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\acg1_receiver_cover\engine_0\trace2.vcd
 summary:   reached cover statement acg1_receiver._witness_.cover_cover_acg1_receiver_sv_387_163 at acg1_receiver.sv:387.7-387.52 step 10

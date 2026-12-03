@@ -104,7 +104,10 @@ module vcad_hw_telemetry #(
   } rcpt_state_t;
 
   rcpt_state_t   tstate_q;
-  logic [BB-1:0] snap_q, body;
+  // snap_q is kept at full width: its top bit holds the constant magic word's 0 bit, which synthesis would
+  // otherwise trim away, leaving the register unpaired in the RTL-versus-netlist proof (ARCHITECTURE.md §20.1).
+  (* keep *) logic [BB-1:0] snap_q;
+  logic [BB-1:0] body;
   logic [255:0]  key_q, tag_q;
   logic [7:0]    tidx_q;
   logic          valid_q, done_q, seen_done_q;
@@ -122,7 +125,9 @@ module vcad_hw_telemetry #(
 
   assign tmsb      = TOPBIT - {tidx_q, 3'b000};
   assign rmsb      = TOPBIT - {rcpt_raddr, 3'b000};
-  assign mac_byte  = snap_q[tmsb -: 8];
+  // tidx_q stops at LASTB, so the guard never fires in operation; it keeps the select defined in every state
+  // (an out-of-range part-select is x), which the RTL-versus-netlist induction needs (ARCHITECTURE.md §20.1).
+  assign mac_byte  = (tidx_q < NBYTES) ? snap_q[tmsb -: 8] : 8'd0;
   assign mac_start = (tstate_q == T_START);
   assign mac_valid = (tstate_q == T_MAC);
   assign mac_last  = (tstate_q == T_MAC) && (tidx_q == LASTB);

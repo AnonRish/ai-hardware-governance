@@ -16,6 +16,20 @@ ACL1.cleared_ckpt_digest 64 32 bytes
 ACL1.ruleset_version 96 4 u32
 ACL1.min_fw_version 100 4 u32
 ACL1.not_after 104 8 u64
+ACT1 size 120
+ACT1.magic 0 4 magic
+ACT1.chip_id 4 32 bytes
+ACT1.authorization_id 36 8 u64
+ACT1.receipt_seq 44 8 u64
+ACT1.mac_lanes 52 4 u32
+ACT1.total_cycles 56 8 u64
+ACT1.active_cycles 64 8 u64
+ACT1.whole_chip_idle_cycles 72 8 u64
+ACT1.sram_reads 80 8 u64
+ACT1.sram_writes 88 8 u64
+ACT1.interconnect_flits 96 8 u64
+ACT1.mac_ops 104 8 u64
+ACT1.stall_cycles 112 8 u64
 RCP1 size 176
 RCP1.magic 0 4 magic
 RCP1.chip_id 4 32 bytes

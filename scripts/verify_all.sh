@@ -2,17 +2,25 @@
 # verify_all.sh — run every verification step of the repository from scratch, fail-fast, with a full log.
 #
 #   Gate 0  toolchain inventory (what is installed is recorded; nothing is assumed); then the build caches
-#           (CXXRTL models, synthesis, formal work dirs, the C self-test, cargo artifacts) are removed
+#           (CXXRTL models, synthesis, gate-level netlists, power windows, formal work dirs, the C self-test,
+#           cargo artifacts) are removed
 #   Gate 1  build / lint / synthesis / CAD cleanliness: slang -Weverything on every RTL top, Yosys generic and
 #           Xilinx synthesis, ruff check + format, mypy --strict, cargo build (std + no_std), clippy -D warnings,
-#           cargo fmt, MSVC /W4 /WX, OpenSCAD, KiCad ERC   -> 0 errors, 0 warnings or the script stops
-#   Lint+   verilator --lint-only -Wall and iverilog -g2012 -Wall *when installed*, on the same 30 tops as the
+#           cargo fmt (firmware, tools/gatesim, tools/zk_vcad), MSVC /W4 /WX, OpenSCAD, KiCad ERC -> 0 errors,
+#           0 warnings
+#           or the script stops
+#   Lint+   verilator --lint-only -Wall and iverilog -g2012 -Wall *when installed*, on the same tops as the
 #           slang lint (both AWIC builds, generated HWIC tops, audit fixtures). Any diagnostic fails the step,
 #           including Icarus "sorry" notes that leave its exit code 0. Absent tools are recorded as
-#           [UNEXECUTED_OFFLINE] (set HWGOV_REQUIRE_VERILATOR=1 to make their absence fatal)
-#   Gate 2  pytest (all suites incl. CXXRTL co-simulation and the Python -> Rust -> RTL end-to-end chain),
-#           cargo test (incl. golden vectors), the native C self-test, every SymbiYosys prove + cover task,
-#           and the adversarial checklist 1-24 mapped onto the observed results
+#           [UNEXECUTED_OFFLINE] (set HWGOV_REQUIRE_VERILATOR=1 to make their absence fatal). Verilator 5.032 has
+#           no -Werror flag; without -Wno-fatal every warning already exits non-zero (VERIFICATION_REPORT §9.2)
+#   Gate 2  pytest (all suites incl. CXXRTL co-simulation, the Python -> Rust -> RTL end-to-end chain and the
+#           gate-level power windows, fault injection, constant-time checks and the multi-cluster drill), cargo
+#           test (firmware incl. golden vectors, tools/gatesim, tools/zk_vcad), the zk_vcad benchmarks,
+#           RTL-vs-netlist equivalence + overhead report (reports/gate_level.md), the native C self-test, the power
+#           calibration (held-out median <= 5 %, reports/power_calibration.md), the Lean 4
+#           contract build + axiom audit, the SMT-LIB2 contract checks (z3), every SymbiYosys prove + cover task
+#           (incl. the composed boundary), and the adversarial checklist 1-34 mapped onto the observed results
 #
 # Every command is echoed with a UTC timestamp before it runs; all output goes to reports/verify_all.log as well
 # as the terminal. The gate runner writes reports/gate{1,2}.{json,md} and per-check logs under reports/logs/.
@@ -84,11 +92,25 @@ for tool in verilator iverilog yosys sby z3 boolector bitwuzla cargo rustc pytes
     fi
 done
 run "$PY" -c "import pyslang, yowasp_yosys, z3, cryptography, jsonschema; print('python EDA/crypto stack importable')"
+# Tools resolved by the gate runner's interpreter (on Windows: the Windows PATH, which WSL's command -v cannot see).
+run "$PY" -c "
+import shutil, subprocess
+for tool in ('lake', 'lean', 'cargo', 'rustc', 'kicad-cli', 'openscad', 'eqy', 'boolector', 'bitwuzla'):
+    path = shutil.which(tool)
+    print(f'  {tool:11s} {path or \"not found by the gate runner\"}')
+lake = shutil.which('lake')
+if lake:
+    out = subprocess.run([lake, '--version'], cwd='formal/contracts', capture_output=True, text=True, check=False)
+    print('  ' + out.stdout.strip())
+"
 
 section "From scratch: remove build caches (HWGOV_KEEP_BUILD=1 keeps them)"
 if [ "${HWGOV_KEEP_BUILD:-0}" != "1" ]; then
-    run rm -rf build/cxxrtl build/synth build/formal build/netgw
+    run rm -rf build/cxxrtl build/synth build/formal build/netgw build/lean build/gatelevel build/power \
+        build/equiv formal/contracts/.lake
     run "$PY" -c "import subprocess; subprocess.run(['cargo', 'clean'], cwd='firmware/flexheg', check=True)"
+    run "$PY" -c "import subprocess; subprocess.run(['cargo', 'clean'], cwd='tools/gatesim', check=True)"
+    run "$PY" -c "import subprocess; subprocess.run(['cargo', 'clean'], cwd='tools/zk_vcad', check=True)"
 else
     echo "build caches kept (HWGOV_KEEP_BUILD=1): CXXRTL models, synthesis and cargo artifacts may be reused"
 fi

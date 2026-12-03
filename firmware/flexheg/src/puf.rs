@@ -7,6 +7,8 @@
 //! concatenated), helper-data leakage analysis, and anti-decapping / probing evaluation — all of which
 //! require foundry and physical-lab validation (`FOUNDRY_AND_LAB_HANDOFF.md`).
 
+use subtle::{Choice, ConditionallySelectable, ConstantTimeGreater};
+
 use crate::crypto::{ct_eq, sha256};
 use crate::error::FwError;
 
@@ -35,23 +37,34 @@ pub struct HelperData {
     pub check: [u8; 32],
 }
 
+// The bit helpers below handle secret seed and response bits: no branch may depend on a bit's value (checklist
+// item #29). Positions (`index`) are public. Values travel as `subtle::Choice`, which passes them through an
+// optimization barrier, and are written with masked selects. Mask arithmetic alone is not enough: on x86-64,
+// LLVM compiled `0u8.wrapping_sub(bit) & mask` (with `bit` a vote majority) back into a compare-and-branch on
+// the vote count, which `ct-bench` measured as a fixed-versus-random-seed timing difference.
+
+/// Bit `index` of `bytes` (most significant first), as 0 or 1.
 fn get_bit(bytes: &[u8], index: usize) -> u8 {
     (bytes[index / 8] >> (7 - index % 8)) & 1
 }
 
-fn set_bit(bytes: &mut [u8], index: usize, bit: u8) {
+/// Set bit `index` of `bytes` to `bit` with a masked select (no branch on `bit`).
+fn set_bit(bytes: &mut [u8], index: usize, bit: Choice) {
     let mask = 1u8 << (7 - index % 8);
-    if bit == 1 {
-        bytes[index / 8] |= mask;
-    } else {
-        bytes[index / 8] &= !mask;
-    }
+    let byte = bytes[index / 8];
+    bytes[index / 8] = u8::conditional_select(&(byte & !mask), &(byte | mask), bit);
+}
+
+/// Whether more than half of `total` (odd) votes are ones, without a branch on the (secret) count `ones`.
+fn majority(ones: u8, total: usize) -> Choice {
+    let half = u8::try_from(total / 2).unwrap_or(u8::MAX); // `total` is a public constant
+    ones.ct_gt(&half)
 }
 
 fn encode(seed: &[u8; SEED_BYTES]) -> [u8; RESPONSE_BYTES] {
     let mut out = [0u8; RESPONSE_BYTES];
     for bit in 0..SEED_BYTES * 8 {
-        let value = get_bit(seed, bit);
+        let value = Choice::from(get_bit(seed, bit));
         for rep in 0..REPETITION {
             set_bit(&mut out, bit * REPETITION + rep, value);
         }
@@ -62,10 +75,10 @@ fn encode(seed: &[u8; SEED_BYTES]) -> [u8; RESPONSE_BYTES] {
 fn decode(codeword: &[u8; RESPONSE_BYTES]) -> [u8; SEED_BYTES] {
     let mut out = [0u8; SEED_BYTES];
     for bit in 0..SEED_BYTES * 8 {
-        let ones: usize = (0..REPETITION)
-            .map(|rep| usize::from(get_bit(codeword, bit * REPETITION + rep)))
+        let ones: u8 = (0..REPETITION)
+            .map(|rep| get_bit(codeword, bit * REPETITION + rep))
             .sum();
-        set_bit(&mut out, bit, u8::from(ones * 2 > REPETITION));
+        set_bit(&mut out, bit, majority(ones, REPETITION));
     }
     out
 }
@@ -80,16 +93,13 @@ fn reference_response(puf: &mut impl PufSource) -> [u8; RESPONSE_BYTES] {
     for _ in 0..ENROLL_READS {
         let read = puf.response();
         for (bit, count) in counts.iter_mut().enumerate() {
-            *count += get_bit(&read, bit);
+            // At most ENROLL_READS: never wraps, and no overflow-check branch on the secret count.
+            *count = count.wrapping_add(get_bit(&read, bit));
         }
     }
     let mut reference = [0u8; RESPONSE_BYTES];
     for (bit, &count) in counts.iter().enumerate() {
-        set_bit(
-            &mut reference,
-            bit,
-            u8::from(usize::from(count) * 2 > ENROLL_READS),
-        );
+        set_bit(&mut reference, bit, majority(count, ENROLL_READS));
     }
     reference
 }
@@ -172,7 +182,7 @@ impl PufSource for SimulatedPuf {
         for bit in 0..RESPONSE_BYTES * 8 {
             if self.next() % 1_000_000 < u64::from(self.noise_ppm) {
                 let current = get_bit(&out, bit);
-                set_bit(&mut out, bit, current ^ 1);
+                set_bit(&mut out, bit, Choice::from(current ^ 1));
             }
         }
         out
@@ -210,5 +220,26 @@ mod tests {
         let helper = enroll(&mut puf, &[0x3C; 32]);
         let mut noisy = SimulatedPuf::new(&[3; 32], 400_000, 11); // 40 % BER: beyond the code
         assert_eq!(reconstruct(&mut noisy, &helper), Err(FwError::PufFailure));
+    }
+
+    #[test]
+    fn branch_free_bit_helpers_match_their_definitions() {
+        for total in [ENROLL_READS, REPETITION] {
+            for ones in 0..=u8::try_from(total).unwrap() {
+                assert_eq!(
+                    bool::from(majority(ones, total)),
+                    2 * usize::from(ones) > total,
+                    "{ones}/{total}"
+                );
+            }
+        }
+        let mut bytes = [0b1010_0101u8, 0];
+        for index in 0..16 {
+            for bit in [0u8, 1] {
+                set_bit(&mut bytes, index, Choice::from(bit));
+                assert_eq!(get_bit(&bytes, index), bit);
+            }
+        }
+        assert_eq!(bytes, [0xff, 0xff]); // the last write of every position was a 1
     }
 }

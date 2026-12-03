@@ -1,9 +1,9 @@
-summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:08 (8)
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
 summary: Elapsed process time unvailable on Windows
 summary: engine_0 (smtbmc z3) returned pass
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\link_latency_floor_cover\engine_0\trace0.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\link_latency_floor_cover\engine_0\trace0.vcd
 summary:   reached cover statement link_latency_floor._witness_.cover_cover_link_latency_floor_sv_142_234 at link_latency_floor.sv:142.7-142.39 step 4
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\link_latency_floor_cover\engine_0\trace1.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\link_latency_floor_cover\engine_0\trace1.vcd
 summary:   reached cover statement link_latency_floor._witness_.cover_cover_link_latency_floor_sv_144_240 at link_latency_floor.sv:144.7-144.37 step 6
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\link_latency_floor_cover\engine_0\trace2.vcd
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\link_latency_floor_cover\engine_0\trace2.vcd
 summary:   reached cover statement link_latency_floor._witness_.cover_cover_link_latency_floor_sv_143_237 at link_latency_floor.sv:143.7-143.40 step 7

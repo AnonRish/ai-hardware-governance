@@ -16,6 +16,8 @@ particular:
 * whitelisted safety research (interpretability, CoT informativeness, model persona, model organisms without
   new algorithmic ideas, theoretical alignment) counts only with a **public project plan at the start and a
   detailed public results report at the end** — a missing artefact reclassifies the work as capabilities;
+* hardware-architecture R&D and autonomous EDA swarms (agents that design chips) are capabilities by default;
+  only a complete open-verification pre-registration exempts them (Extension G, ARCHITECTURE.md §19);
 * everything unrecognised is ``UNKNOWN_OR_AMBIGUOUS`` and billed as capabilities.
 
 The vocabulary below is the controlled activity tag set that workload metadata must use; an unknown tag is
@@ -25,7 +27,7 @@ declaration is truthful is checked by independent re-classification and auditing
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from hwgov.annexc.schema import WorkloadClass
@@ -116,6 +118,9 @@ class WorkloadDescriptor:
     public_plan_published: bool = False
     public_report_published: bool = False
     project_complete: bool = False
+    # Extension G: hardware R&D under an open-verification registration, and when the work started (unix s)
+    open_verification_id: str | None = None
+    started_at: int = 0
 
 
 @dataclass(frozen=True)
@@ -154,8 +159,13 @@ def _unknown(reason: str) -> Classification:
     return Classification(WorkloadClass.UNKNOWN_OR_AMBIGUOUS, reasons=(reason,), default_applied=True)
 
 
-def classify(w: WorkloadDescriptor) -> Classification:
-    """Supplement C decision procedure; anything not positively within an exception is capabilities."""
+def classify(
+    w: WorkloadDescriptor, registrations: Mapping[str, OpenVerificationRegistration] | None = None
+) -> Classification:
+    """Supplement C decision procedure; anything not positively within an exception is capabilities.
+    ``registrations`` are the public open-verification pre-registrations (Extension G) by id."""
+    if w.workload_type == "rnd" and w.activity in HARDWARE_RND:
+        return _hardware_rnd(w, registrations or {})
     handler = _HANDLERS.get(w.workload_type)
     if handler is None:
         return _unknown(f"unknown workload type {w.workload_type!r}")
@@ -257,6 +267,61 @@ def _safety(w: WorkloadDescriptor) -> Classification:
             return _cap(reason)
     return Classification(
         WorkloadClass.NON_CAP_SAFETY_RND, reasons=(f"narrow safety activity: {w.activity}",)
+    )
+
+
+# --------------------------------------------------------------------------------------------------------
+# Extension G: hardware-architecture R&D and autonomous EDA swarms (ARCHITECTURE.md §19)
+# --------------------------------------------------------------------------------------------------------
+# AI agents that design hardware (architecture exploration, RTL generation, place-and-route, verification
+# loops run by agent swarms) improve the compute that improves AI: capabilities work by default, like
+# accelerator_design. The only way out is an open-verification pre-registration, checked here in full.
+HARDWARE_RND = frozenset({"hw_architecture_rnd", "autonomous_eda_swarm"})
+
+
+@dataclass(frozen=True)
+class OpenVerificationRegistration:
+    """A public pre-registration that exempts hardware-architecture R&D / an autonomous EDA swarm from the
+    capabilities default. Every condition is necessary: registered before the work started, covering the
+    activity, plan and design artefacts (RTL, agent prompts and logs) public, the work run on
+    verification-native hardware in bit-exact mode so an auditor can replay it, and - once complete - a public
+    results report."""
+
+    registration_id: str
+    activities: frozenset[str]
+    registered_at: int  # unix seconds
+    plan_published: bool
+    artifacts_open: bool
+    bit_exact_replayable: bool
+    report_published: bool = False
+
+
+def _hardware_rnd(
+    w: WorkloadDescriptor, registrations: Mapping[str, OpenVerificationRegistration]
+) -> Classification:
+    default = f"{w.activity}: hardware R&D / autonomous EDA is capabilities by default (PAI Supplement C)"
+    reg = registrations.get(w.open_verification_id or "")
+    if reg is None:
+        return _cap(default + "; no open-verification registration")
+    checks = (
+        (w.activity in reg.activities, "the registration does not cover this activity"),
+        (reg.registered_at <= w.started_at, "registered after the work started"),
+        (reg.plan_published, "no public plan"),
+        (reg.artifacts_open, "design artefacts not public"),
+        (reg.bit_exact_replayable, "not replayable bit-exactly on verification-native hardware"),
+        (not w.project_complete or reg.report_published, "completed without a public results report"),
+        (
+            not w.improves_general_capabilities and not w.feeds_training,
+            "it improves or trains general models",
+        ),
+    )
+    failed = [reason for ok, reason in checks if not ok]
+    if failed:
+        rejected = f"open-verification registration {reg.registration_id} rejected: {'; '.join(failed)}"
+        return _cap(f"{default}; {rejected}")
+    return Classification(
+        WorkloadClass.NARROW_PRODUCT_DEV,
+        reasons=(f"{w.activity} under open-verification registration {reg.registration_id}",),
     )
 
 

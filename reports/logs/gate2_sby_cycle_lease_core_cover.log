@@ -1,15 +1,15 @@
-summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:16 (16)
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:07 (7)
 summary: Elapsed process time unvailable on Windows
 summary: engine_0 (smtbmc z3) returned pass
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\cycle_lease_core_cover\engine_0\trace0.vcd
-summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_474_518 at cycle_lease_core.sv:474.7-474.50 step 1
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\cycle_lease_core_cover\engine_0\trace1.vcd
-summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_473_515 at cycle_lease_core.sv:473.7-473.52 step 1
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\cycle_lease_core_cover\engine_0\trace10.vcd
-summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_481_533 at cycle_lease_core.sv:481.7-481.88 step 7
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\cycle_lease_core_cover\engine_0\trace2.vcd
-summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_476_524 at cycle_lease_core.sv:476.7-476.54 step 3
-summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\cycle_lease_core_cover\engine_0\trace3.vcd
-summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_475_521 at cycle_lease_core.sv:475.7-475.53 step 3
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\cycle_lease_core_cover\engine_0\trace0.vcd
+summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_557_564 at cycle_lease_core.sv:557.7-557.50 step 1
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\cycle_lease_core_cover\engine_0\trace1.vcd
+summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_556_561 at cycle_lease_core.sv:556.7-556.52 step 1
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\cycle_lease_core_cover\engine_0\trace10.vcd
+summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_564_579 at cycle_lease_core.sv:564.7-564.88 step 7
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\cycle_lease_core_cover\engine_0\trace2.vcd
+summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_559_570 at cycle_lease_core.sv:559.7-559.54 step 3
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\cycle_lease_core_cover\engine_0\trace3.vcd
+summary:   reached cover statement cycle_lease_core._witness_.cover_cover_cycle_lease_core_sv_558_567 at cycle_lease_core.sv:558.7-558.53 step 3
 summary: and 6 further traces
-summary: see C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-verification-repo-unify-05601e\build\formal\cycle_lease_core_cover/PASS for a complete summary
+summary: see C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\cycle_lease_core_cover/PASS for a complete summary

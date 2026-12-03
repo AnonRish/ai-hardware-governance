@@ -211,3 +211,186 @@ AIF's ~5 % target).
 * **Always-on domains** (the tamper latch in `cycle_lease_core`, the power-off latch in `op_limits_gate`) are
   modelled as flops on a separate reset that is asserted once; the battery, its supervision and the
   domain's isolation from the functional reset tree are physical-design items.
+
+---
+
+## 8. Extensions E–I
+
+### 8.1 Adversary additions
+
+The §1 / §7.1 adversary stands. Extension E makes one capability explicit and proves the boundary against it: the
+host (root on the node, the scheduler, any driver) controls **every MMIO write** (any address, including the
+addresses a careless design would map to privileged state), the **raw datapath issue** port, **clock enables** of
+the datapath, the memory controller and the logger, the node's **warm reset** and **partial resets** of the
+memory controller and the logger. It does not control the guarantee processor's in-enclosure buses (key, floors,
+ACG1 stream, memory ownership, active-tenant tag, egress enable), the sensors, the gate's own clock or the
+always-on domain.
+
+### 8.2 Component assumptions (Extension E)
+
+| Component | Assumes | If the assumption fails |
+|---|---|---|
+| `gov_compose_top` trust split | the gp_* ports are wired only to the guarantee processor; the gate's clock is not host-gateable and the datapath clock is derived from it | a host that drives gp_* could load keys, assign memory or enable egress; a host that could stop the gate's clock while the datapath runs could execute uncharged operations |
+| Guaranteeable Memory | every path to the array goes through the controller (no side port, no DMA around it); the owner tag register is written only by the guarantee processor | data could be read or written around the ownership check |
+| Memory zeroization | a word written with zero holds zero (no remanence in the modelled array) | data remanence in real DRAM / SRAM cells is a physical item: a sweep is a logical erase |
+| Network logger | it is the only egress path of the node; the auditor-held log is append-only and outside the host's control | frames could leave unlogged; records could be dropped after logging |
+| Contract layer | the Lean and SMT machines abstract the RTL faithfully at contract level; there is no mechanised refinement proof between them and the RTL (the RTL is checked against the same clauses by SymbiYosys) | a discrepancy between the abstract machine and the RTL would leave a Lean / SMT theorem true of the model but not of the hardware; the SBY proofs on the RTL are the backstop |
+| Composed SBY proof | the gate is its port contract (proved of the real core, transferred to the gate's ports by straight wiring, both checked); the receiver's MAC check (proved separately, RX.G1) and HMAC unforgeability; the telemetry is an observer (checked structurally) | a gate edit that broke a contract clause fails `cycle_lease_core:prove`, and one that inserted logic between core and gate ports fails the wiring check; see RX.A1; a telemetry signal feeding back into control would not be covered by the composed proof |
+| Fault-shadow hardening | a fault corrupts at most one of a register and its complement shadow in a cycle | two coordinated faults (register and shadow consistently) are not detected; laser / EM attacks of that precision are a lab item |
+
+### 8.3 Residual risks specific to Extension E
+
+* **Logical erase only.** Zeroization writes zeros through the controller; it says nothing about analog
+  remanence, cold-boot attacks or a memory die read out-of-band.
+* **Declared class.** The workload-declaration register is the one sanctioned host route into the gate: a host
+  that declares inference while training is charged to the inference class (the semantic problem of §7.3, and the
+  target of Extension F's power-residual detector).
+* **Reduced formal parameters.** The memory controller and logger are proved at small sizes (NREG 2, WORDS 2–4,
+  MAXLEN 2–4); their properties are per region and per byte position, so the reduction loses only index-width
+  corner cases, which the randomized co-simulation at production sizes exercises.
+* **Unauthenticated fail-safe lines** (`suspend_req`, `tamper_trip`, resets) remain denial-of-service vectors by
+  design: they can only stop compute.
+* **Host-held clock enables after a tamper.** Tamper blocks memory grants and read data, and the logger's egress,
+  logging and intake, combinationally. Clearing (the memory sweep, the logger's buffer) needs an enabled clock
+  edge, and the host controls the enables. A host that holds them low leaves the data in the array and the frame
+  in the logger's registers, unreadable through the blocks, until the first enabled edge. Reading them some
+  other way is the physical remanence problem above.
+* **Abstract results that hold by construction.** The Lean / SMT MMIO non-interference theorem is a one-step
+  statement about a system model whose gate reads only the warm reset from the host; it checks the model's
+  wiring, while the RTL's wiring is checked by the structural path search and the composed SymbiYosys proof.
+  GATE.Gd has Lean / SMT evidence for its quota clause only; its mask and deployment-lag clauses rest on the
+  SymbiYosys proof of the RTL (ARCHITECTURE §17.6).
+
+### 8.4 Extension F — counters, power and covert training `[CALIBRATED_SIMULATION_ONLY]`
+
+**Adversary addition.** The operator chooses the instruction stream and the declared workload class, and may
+run work the tile's counters do not see on the same supply rail: an unmetered die, or a hidden accelerator.
+The operator cannot forge ACT1 receipts, since K_tel never leaves the enclosure and the counters are hardware.
+The operator also cannot alter the rail meter.
+
+| Component | Assumes | If the assumption fails |
+|---|---|---|
+| ACT1 receipts | K_tel secrecy and HMAC unforgeability; the receipt unit snapshots the counters it is wired to, and its `authorization_id` input carries the gate's current lease ID | forged counters would make the residual meaningless. A window is two consecutive receipts (sequence + 1) of one chip under one authorization, so a replayed, reordered or withheld receipt is refused. ACT1 has no reset epoch: `receipt_seq` restarts at a warm reset, and a window across a reset is refused only because the reset ends the lease and the next lease has a new ID. If the authorization input were not the gate's lease ID, receipts from before and after a reset could pair up; the auditor's own request schedule is what shows a stretch of time with no receipts |
+| Rail meter | it measures all the energy of the chip's supply and is bound to the same cycles as the receipts | energy drawn from an unmetered rail escapes the residual detector |
+| Auditor windows | the auditor chooses when receipts are taken, in windows of the length the tolerance was calibrated on | a window of another length is refused as a violation; in a longer one, hidden work would be diluted below the tolerance |
+| Power model | the generic-cell capacitances and the zero-delay activity represent the design's energy up to a calibration | a real chip needs its own calibration (silicon-measured rail energy against the same counters); the coefficients here are simulation-only |
+| Class envelopes | the auditor has representative reference runs of every class that is not quota-gated and may be declared | an unusual but honest workload could exceed an envelope (a false positive, resolved by audit); a training job diluted to inference-like ratios stays inside, paying in throughput; a declared class without reference runs cannot be checked and is a violation (fail closed), so missing reference runs cost the operator, not the auditor |
+
+**Residual risks.**
+
+* **Dilution.** Interleaving training with enough inference-like work keeps the counter ratios inside the
+  envelopes. The residual stays honest in that case, so it gives no signal either. What remains bounded is the
+  undeclared training *throughput*, not its existence.
+* **Below-tolerance hiding.** A hidden load smaller than the residual tolerance (6 % of the window's energy
+  here) is not flagged in a single window, and hidden work spread thinly enough to stay below it in every
+  auditor window is not flagged at all. The fixed window length only stops the operator from choosing longer
+  windows. The tolerance comes from the model's training error and shrinks with a better calibration.
+* **Calibration transfer.** Coefficients fitted on this tile and power model say nothing about another design.
+  Every design and process needs its own calibration set.
+
+### 8.5 Extension G — verification-native tile, architecture-agnostic CCC, hardware-R&D laundering
+
+**Adversary additions.** Three new ways to slip out of the existing accounting:
+* **Nondeterministic execution.** The operator runs inference in a nondeterministic order and claims any
+  divergence from a recomputation is floating-point noise.
+* **Non-GPU form factors.** The operator builds or buys accelerators that declare no MAC units, split compute
+  across many mature-node dies, or are marketed as something other than AI chips.
+* **Relabelled hardware R&D.** The operator relabels AI-driven hardware design (an EDA agent swarm) as narrow
+  product work.
+
+A co-tenant on a shared tile tries to read or influence another tenant's computation through the tile's state.
+
+| Component | Assumes | If the assumption fails |
+|---|---|---|
+| Fixed-order mode | the mode register is written only by the guarantee processor; the committed operand stream (weights, scales, activations) is what ran | a host that could select NONDET would only lose bit-exactness (DiFR still applies); a stream that was not committed cannot be recomputed |
+| DiFR bound | the tile adds correctly rounded binary32 within the normal range (true for its operand ranges); the committed terms are the real ones | outside the normal range (subnormals, overflow) the bound would not hold; the units flush / saturate, which the tile's ranges never reach |
+| Tenant isolation | the active-tenant register and memory ownership are driven only by the guarantee processor; Guaranteeable Memory is the tile's only memory | a host that could write the tenant register could switch tenants, but every switch wipes the tile (it cannot carry state across) |
+| Effective TPP | the auditor can run the reference kernels on the part, and the measured throughput is not sandbagged below the declaration | a part that hides throughput from the measurement is still bounded below by its declaration and by inspection; this code cannot see a deliberately throttled audit run |
+| AI-chip bounds | the floor and the reticle / power density bounds are agreed parameters | a different agreement changes which parts count; the parameters are in `specs/ccc_agnostic.json` |
+| Hardware-R&D classification | activity tags are declared honestly or checked by independent re-classification; an open-verification registration is public and checkable | a mislabelled swarm is caught only by re-classification or audit (attack 7); the silicon still charges whatever it runs to the declared class |
+
+**Residual risks.**
+
+* **Sub-rounding tampering.** A weight change whose effect on every output stays below the rounding bound
+  cannot be detected from outputs, in DiFR mode or otherwise. Bit-exact mode closes this: any change to a
+  committed operand changes the digest unless it is an exact no-op.
+* **Linkage of measurements to deployed parts.** A measured MAC-equivalent rate describes the sample the
+  auditor ran. Binding it to every shipped part (same die, same firmware limits) is an inspection item.
+* **Registration theatre.** An open-verification registration that is public but not actually replayed by
+  anyone exempts real capabilities work. The exemption requires the bit-exact replay to be possible; whether it
+  is performed is an audit-policy question.
+
+### 8.6 Extension H — synthesis, overhead and zero-knowledge disclosures
+
+**Adversary additions.** Two new attackers:
+* **A malicious or careless synthesis flow.** An EDA tool, a script or an insider at the design house strips or
+  alters governance logic between the RTL and the netlist, or plants a trigger-activated trojan, possibly inside
+  an arithmetic block (the SHA-256 core of the lease MAC).
+* **An operator who wants to hide fleet details.** The operator wants to publish per-period disclosures without
+  revealing per-chip, per-tenant or per-workload numbers, and would like to over-claim compliance.
+
+| Component | Assumes | If the assumption fails |
+|---|---|---|
+| Equivalence check | the netlist checked is the netlist taped out (the GDS is derived from it, and a later step such as placement, scan insertion or an ECO is checked again) | a change after the checked netlist (an ECO, scan insertion, a mask edit) is outside this proof; it needs its own equivalence check and foundry-side controls |
+| Name-based pairing | RTL register names survive synthesis (they do with this recipe; narrowed wires are split into bits, merged registers pair with the shared flip-flop; every output port is always paired) | a flow that renamed registers would leave pairs missing, and `equiv_induct` could then fail on an equivalent design: a false alarm, never a false pass |
+| Compositional split | the leaf netlist shared by the block proof is the one proven against the leaf's RTL | enforced by construction: both proofs read the leaf from the same synthesized file |
+| Start of the induction | the resets are free inputs of the inductive step, so a paired register whose reset value differed would fail the step with reset asserted; what is not proven is the state before the first reset, arbitrary on both sides, checked by co-simulation from reset (every output, 2,000 random cycles) | a register without a reset could start differently in RTL and netlist; it is undefined at power-up in both, and the co-simulation compares every output from reset on |
+| Clock pins | every flip-flop of a governance netlist is clocked by its module's `clk` on the rising edge, and nothing else holds state; checked structurally before every proof, because Yosys' SAT model ignores clock pins | a flip-flop moved to another clock would pass the SAT proof; the structural check rejects it (checklist #27 plants one). A design with several clocks or gated clocks inside a block would need a clock-aware equivalence tool |
+| ZK receipts | the chip's secure processor commits to its true meter deltas and signs them; Ed25519 attestation keys stay in the enclosure | a compromised issuer can commit to anything: the ZK layer proves arithmetic over what the chips signed, not that the chips are honest (that is §1–§7) |
+| ZK soundness | discrete log in Ristretto255 is hard, `H` has no known discrete log to `G` (hash-to-group), and SHA-512 behaves as a random oracle | a broken assumption breaks binding or soundness; the implementation is a prototype needing a cryptographic audit |
+| ZK hiding | the issuers' and the prover's DRBG seeds stay secret and SHA-512 in counter mode is pseudorandom (the blindings come from that DRBG, standing in for a TRNG) | the commitments hide only computationally; a leaked seed opens every commitment drawn from it |
+
+**Residual risks.**
+
+* **Below the netlist.** Generic gates are not a cell library. Placement, clock-tree and scan insertion, and the
+  mask itself are not checked here (`[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]`).
+* **Linkage leakage in Statement 2.** Which notarised checkpoint record each execution references is public.
+  The record's digest and epoch stay hidden, but repeated references are visible.
+* **Counts are public.** The number of chips, and per chip the number of internal R&D executions in a period,
+  are disclosed; they are needed for completeness.
+* **Prover side channels.** The range prover selects every bit-dependent value with a constant-time select and
+  never branches on a secret bit (checked at source level). The compiled prover's timing, cache and power
+  behaviour are not measured. The prover runs on the operator's own machines, where the secrets already are.
+* **Overhead figures.** Of the five governance blocks in the overhead table, the gate and the telemetry are the
+  equivalence-proven netlists; Guaranteeable Memory, the logger and the ACT1 receipt unit are synthesized the
+  same way but not equivalence-checked.
+
+### 8.7 Extension I — faults, side channels, the multi-cluster drill
+
+**Adversary additions.**
+* **Single-fault glitching.** Glitching of one flip-flop at a time: laser, EM or voltage, on a powered chip.
+* **Glitched resets.** Partial resets and reset glitches.
+* **Timing measurement.** Timing measurement of the firmware's and the gate's secret-dependent operations.
+
+**Single faults in the registers without a shadow.** The gate state, the remaining cycles, the quota and the
+tamper latch have complement shadows (ARCHITECTURE §17.5); a single fault in them is detected in the cycle it
+happens (the 264-bit campaign of checklist #22). The registers below have no shadow, so a single fault in them
+is not detected. Compute still needs the protected AUTH state and a non-zero protected counter, so none of them
+can extend a lease's cycles or quota by itself. Analysed by reading the RTL (`cycle_lease_core.sv`,
+`auth_replay_window.sv`, `cycle_auth_gate.sv`), not by fault simulation:
+
+| Register | What one fault can do | Effect |
+|---|---|---|
+| replay window (`hwm_q` and its bitmap) | lower the high-water mark, or clear one bitmap bit | every ID above the lowered mark (or the one cleared) reads as fresh: an earlier ACG1 lease message whose ruleset is not below the floor can be accepted again and grant its cycles and quota a second time. The host relays these messages, so it holds every one. This is the most consequential single fault; the replayed lease then reports its old ID in every receipt, which this repository's auditor does not cross-check against the issuance record |
+| `mask_q` | enable or disable one class for the rest of the lease | a class the lease did not grant can run until the lease ends; a quota-gated class still needs the protected quota and consumes it |
+| `lag_q` | change the checkpoint policy | INTERNAL (1) or UNIFORM (2) becomes NONE (0) with one flip: lagged classes then run without the cleared-checkpoint match for the rest of the lease; an undefined value fails closed |
+| `ckpt_q` | change the cleared checkpoint digest | honest checkpoints stop matching (fails closed); making another checkpoint match would need a second preimage of the digest |
+| `ruleset_q` | lower or raise the ruleset floor | lowered: an unredeemed lease signed under an older ruleset becomes acceptable; raised: valid leases are refused (fails closed) |
+| `auth_q` | change the lease ID that receipts carry | the auditor refuses the window across the change (receipts under different authorizations), so the fault shows as a broken receipt chain |
+| `suspended_q` | set or clear the reported suspension | status only: a suspension zeroes the protected state and counters, so compute still needs a fresh lease; the `suspended` output can be wrong until the next lease or suspension |
+| `floor_loaded_q` | set the flag before the firmware restores the persisted floors | none while the firmware restores the floors before it locks the gate (it does); only together with a firmware that skips the restore could an old lease be accepted after a reset |
+| gate key (`key_q`) | flip a key bit | every lease MAC fails (fails closed); the flipped key is as unknown to the operator as the original |
+
+Shadowing the replay window, the mask and the lag policy is the obvious next hardening step: 144 more
+flip-flops (a 64-bit mark, a 64-ID bitmap, the 8-bit mask and lag) plus their comparators. Not done here.
+
+**Residual risks.**
+
+* **Two coordinated faults.** A register and its shadow corrupted consistently, to any non-zero value, are not
+  detected.
+* **Microbenchmarks are not a proof.** The dudect-style check bounds measurable timing differences on this host.
+  The target processor's caches, pipelines and power side channels are a lab item (constant-power and EM
+  analysis, `[REQUIRES_FOUNDRY_AND_PHYSICAL_LAB]`).
+* **The drill is a simulation.** Three RTL gates under their firmware, synthetic workloads and a simulated
+  rail. It shows the chain of evidence and actions works end to end. It does not show operational timeliness or
+  organisational response.

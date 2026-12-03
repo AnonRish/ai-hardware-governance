@@ -1,0 +1,11 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:09 (9)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\guaranteeable_mem_ctrl_cover\engine_0\trace0.vcd
+summary:   reached cover statement guaranteeable_mem_ctrl._witness_.cover_cover_guaranteeable_mem_ctrl_sv_324_904 at guaranteeable_mem_ctrl.sv:324.7-324.44 step 5
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\guaranteeable_mem_ctrl_cover\engine_0\trace1.vcd
+summary:   reached cover statement guaranteeable_mem_ctrl._witness_.cover_cover_guaranteeable_mem_ctrl_sv_325_907 at guaranteeable_mem_ctrl.sv:325.7-325.46 step 6
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\guaranteeable_mem_ctrl_cover\engine_0\trace2.vcd
+summary:   reached cover statement guaranteeable_mem_ctrl._witness_.cover_cover_guaranteeable_mem_ctrl_sv_326_909 at guaranteeable_mem_ctrl.sv:326.7-326.45 step 9
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\guaranteeable_mem_ctrl_cover\engine_0\trace3.vcd
+summary:   reached cover statement guaranteeable_mem_ctrl._witness_.cover_cover_guaranteeable_mem_ctrl_sv_323_898 at guaranteeable_mem_ctrl.sv:323.7-323.90 step 12

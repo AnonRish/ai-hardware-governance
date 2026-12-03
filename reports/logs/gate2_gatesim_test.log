@@ -1,0 +1,25 @@
+
+running 5 tests
+test tests::parses_levelizes_and_simulates_a_registered_nand ... ok
+test tests::hex_words_round_trip ... ok
+test tests::rejects_loops_double_drivers_and_undriven_inputs ... ok
+test tests::vcd_round_trip_gives_exact_toggle_counts_and_times ... ok
+test tests::vcd_codes_are_unique_and_decode_back ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling hwgov-gatesim v0.1.0 (C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\tools\gatesim)
+    Finished `release` profile [optimized] target(s) in 1.88s
+     Running unittests src\lib.rs (target\release\build\hwgov-gatesim/2c745f7014dd7e58\out\gatesim-2c745f7014dd7e58.exe)
+     Running unittests src\main.rs (target\release\build\hwgov-gatesim/794af82b2966dc6f\out\gatesim-794af82b2966dc6f.exe)
+   Doc-tests gatesim

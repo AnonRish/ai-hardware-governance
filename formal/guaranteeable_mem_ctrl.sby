@@ -1,0 +1,36 @@
+# Guaranteeable Memory controller (ARCHITECTURE.md §16.2), contract GM.* of specs/gov_contracts.json.
+# A symbolic word (anyconst region f_r, address f_a) of the array is tracked; the array itself has no reset and an
+# arbitrary initial value (unknown DRAM contents at power-up); rst_n (warm / partial reset) and the host clock
+# enable clk_en are unconstrained after the first cycle; tamper_fused is any monotonic signal (GM.A1).
+#   GM.G1 (C2) a region is assigned only when every word is zero (no data survives a change of owner)
+#   GM.G2      data accesses only for the owner tag, only while authorised, never during a sweep / after tamper
+#   GM.G3 (C3) tamper blocks every grant, acknowledge and read datum combinationally; no owner after the edge
+#   GM.G4-G7   no read data without a grant; erase counters advance once per full sweep; dirty only by a write
+#              or release; a controller reset leaves every region unowned, dirty and pending
+# prove: k-induction at NREG = 2, WORDS = 4, DW = 8 (the properties are per region and per word, so the
+# reduced sizes lose no generality beyond the index widths). cover (NREG = 2, WORDS = 2, DW = 4 to keep the
+# witnesses short): assign -> write -> release -> sweep -> reassign to another owner; tamper while owned; a reset
+# in the middle of a sweep followed by a completed sweep; non-zero read data.
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal guaranteeable_mem_ctrl.sv
+prove: chparam -set NREG 2 -set WORDS 4 -set DW 8 guaranteeable_mem_ctrl
+cover: chparam -set NREG 2 -set WORDS 2 -set DW 4 guaranteeable_mem_ctrl
+prep -top guaranteeable_mem_ctrl
+async2sync
+
+[files]
+../rtl/flexheg/guaranteeable_mem_ctrl.sv

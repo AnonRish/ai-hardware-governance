@@ -1,0 +1,24 @@
+✔ [2/3] Built GovContracts (19s)
+Build completed successfully (3 jobs).
+
+--- #print axioms ---
+'Gov.C1_bypass_immunity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gov.C1_mmio_noninterference' depends on axioms: [propext]
+'Gov.C2_erasure_before_reallocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gov.C3_tamper_dominance' depends on axioms: [propext]
+'Gov.Gate.cap_needs_quota' depends on axioms: [propext]
+'Gov.Gate.compute_safe' depends on axioms: [propext]
+'Gov.Gate.fused_mono' depends on axioms: [propext]
+'Gov.Gate.inv_step' depends on axioms: [propext, Quot.sound]
+'Gov.Log.egress_logged' depends on axioms: [propext]
+'Gov.Log.inv_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gov.Log.tamper_quiet' depends on axioms: [propext]
+'Gov.Region.assign_clean' depends on axioms: [propext]
+'Gov.Region.grant_owner' depends on axioms: [propext, Quot.sound]
+'Gov.Region.inv_step' depends on axioms: [propext, Quot.sound]
+'Gov.Sys.reach_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gov.cover_computed' depends on axioms: [propext]
+'Gov.cover_frame_logged_then_released' depends on axioms: [propext]
+'Gov.cover_reassigned_clean' depends on axioms: [propext]
+'Gov.cover_renewed' depends on axioms: [propext]
+'Gov.cover_written_by_first_tenant' depends on axioms: [propext]

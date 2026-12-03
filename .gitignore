@@ -20,6 +20,11 @@ formal/**/work_*/
 
 # Rust
 firmware/flexheg/target/
+tools/gatesim/target/
+tools/zk_vcad/target/
+
+# Lean (Lake build output of formal/contracts)
+formal/contracts/.lake/
 
 # Editors / OS
 .vscode/

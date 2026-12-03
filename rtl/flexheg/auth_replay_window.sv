@@ -68,7 +68,7 @@ module auth_replay_window #(
   assign hwm = hwm_q;
 
 `ifdef FORMAL
-  // Non-replay (property (c)): pick any ID with anyconst; once it has been committed it is never fresh
+  // Non-replay (property (c), GATE.Gc): pick any ID with anyconst; once it has been committed it is never fresh
   // again until the next reset, so it can never be committed (accepted) twice. The two invariants below
   // make the property inductive: a committed ID is <= hwm and is either marked or out of the window.
   (* anyconst *) logic [63:0] f_id;
@@ -97,7 +97,7 @@ module auth_replay_window #(
 
   // Across resets. f_used_ever / f_nv are never reset: whether f_id was ever accepted, and the highest ID
   // ever accepted (what the guarantee processor's rollback-protected store holds). f_floor_ok: in this reset
-  // epoch, a floor >= f_nv was loaded before anything was committed (the firmware's restore contract).
+  // epoch, a floor >= f_nv was loaded before anything was committed (GATE.A3, the firmware's restore contract).
   logic        f_used_ever = 1'b0;
   logic [63:0] f_nv = '0;
   logic        f_epoch_commit, f_floor_ok;

@@ -35,7 +35,13 @@ FORMAL_JOBS: tuple[FormalJob, ...] = (
     FormalJob(
         "cycle_lease_core",
         ("prove", "cover"),
-        "Annex C lease core: (a) exact-cycle stall, (b) irreversible fuse, (c) no replay, (d) quota/mask/lag",
+        "Annex C lease core: (a) exact-cycle stall, (b) irreversible fuse, (c) no replay, (d) quota/mask/"
+        "lag, and the gate's port contract (asserted)",
+    ),
+    FormalJob(
+        "cycle_auth_gate",
+        ("prove", "cover"),
+        "Annex C gate key register GATE.Gkey: K_gate changes only via the key bus in KEYLOAD or zeroization",
     ),
     FormalJob(
         "acg1_receiver",
@@ -56,6 +62,32 @@ FORMAL_JOBS: tuple[FormalJob, ...] = (
         "op_limits_gate",
         ("prove", "prove_rate", "cover"),
         "MIRI26 VII.3 power-off + VII.4 precision/rate caps",
+    ),
+    FormalJob(
+        "guaranteeable_mem_ctrl",
+        ("prove", "cover"),
+        "Guaranteeable Memory GM.G1-G7: zeroization before reassignment, owner-only access, tamper, resets",
+    ),
+    FormalJob(
+        "conf_net_logger",
+        ("prove", "cover"),
+        "Network logger LOG.G1-G5: log before release, integrity, tamper, no payload on the log port",
+    ),
+    FormalJob(
+        "act_tile",
+        ("prove", "cover"),
+        "Activity counters: gate dominance, partition, event bounds, monotonic, no wrap, safe clock gating",
+    ),
+    FormalJob(
+        "verif_native_tile",
+        ("prove", "cover"),
+        "Verification-native tile: tenant isolation (ghost owners), exec_en / tamper gating, fixed order",
+    ),
+    FormalJob(
+        "gov_compose",
+        ("prove", "cover"),
+        "Composed boundary SYS.C1-C3: gate as its proved port contract, real memory controller and logger, "
+        "discharged assumptions, non-vacuous covers",
     ),
 )
 

@@ -15,6 +15,11 @@ name = "flexheg-sim"
 path = "src/bin/flexheg_sim.rs"
 required-features = ["std"]
 
+[[bin]]
+name = "ct-bench"
+path = "src/bin/ct_bench.rs"
+required-features = ["std"]
+
 [features]
 default = ["std"]
 # `std` only enables the host simulator binary and std-based test helpers; the library core is no_std.
@@ -33,6 +38,12 @@ subtle = { version = "=2.6.1", default-features = false }
 opt-level = 2
 debug = false
 overflow-checks = true
+
+# `subtle`'s masked selects negate a 0/1 `Choice`: with overflow checks that negation compiles to a branch on the
+# secret bit (never taken, but a secret-dependent branch all the same, checklist item #29). The constant-time
+# crate is built as its authors intend; overflow checks stay on for this crate's own code.
+[profile.release.package.subtle]
+overflow-checks = false
 
 [lints.rust]
 unsafe_code = "forbid"

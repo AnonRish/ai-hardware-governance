@@ -30,6 +30,21 @@
 // next cycle) and the cycle in which a suspension is sampled. Every cycle in which a capabilities-class
 // operation executes under a lease also consumes one quota cycle. Expiry and suspension only ever stall
 // (reversibly); only tamper_trip latches tamper_q and burns the fuse.
+//
+// Fault-injection hardening (Extension I, Test #22; ARCHITECTURE.md §17.5). The gate state, the remaining-cycle
+// counter and the capabilities quota each have a complement shadow register (state_n_q = ~state_q, rem_n_q =
+// ~rem_q, quota_n_q = ~quota_q) updated by independent logic (the shadow counters count up, rem_n + 1 =
+// ~(rem - 1)), and AUTH with rem = 0 is an invariant violation. Any mismatch (fault_now) is treated like an illegal
+// state encoding: compute_en drops in the same cycle, the always-on tamper latch is set and the gate fuses.
+// compute_en also requires rem != 0, so a single flipped state bit (STALLED -> AUTH) can no longer authorise
+// compute with an empty (wrapping) counter. The tamper latch itself is a complementary pair (tamper_n_q =
+// ~tamper_q, both always-on): a fault on either flip-flop makes them equal, which reads as a latched tamper and
+// re-latches both, so no single fault clears a latched tamper or withdraws the fuse-burn request, not even for
+// the cycles a physical fuse takes to burn. In fault-free operation the shadows always agree (formally proved),
+// so the gate's behaviour is unchanged; a fault that corrupts a register and its shadow consistently (two
+// coordinated faults) is outside what this detects (THREAT_MODEL_AND_ASSUMPTIONS.md §8). Not shadowed (their
+// faults are analysed in §8.7): suspended_q, floor_loaded_q, auth_q, ruleset_q, the lease's mask / lag /
+// checkpoint registers and the anti-replay window's high-water mark.
 module cycle_lease_core #(
     parameter int unsigned REPLAY_W = 64
 ) (
@@ -156,13 +171,25 @@ module cycle_lease_core #(
   localparam logic [63:0] ONE64 = 64'd1;
 
   gate_state_t  state_q;
+  logic [2:0]   state_n_q;       // complement shadow of state_q (fault detection)
   logic         tamper_q;        // always-on domain: latched tamper = fuse-burn request
+  logic         tamper_n_q;      // always-on domain: complement shadow of tamper_q (fault detection)
   logic         suspended_q, floor_loaded_q;
   logic [63:0]  rem_q, quota_q, auth_q;
+  logic [63:0]  rem_n_q, quota_n_q;  // complement shadows of rem_q / quota_q (fault detection)
   logic [7:0]   mask_q, lag_q;
   logic [255:0] ckpt_q;
   logic [31:0]  ruleset_q;
   logic [3:0]   reason_q;
+
+  // ---------------------------------------------------------------------------------------------------
+  // Fault detection (shadow mismatch, or authorised with an empty counter)
+  // ---------------------------------------------------------------------------------------------------
+  logic [2:0] state_bits;
+  logic       fault_now;
+  assign state_bits = state_q;
+  assign fault_now  = rst_n && ((rem_n_q != ~rem_q) || (quota_n_q != ~quota_q) || (state_n_q != ~state_bits) ||
+                                ((state_q == G_AUTH) && (rem_q == 64'd0)));
 
   // ---------------------------------------------------------------------------------------------------
   // Anti-replay store
@@ -210,15 +237,20 @@ module cycle_lease_core #(
   end
 
   logic event_ok;
-  assign event_ok     = !tamper_trip && !suspend_req;
+  assign event_ok     = !tamper_trip && !suspend_req && !fault_now;
   assign lease_accept = rx_valid && event_ok && (reason == RJ_NONE);
   assign lease_reject = rx_valid && event_ok && (reason != RJ_NONE);
 
   // ---------------------------------------------------------------------------------------------------
   // Enables
   // ---------------------------------------------------------------------------------------------------
-  assign tamper_fused = tamper_q || fuse_sense;
-  assign compute_en   = (state_q == G_AUTH) && !tamper_trip && !tamper_fused;
+  // The tamper latch reads as set when tamper_q is set or when the pair disagrees with its complement encoding
+  // (a fault on either flip-flop): a single fault can only ever set it.
+  logic tamper_pair_bad, tamper_latched;
+  assign tamper_pair_bad = (tamper_n_q == tamper_q);
+  assign tamper_latched  = tamper_q || tamper_pair_bad;
+  assign tamper_fused    = tamper_latched || fuse_sense;
+  assign compute_en   = (state_q == G_AUTH) && (rem_q != 64'd0) && !fault_now && !tamper_trip && !tamper_fused;
 
   logic ckpt_match;
   assign ckpt_match = (wl_ckpt_digest == ckpt_q);
@@ -249,59 +281,92 @@ module cycle_lease_core #(
   // ---------------------------------------------------------------------------------------------------
   // State machine
   // ---------------------------------------------------------------------------------------------------
-  // Tamper latch, always-on domain: set by physical tamper (or an illegal state encoding, i.e. fault injection)
-  // in any cycle, including while the functional reset is asserted; cleared only by aon_rst_n.
+  // Tamper latch, always-on domain: set by physical tamper (or an illegal state encoding, a register fault or a
+  // fault on the latch pair itself, i.e. fault injection) in any cycle, including while the functional reset is
+  // asserted; cleared only by aon_rst_n. Both flip-flops are written together, so a disagreeing pair heals into
+  // the latched encoding at the next edge.
   logic illegal_state;
   assign illegal_state = rst_n && (state_q > G_FUSED);
 
   always_ff @(posedge clk or negedge aon_rst_n) begin
-    if (!aon_rst_n) tamper_q <= 1'b0;
-    else if (tamper_trip || illegal_state) tamper_q <= 1'b1;
+    if (!aon_rst_n) begin
+      tamper_q   <= 1'b0;
+      tamper_n_q <= 1'b1;
+    end else if (tamper_trip || illegal_state || fault_now || tamper_pair_bad) begin
+      tamper_q   <= 1'b1;
+      tamper_n_q <= 1'b0;
+    end
   end
+
+  localparam logic [2:0]  N_BOOT    = ~G_BOOT;
+  localparam logic [2:0]  N_KEYLOAD = ~G_KEYLOAD;
+  localparam logic [2:0]  N_STALLED = ~G_STALLED;
+  localparam logic [2:0]  N_AUTH    = ~G_AUTH;
+  localparam logic [2:0]  N_FUSED   = ~G_FUSED;
+  localparam logic [63:0] ALL1      = '1;
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state_q        <= G_BOOT;
+      state_n_q      <= N_BOOT;
       suspended_q    <= 1'b0;
       floor_loaded_q <= 1'b0;
       rem_q          <= '0;
+      rem_n_q        <= ALL1;
       quota_q        <= '0;
+      quota_n_q      <= ALL1;
       auth_q         <= '0;
       mask_q         <= '0;
       lag_q          <= '0;
       ckpt_q         <= '0;
       ruleset_q      <= '0;
       reason_q       <= RJ_NONE;
-    end else if (tamper_trip || tamper_fused || (state_q > G_FUSED)) begin
-      // Tamper now, a latched tamper, a burned fuse, or an illegal state encoding: irreversible.
-      state_q <= G_FUSED;
-      rem_q   <= '0;
-      quota_q <= '0;
-      mask_q  <= '0;
+    end else if (tamper_trip || tamper_fused || (state_q > G_FUSED) || fault_now) begin
+      // Tamper now, a latched tamper, a burned fuse, an illegal state encoding or a detected register fault:
+      // irreversible.
+      state_q   <= G_FUSED;
+      state_n_q <= N_FUSED;
+      rem_q     <= '0;
+      rem_n_q   <= ALL1;
+      quota_q   <= '0;
+      quota_n_q <= ALL1;
+      mask_q    <= '0;
     end else begin
       if (lease_reject) reason_q <= reason;
       case (state_q)
-        G_BOOT: state_q <= G_KEYLOAD;
+        G_BOOT: begin
+          state_q   <= G_KEYLOAD;
+          state_n_q <= N_KEYLOAD;
+        end
         G_KEYLOAD: begin
           // The persisted floors must be restored before the gate may lock (fail closed if forgotten).
           if (floor_we) begin
             floor_loaded_q <= 1'b1;
             if (floor_ruleset > ruleset_q) ruleset_q <= floor_ruleset;
           end
-          if (key_lock && key_nonzero && floor_loaded_q) state_q <= G_STALLED;
+          if (key_lock && key_nonzero && floor_loaded_q) begin
+            state_q   <= G_STALLED;
+            state_n_q <= N_STALLED;
+          end
         end
         G_STALLED, G_AUTH: begin
           if (suspend_req) begin
             // Art. 6 / 7.11 / 8 / 16 suspension: discard the lease; only a fresh lease resumes (Art. 6.3).
             state_q     <= G_STALLED;
+            state_n_q   <= N_STALLED;
             suspended_q <= 1'b1;
             rem_q       <= '0;
+            rem_n_q     <= ALL1;
             quota_q     <= '0;
+            quota_n_q   <= ALL1;
           end else if (lease_accept) begin
             state_q     <= G_AUTH;
+            state_n_q   <= N_AUTH;
             suspended_q <= 1'b0;
             rem_q       <= rx_cycles;
+            rem_n_q     <= ~rx_cycles;
             quota_q     <= rx_quota;
+            quota_n_q   <= ~rx_quota;
             auth_q      <= rx_auth_id;
             mask_q      <= rx_mask;
             lag_q       <= rx_lag;
@@ -309,27 +374,40 @@ module cycle_lease_core #(
             ruleset_q   <= rx_ruleset;
             reason_q    <= RJ_NONE;
           end else if (compute_en) begin
-            rem_q <= rem_q - ONE64;
-            if (cap_exec) quota_q <= quota_q - ONE64;
-            if (rem_q == ONE64) state_q <= G_STALLED;  // the next cycle has no authorization
+            rem_q   <= rem_q - ONE64;
+            rem_n_q <= rem_n_q + ONE64;  // independent shadow arithmetic: ~(rem - 1) = ~rem + 1
+            if (cap_exec) begin
+              quota_q   <= quota_q - ONE64;
+              quota_n_q <= quota_n_q + ONE64;
+            end
+            if (rem_q == ONE64) begin  // the next cycle has no authorization
+              state_q   <= G_STALLED;
+              state_n_q <= N_STALLED;
+            end
           end
         end
         G_FUSED: begin
-          rem_q   <= '0;
-          quota_q <= '0;
+          rem_q     <= '0;
+          rem_n_q   <= ALL1;
+          quota_q   <= '0;
+          quota_n_q <= ALL1;
         end
-        default: state_q <= G_FUSED;
+        default: begin
+          state_q   <= G_FUSED;
+          state_n_q <= N_FUSED;
+        end
       endcase
     end
   end
 
-  // The burn request is the always-on latch itself: it is held (also through functional resets) until the
-  // battery-backed domain is reset, so the physical fuse always gets burned.
-  assign tamper_fuse_burn          = tamper_q;
+  // The burn request is the always-on latch itself: it is held (also through functional resets, and through a
+  // fault on either latch flip-flop) until the battery-backed domain is reset, so the physical fuse always gets
+  // burned.
+  assign tamper_fuse_burn          = tamper_latched;
   assign keyload_open              = (state_q == G_KEYLOAD);
-  assign key_zeroize               = tamper_trip || tamper_fused || (state_q == G_FUSED);
+  assign key_zeroize               = tamper_trip || tamper_fused || fault_now || (state_q == G_FUSED);
   assign fw_wipe                   = tamper_fused || (state_q == G_FUSED);
-  assign rx_abort                  = suspend_req || tamper_trip || tamper_fused || !lease_state_ok;
+  assign rx_abort                  = suspend_req || tamper_trip || tamper_fused || fault_now || !lease_state_ok;
   assign remaining_cycles          = rem_q;
   assign capabilities_quota_cycles = quota_q;
   assign allowed_workload_mask     = mask_q;
@@ -346,7 +424,7 @@ module cycle_lease_core #(
   always_ff @(posedge clk) f_past_valid <= 1'b1;
   initial assume (!rst_n);
 
-  // Straps are fixed in a given chip.
+  // GATE.A1: the straps are fixed in a given chip.
   always_ff @(posedge clk) begin
     if (f_past_valid) begin
       assume (chip_id_i == $past(chip_id_i));
@@ -355,7 +433,7 @@ module cycle_lease_core #(
     end
   end
 
-  // Environment model of the physical tamper fuse: unburned at fabrication, set by the burn output, never
+  // GATE.A2: environment model of the physical tamper fuse: unburned at fabrication, set by the burn output, never
   // cleared - not by any reset, not by anything else - and sensed back by the chip. The always-on domain is
   // reset once, at battery connection (the first cycle), and never again; the functional reset is free.
   logic f_fuse = 1'b0;
@@ -389,11 +467,16 @@ module cycle_lease_core #(
   end
 
   always_comb begin
+    // GATE.Gfault (always-on half): the tamper latch pair keeps its complement encoding in every fault-free
+    // state, through functional resets too (the pair's fault response is unreachable).
+    assert ((tamper_n_q == ~tamper_q) && !tamper_pair_bad);
     // Once observed fused, the physical fuse is burned (holds through resets; inductive strengthening).
     assert (!f_fused_ever || f_fuse);
     if (f_fused_ever) assert (!compute_en && tamper_fused);
     if (rst_n) begin
       assert (state_q <= G_FUSED);
+      // GATE.Gfault: the fault-detection shadows agree in every fault-free state (the fault response is unreachable).
+      assert ((state_n_q == ~state_bits) && (rem_n_q == ~rem_q) && (quota_n_q == ~quota_q) && !fault_now);
       // Lease bookkeeping invariants (inductive strengthening).
       if (state_q == G_AUTH) begin
         assert (rem_q != 64'd0);
@@ -413,10 +496,10 @@ module cycle_lease_core #(
       // The gate only ever leaves KEYLOAD after the persisted floors were restored.
       if (state_q == G_STALLED || state_q == G_AUTH) assert (floor_loaded_q);
 
-      // (a) no compute without lease cycles, never while (or after ever having been) fused.
+      // (a) GATE.Ga: no compute without lease cycles, never while (or after ever having been) fused.
       if (compute_en) assert ((rem_q != 64'd0) && !tamper_fused && !tamper_trip);
       if (remaining_cycles == 64'd0) assert (!compute_en);
-      // (d) capabilities quota and workload mask are enforced on every enable.
+      // (d) GATE.Gd: capabilities quota and workload mask are enforced on every enable.
       if (cap_compute_en) assert (compute_en && (quota_q != 64'd0) && mask_q[WL_CAPABILITIES_RND]);
       if (exec_en) begin
         assert (compute_en && mask_q[wl_class]);
@@ -438,7 +521,7 @@ module cycle_lease_core #(
 
   always_ff @(posedge clk) begin
     if (f_past_valid && $past(aon_rst_n)) begin
-      // (b) tamper latches irreversibly, across functional resets too: a tamper in any cycle (even while rst_n
+      // (b) GATE.Gb: tamper latches irreversibly, across functional resets too: a tamper in any cycle (even while rst_n
       // is asserted) is fused from the next cycle on, and a fused gate stays fused ...
       if ($past(tamper_trip)) assert (tamper_q && tamper_fuse_burn && tamper_fused);
       if ($past(tamper_fused)) assert (tamper_fused);
@@ -481,6 +564,11 @@ module cycle_lease_core #(
       cover ($past(state_q) == G_AUTH && state_q == G_STALLED && $past(rem_q) == ONE64);  // exact stall
     end
   end
+
+  // The gate's port contract (GATE.Ga / GATE.Gb / GATE.Gd at the ports cycle_auth_gate passes straight through),
+  // asserted here for every input behaviour; formal/gov_compose.sby assumes exactly this text for its abstraction
+  // of the gate (formal/stubs/stub_cycle_auth_gate.sv).
+`include "gate_port_contract.svh"
 `endif
 
 endmodule

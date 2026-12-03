@@ -7,7 +7,11 @@
 #   (b) tamper_fused never falls (also across resets) and rises only after tamper_trip;
 #   (c) a symbolic authorization ID is accepted at most once (auth_replay_window);
 #   (d) cap_compute_en / exec_en never assert with a zero capabilities quota or outside the workload mask,
-#       and respect the deployment-lag checkpoint policy.
+#       and respect the deployment-lag checkpoint policy;
+#   (e) the fault-detection shadows (state, remaining cycles, quota, and the always-on tamper latch pair) keep
+#       their complement encoding in every fault-free state, so the fault responses are unreachable;
+#   the gate's port contract (contracts/gate_port_contract.svh, GATE.Ga / Gb / Gd at the ports cycle_auth_gate
+#       passes straight through) is asserted here; formal/gov_compose.sby assumes the same text (assume-guarantee).
 # prove: k-induction at the production replay window (64). cover: non-vacuity witnesses (lease accept,
 # compute, exact stall, renewal after expiry, recovery after suspension, seamless renewal, fuse after compute,
 # quota exhausted while serving continues, replay refused, wrong chip refused).
@@ -36,3 +40,4 @@ async2sync
 ../rtl/flexheg/cycle_auth_pkg.sv
 ../rtl/flexheg/auth_replay_window.sv
 ../rtl/flexheg/cycle_lease_core.sv
+contracts/gate_port_contract.svh

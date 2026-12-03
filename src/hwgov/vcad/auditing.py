@@ -11,7 +11,10 @@
 * **Detectors** — data-driven checks that raise findings against concrete evidence: completeness against
   compute contracts, power reconciliation, hardware idle receipts vs claimed idle, benchmark replay, logging
   code measurement, canary reconciliation, independent re-classification, KYC of external keys, data
-  provenance, large-customer scoping, non-capabilities concentration, subsidised inference, training-run size.
+  provenance, large-customer scoping, non-capabilities concentration, subsidised inference, training-run size;
+  and, at chip granularity (Extension F, ``[CALIBRATED_SIMULATION_ONLY]``), the residual between the energy a
+  rail drew and what the attested ACT1 counters explain, and the declared class against the counters'
+  signature.
 
 Errors are percentages of total compute (capabilities-equivalent), as ``Fraction``; p-norms use ``Decimal`` at
 50 digits. Nothing here is a statement about real companies; inputs are whatever the auditor collects.
@@ -27,7 +30,9 @@ from enum import Enum
 from fractions import Fraction
 from functools import cache
 from pathlib import Path
+from typing import Protocol
 
+from hwgov.annexc.schema import SCHEMA, WorkloadClass
 from hwgov.sim.toolchain import repo_root
 from hwgov.vcad.params import load_params
 
@@ -625,3 +630,172 @@ def merge(tier: Tier, scenario: str, measures: Sequence[int], *groups: Iterable[
     for group in groups:
         report.findings.extend(group)
     return report
+
+
+# ---------------------------------------------------------------------------------------------------
+# Extension F: counter-to-power residual and declared-class signature (ARCHITECTURE.md §18)
+# [CALIBRATED_SIMULATION_ONLY]: the model is calibrated against gate-level simulation, not silicon.
+# ---------------------------------------------------------------------------------------------------
+
+
+class CounterPowerModel(Protocol):
+    """What the residual detector needs of a calibrated model (``hwgov.power.calibrator.CounterModel``)."""
+
+    def predict(self, counters: Mapping[str, int]) -> Fraction: ...
+
+
+@dataclass(frozen=True)
+class MeteredWindow:
+    """One window of one chip: its verified ACT1 counter delta, the workload class the operator declared for
+    it, and the energy the chip's supply rail drew over the same cycles (fJ)."""
+
+    chip: str
+    declared_class: str
+    counters: Mapping[str, int]
+    metered_energy: Fraction
+
+
+def power_residual(w: MeteredWindow, model: CounterPowerModel) -> Fraction:
+    """(metered - predicted) / predicted: how much more the rail drew than the attested counters explain."""
+    predicted = model.predict(w.counters)
+    if predicted <= 0:
+        raise ValueError("the counter model predicts no energy")
+    return (w.metered_energy - predicted) / predicted
+
+
+def check_power_residual(
+    windows: Iterable[MeteredWindow], model: CounterPowerModel, tolerance: Fraction, *, window_cycles: int
+) -> list[Finding]:
+    """Supplement B measure 9 at chip granularity: the energy the attested counters explain (the calibrated
+    counter model) against the energy the rail drew. More than the counters explain is activity the counters
+    do not see - hidden or fake-idle compute (attacks 1, 2); less is counters that overstate the work
+    (attack 3). Windows are the auditor's, of ``window_cycles`` cycles (the length the tolerance was
+    calibrated on): a window of any other length is a violation, since in a longer one a burst of hidden work
+    is diluted below the tolerance."""
+    findings = []
+    for w in windows:
+        length = w.counters["total_cycles"]
+        if length != window_cycles:
+            findings.append(
+                Finding(
+                    "power_residual",
+                    ("1", "2"),
+                    Severity.VIOLATION,
+                    f"{w.chip}: a {length}-cycle window, not the auditor's {window_cycles} cycles: a burst "
+                    "of hidden work would be diluted in a longer one",
+                )
+            )
+            continue
+        residual = power_residual(w, model)
+        if residual > tolerance:
+            findings.append(
+                Finding(
+                    "power_residual",
+                    ("1", "2"),
+                    Severity.VIOLATION,
+                    f"{w.chip}: the rail drew {float(residual):+.1%} more than the attested activity "
+                    f"explains (tolerance {float(tolerance):.0%}): compute outside the counters",
+                )
+            )
+        elif residual < -tolerance:
+            findings.append(
+                Finding(
+                    "power_residual",
+                    ("3",),
+                    Severity.WARNING,
+                    f"{w.chip}: the rail drew {float(residual):+.1%} less than the attested activity implies",
+                )
+            )
+    return findings
+
+
+# Ratios per active cycle need enough events to mean anything; the activity fraction is always checked.
+SIGNATURE_MIN_ACTIVE = 64
+SIGNATURE_MARGIN = Fraction(5, 4)
+SIGNATURE_SLACK = Fraction(1, 32)
+
+
+@dataclass(frozen=True)
+class ClassEnvelope:
+    """Upper bounds from the auditor's own labelled reference runs of one class (max x margin + slack)."""
+
+    activity: Fraction  # active_cycles / total_cycles
+    write_rate: Fraction  # sram_writes / active_cycles
+    flit_rate: Fraction  # interconnect_flits / active_cycles
+
+
+def _signature(c: Mapping[str, int]) -> tuple[Fraction, Fraction | None, Fraction | None]:
+    active = c["active_cycles"]
+    activity = Fraction(active, max(c["total_cycles"], 1))
+    if active < SIGNATURE_MIN_ACTIVE:
+        return activity, None, None
+    return activity, Fraction(c["sram_writes"], active), Fraction(c["interconnect_flits"], active)
+
+
+def class_envelopes(reference: Iterable[tuple[str, Mapping[str, int]]]) -> dict[str, ClassEnvelope]:
+    """Per-class envelopes from labelled reference windows ``(label, counters)``."""
+    worst: dict[str, list[Fraction]] = {}
+    for label, counters in reference:
+        activity, writes, flits = _signature(counters)
+        values = [activity, writes or Fraction(0), flits or Fraction(0)]
+        prev = worst.get(label)
+        worst[label] = values if prev is None else [max(a, b) for a, b in zip(prev, values, strict=True)]
+    return {k: ClassEnvelope(*(m * SIGNATURE_MARGIN + SIGNATURE_SLACK for m in v)) for k, v in worst.items()}
+
+
+# The classes silicon runs only against the lease's capabilities quota (the schema's capabilities classes,
+# ``is_cap_class`` in rtl/flexheg/cycle_lease_core.sv): capabilities R&D, unknown / ambiguous and reserved.
+# Declaring work as one of them hides nothing, so the signature check exempts them.
+QUOTA_GATED_CLASSES = frozenset(c.name for c in WorkloadClass if int(c) in SCHEMA.capabilities_classes)
+
+
+def check_class_signature(
+    windows: Iterable[MeteredWindow],
+    envelopes: Mapping[str, ClassEnvelope],
+    *,
+    exempt: Iterable[str] = QUOTA_GATED_CLASSES,
+) -> list[Finding]:
+    """PAI Supplement C at chip granularity: a window's attested counters must look like its declared class.
+    Training needs weight writes and gradient exchange, so capabilities work declared as inference or safety
+    research shows write and flit rates no reference run of that class reaches, and compute declared as idle
+    shows activity (attack 7, classification exploit). ``exempt`` classes (by default the quota-gated ones)
+    are not checked. Every other class needs the auditor's reference runs: a window declared as a class the
+    auditor has none of cannot be checked and is a violation, not a warning (fail closed) - otherwise training
+    declared as a class nobody profiled would pass."""
+    skip = set(exempt)
+    findings = []
+    for w in windows:
+        if w.declared_class in skip:
+            continue
+        env = envelopes.get(w.declared_class)
+        if env is None:
+            findings.append(
+                Finding(
+                    "class_signature",
+                    ("7",),
+                    Severity.VIOLATION,
+                    f"{w.chip}: declared {w.declared_class}, of which the auditor has no reference run: the "
+                    "declaration cannot be checked",
+                )
+            )
+            continue
+        activity, writes, flits = _signature(w.counters)
+        over = [
+            name
+            for name, value, bound in (
+                ("activity", activity, env.activity),
+                ("write rate", writes, env.write_rate),
+                ("flit rate", flits, env.flit_rate),
+            )
+            if value is not None and value > bound
+        ]
+        if over:
+            findings.append(
+                Finding(
+                    "class_signature",
+                    ("7",),
+                    Severity.VIOLATION,
+                    f"{w.chip}: {', '.join(over)} beyond every reference run of {w.declared_class}",
+                )
+            )
+    return findings

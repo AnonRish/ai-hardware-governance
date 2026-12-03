@@ -1,0 +1,53 @@
+# Composed governance boundary (ARCHITECTURE.md §17.4, specs/gov_contracts.json SYS.C1-C3): the lease gate +
+# guaranteeable_mem_ctrl + conf_net_logger behind the untrusted host MMIO bus of gov_compose_top, proved by
+# assume-guarantee composition:
+#   * the gate is its contract: stubs/stub_cycle_auth_gate.sv has free outputs constrained only by ASSUMING
+#     contracts/gate_port_contract.svh, the very text formal/cycle_lease_core.sby ASSERTS of the real core for
+#     every input behaviour (cycle_auth_gate wires those ports straight from the core; its key register is
+#     formal/cycle_auth_gate.sby);
+#   * the memory controller and the logger are the real RTL with their own contracts (GM.*, LOG.*) asserted, and
+#     with GOV_COMPOSED their input assumption (tamper_fused never falls) is ASSERTED here, discharged by GATE.Gb;
+#   * the system environment (gov_compose_top's formal block) assumes what the gate's proof assumed of the
+#     physical world (GATE.A1 straps, GATE.A2 fuse and always-on reset) and nothing about the host: MMIO address /
+#     data / strobe, raw issue, datapath / memory / logger clock enables, the warm reset and both partial resets
+#     are unconstrained after the first cycle. The hasher is the free stub; the telemetry observer is not
+#     instantiated (WITH_TELEMETRY = 0: its outputs feed only the receipt port and MMIO reads, TEL.G2).
+#   C1 an operation fires only under compute_en after an accepted lease, within its cycles and quota
+#   C2 memory accesses need exec_en and the owner tag; owners change only after zeroization (GM.G1)
+#   C3 tamper_fused blocks compute, renewals, memory and egress, and survives warm resets
+# prove: k-induction (NREG 2, WORDS 2, DW 4, MAXLEN 2; 64-bit lease counters and shadow budgets).
+# cover (same model, so the assumptions are shown satisfiable along each witness): authorise -> compute ->
+# write -> release -> zeroize -> the same region reassigned to another tenant -> renewal; a frame logged and
+# released; tamper after compute; a warm reset mid-lease followed by a fresh authorization.
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 24
+
+[engines]
+smtbmc z3
+
+[script]
+read -define GOV_COMPOSED
+read -formal stub_cycle_auth_gate.sv
+read -formal stub_sha256_stream.sv
+read -formal guaranteeable_mem_ctrl.sv
+read -formal conf_net_logger.sv
+read -formal gov_compose_top.sv
+chparam -set WITH_TELEMETRY 0 -set NREG 2 -set WORDS 2 -set DW 4 -set MAXLEN 2 gov_compose_top
+prep -top gov_compose_top
+async2sync
+
+[files]
+stubs/stub_cycle_auth_gate.sv
+contracts/gate_port_contract.svh
+stubs/stub_sha256_stream.sv
+../rtl/flexheg/guaranteeable_mem_ctrl.sv
+../rtl/interconnect/conf_net_logger.sv
+../rtl/integration/gov_compose_top.sv

@@ -1,0 +1,47 @@
+
+running 10 tests
+test codec::tests::hex_and_decimal_are_strict ... ok
+test pedersen::tests::drbg_is_deterministic_and_bound ... ok
+test transcript::tests::framing_separates_messages_and_domains ... ok
+test pedersen::tests::generators_are_independent_and_commitments_add ... ok
+test transcript::tests::successive_challenges_differ ... ok
+test sigma::tests::schnorr_roundtrip_and_rejections ... ok
+test sigma::tests::a_bit_committed_as_two_cannot_be_proved ... ok
+test receipts::tests::receipts_verify_and_any_alteration_is_caught ... ok
+test sigma::tests::range_refuses_and_rejects ... ok
+test sigma::tests::range_roundtrip_edges_and_size ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test statement1_witness_must_open_the_receipts ... ok
+test statement2_a_withheld_chip_or_an_empty_disclosure_is_rejected ... ok
+test statement1_forged_altered_foreign_duplicate_and_missing_receipts_are_rejected ... ok
+test statement2_withheld_forged_and_foreign_receipts_are_rejected ... ok
+test statement2_checkpoint_younger_than_the_lag_is_refused_and_a_forged_proof_fails ... ok
+test statement2_a_wrong_checkpoint_link_is_refused_and_a_forged_proof_fails ... ok
+test statement1_one_cycle_quota_overflow_is_refused_and_a_forged_proof_fails ... ok
+test statement2_honest_proof_verifies_and_round_trips ... ok
+test statement1_proof_is_bound_to_its_statement_and_bytes ... ok
+test statement1_honest_proof_verifies_round_trips_and_is_deterministic ... ok
+test statement1_capacity_outside_the_tolerance_is_refused_and_forged_proofs_fail ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling hwgov-zk-vcad v0.1.0 (C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\tools\zk_vcad)
+    Finished `release` profile [optimized] target(s) in 3.43s
+     Running unittests src\lib.rs (target\release\build\hwgov-zk-vcad/e626b151174a1f7a\out\zk_vcad-e626b151174a1f7a.exe)
+     Running unittests src\main.rs (target\release\build\hwgov-zk-vcad/dd05a570dc0ba597\out\zk_vcad-dd05a570dc0ba597.exe)
+     Running tests\statements.rs (target\release\build\hwgov-zk-vcad/16a4267d422a46c3\out\statements-16a4267d422a46c3.exe)
+   Doc-tests zk_vcad

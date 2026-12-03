@@ -131,6 +131,34 @@
         "sum(active_cycles) + whole_chip_idle_cycles <= total_cycles",
         "stalled_cycles <= total_cycles"
       ]
+    },
+    "ACT1": {
+      "title": "Hardware activity receipt (cumulative act_tile counters)",
+      "context": "HWGOV-ACT-RECEIPT-v1",
+      "auth": "hmac-sha256(K_tel) by silicon (act_telemetry); the magic separates it from RCP1 under the same key",
+      "size": 120,
+      "fields": [
+        {"name": "magic", "offset": 0, "size": 4, "type": "magic", "value": "ACT1"},
+        {"name": "chip_id", "offset": 4, "size": 32, "type": "bytes"},
+        {"name": "authorization_id", "offset": 36, "size": 8, "type": "u64"},
+        {"name": "receipt_seq", "offset": 44, "size": 8, "type": "u64"},
+        {"name": "mac_lanes", "offset": 52, "size": 4, "type": "u32"},
+        {"name": "total_cycles", "offset": 56, "size": 8, "type": "u64"},
+        {"name": "active_cycles", "offset": 64, "size": 8, "type": "u64"},
+        {"name": "whole_chip_idle_cycles", "offset": 72, "size": 8, "type": "u64"},
+        {"name": "sram_reads", "offset": 80, "size": 8, "type": "u64"},
+        {"name": "sram_writes", "offset": 88, "size": 8, "type": "u64"},
+        {"name": "interconnect_flits", "offset": 96, "size": 8, "type": "u64"},
+        {"name": "mac_ops", "offset": 104, "size": 8, "type": "u64"},
+        {"name": "stall_cycles", "offset": 112, "size": 8, "type": "u64"}
+      ],
+      "constraints": [
+        "active_cycles + whole_chip_idle_cycles + stall_cycles <= total_cycles",
+        "sram_reads <= active_cycles",
+        "sram_writes <= active_cycles",
+        "interconnect_flits <= active_cycles",
+        "mac_ops <= mac_lanes * active_cycles"
+      ]
     }
   }
 }

@@ -3,20 +3,30 @@
 Conventions (CXXRTL harness, ``hwgov.sim.cxxrtl``): ``tick()`` produces one full clock cycle and leaves the
 model settled *after* the rising edge, so every value read after a tick is that cycle's value.
 ``lease_accept`` / ``lease_reject`` are combinational strobes valid in the cycle the receiver reports a
-message; the driver samples them after every tick. The physical tamper fuse is modelled here exactly as in
-the formal environment: once ``tamper_fuse_burn`` has been seen high, ``fuse_sense`` reads 1 forever, across
-resets. ``power_on`` is a main-power cycle (functional reset); the always-on, battery-backed domain that holds
-the tamper latch is reset only by the first ``power_on`` (battery connection). ``load_keys`` plays the
-guarantee processor's restore contract: it writes the persisted floors before locking (Gate 3 finding 2).
+message; the driver samples them after every tick. The physical tamper fuse is modelled here as in the
+formal environment: once ``tamper_fuse_burn`` has been seen high (for ``fuse_latency`` consecutive cycles: a
+real fuse needs its programming current for a while; 1 by default, as in the formal model), ``fuse_sense``
+reads 1 forever, across resets. ``power_on`` is a main-power cycle (functional reset); the always-on,
+battery-backed domain that holds the tamper latch is reset only by the first ``power_on`` (battery
+connection). ``load_keys`` plays the guarantee processor's restore contract: it writes the persisted floors
+before locking (Gate 3 finding 2).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-
-from hwgov.sim import CxxrtlSimulator
+from typing import Protocol
 
 GATE_BOOT, GATE_KEYLOAD, GATE_STALLED, GATE_AUTH, GATE_FUSED = range(5)
+
+
+class SimLike(Protocol):
+    """What the driver needs from a simulator (``CxxrtlSimulator`` or a port-renaming wrapper around one)."""
+
+    def peek(self, name: str, index: int = 0) -> int: ...
+    def poke(self, name: str, value: int) -> None: ...
+    def step(self) -> None: ...
+    def tick(self, cycles: int = 1) -> None: ...
 
 
 @dataclass
@@ -31,13 +41,14 @@ class GateDriver:
 
     def __init__(
         self,
-        sim: CxxrtlSimulator,
+        sim: SimLike,
         *,
         chip_id: bytes,
         profile: int,
         mode: int,
         fw_version: int = 1,
         has_telemetry_key: bool = False,
+        fuse_latency: int = 1,
     ) -> None:
         self.sim = sim
         self.chip_id = chip_id
@@ -46,6 +57,8 @@ class GateDriver:
         self.fw_version = fw_version
         self.has_telemetry_key = has_telemetry_key
         self.fuse = False
+        self.fuse_latency = fuse_latency
+        self.burn_cycles = 0  # consecutive cycles of burn request so far
         self.battery_connected = False
         self.strobes: list[tuple[str, int]] = []
         self.enabled_cycles = 0
@@ -54,7 +67,8 @@ class GateDriver:
     def tick(self, cycles: int = 1) -> None:
         for _ in range(cycles):
             self.sim.tick()
-            if self.sim.peek("tamper_fuse_burn"):
+            self.burn_cycles = self.burn_cycles + 1 if self.sim.peek("tamper_fuse_burn") else 0
+            if self.burn_cycles >= self.fuse_latency:
                 self.fuse = True
             self.sim.poke("fuse_sense", int(self.fuse))
             self.sim.step()

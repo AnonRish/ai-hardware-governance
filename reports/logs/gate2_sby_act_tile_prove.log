@@ -1,0 +1,6 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:01:17 (77)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass for basecase
+summary: engine_0 (smtbmc z3) returned pass for induction
+summary: engine_0 did not produce any traces
+summary: successful proof by k-induction.

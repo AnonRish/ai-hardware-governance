@@ -1,0 +1,38 @@
+[package]
+name = "hwgov-zk-vcad"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+license = "Apache-2.0"
+description = "Zero-knowledge VCAD / Annex B.2 audit proofs: Pedersen commitments over Ristretto255 with Schnorr linear-sum and bit-decomposition range proofs (hwgov Extension H) [PROTOTYPE_CRYPTO_REQUIRES_AUDIT]"
+
+[dependencies]
+# Exact pins, the versions already vendored for firmware/flexheg (no SNARK/STARK crate is cached offline).
+curve25519-dalek = { version = "=4.1.3", default-features = false, features = ["alloc", "digest", "precomputed-tables", "zeroize"] }
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["zeroize"] }
+sha2 = { version = "=0.10.9", default-features = false }
+# Constant-time selects in the prover (already in the lock file through curve25519-dalek).
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[lib]
+name = "zk_vcad"
+path = "src/lib.rs"
+
+[[bin]]
+name = "zk-vcad"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+debug = false
+overflow-checks = true
+
+# `subtle`'s masked selects negate a 0/1 `Choice`: with overflow checks that negation compiles to a branch on the
+# secret bit (never taken, but a secret-dependent branch all the same; firmware/flexheg does the same).
+[profile.release.package.subtle]
+overflow-checks = false
+
+[lints.rust]
+unsafe_code = "forbid"

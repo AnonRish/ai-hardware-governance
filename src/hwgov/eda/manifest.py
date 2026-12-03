@@ -57,6 +57,30 @@ AWIC_LEASED = (
 )
 OP_LIMITS = ("rtl/interconnect/op_limits_gate.sv",)
 LATENCY_FLOOR = ("rtl/interconnect/link_latency_floor.sv",)
+# Extension E — compositional contract layer (ARCHITECTURE.md §17).
+GUARANTEEABLE_MEM = ("rtl/flexheg/guaranteeable_mem_ctrl.sv",)
+NET_LOGGER = (COMMON[0], COMMON[1], "rtl/interconnect/conf_net_logger.sv")
+GOV_COMPOSE = (
+    *CYCLE_AUTH_GATE,
+    *TELEMETRY_ONLY,
+    *GUARANTEEABLE_MEM,
+    "rtl/interconnect/conf_net_logger.sv",
+    "rtl/integration/gov_compose_top.sv",
+)
+# Extension F — activity tile, ACT1 receipts, power calibration (ARCHITECTURE.md §18).
+ACT_TILE = ("rtl/compute/act_tile.sv",)
+ACT_TELEMETRY = (*COMMON, "rtl/compute/act1_pkg.sv", "rtl/compute/act_telemetry.sv")
+ACT_NODE = (
+    *COMMON,
+    "rtl/compute/act1_pkg.sv",
+    *ACT_TILE,
+    "rtl/compute/act_telemetry.sv",
+    "rtl/compute/act_node.sv",
+)
+# Extension G — verification-native tile and its binary32 units (ARCHITECTURE.md §19).
+FP32_ADD = ("rtl/compute/fp32_add.sv",)
+FP32_FROM_INT = ("rtl/compute/fp32_from_int.sv",)
+VERIF_NATIVE_TILE = (*GUARANTEEABLE_MEM, *FP32_FROM_INT, *FP32_ADD, "rtl/compute/verif_native_tile.sv")
 
 
 @dataclass(frozen=True)
@@ -154,6 +178,47 @@ RTL_TOPS: tuple[RtlTop, ...] = (
         LATENCY_FLOOR,
         synth_xilinx=True,
         description="MIRI26 VII.4(a) inter-chip latency floor (fail-closed delay line)",
+    ),
+    RtlTop(
+        "guaranteeable_mem_ctrl",
+        GUARANTEEABLE_MEM,
+        description="Guaranteeable Memory: owner tags, zeroization before reassignment, erase attestation",
+    ),
+    RtlTop(
+        "conf_net_logger",
+        NET_LOGGER,
+        description="Confidential network logger: SHA-256 record committed to the log before any egress byte",
+    ),
+    RtlTop(
+        "gov_compose_top",
+        GOV_COMPOSE,
+        description="Composed boundary: gate + telemetry + Guaranteeable Memory + logger behind host MMIO",
+    ),
+    RtlTop(
+        "act_tile",
+        ACT_TILE,
+        description="Activity tile: MAC lanes, SRAM, interconnect, attested activity counters, clock gate",
+    ),
+    RtlTop(
+        "act_telemetry",
+        ACT_TELEMETRY,
+        description="ACT1 receipt unit: activity-counter snapshot + on-chip HMAC-SHA256 under K_tel",
+    ),
+    RtlTop(
+        "act_node",
+        ACT_NODE,
+        description="Activity tile + ACT1 receipt unit (HMAC-SHA256 under K_tel)",
+    ),
+    RtlTop(
+        "fp32_add",
+        FP32_ADD,
+        description="binary32 adder: round to nearest even on every normal result, subnormals flush to zero",
+    ),
+    RtlTop("fp32_from_int", FP32_FROM_INT, description="exact signed 16-bit x 2^scale to binary32"),
+    RtlTop(
+        "verif_native_tile",
+        VERIF_NATIVE_TILE,
+        description="Verification-native tile: fixed / nondeterministic binary32 order, single-owner memory",
     ),
 )
 

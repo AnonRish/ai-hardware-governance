@@ -1,4 +1,4 @@
-summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:46 (46)
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:07 (7)
 summary: Elapsed process time unvailable on Windows
 summary: engine_0 (smtbmc z3) returned pass for basecase
 summary: engine_0 (smtbmc z3) returned pass for induction

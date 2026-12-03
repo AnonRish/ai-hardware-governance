@@ -2,6 +2,7 @@
 //! k-of-n issuers, delivered air-gapped, and conditioned on the device's latest signed weight-shard
 //! snapshot report (so a renewal certifies what the chip actually holds, MIRI p. 85).
 
+use crate::crypto::ct_eq;
 use crate::error::FwError;
 use crate::quorum::{AuthoritySet, SignatureList};
 use crate::wire::{split_signed, License, CTX_LICENSE};
@@ -58,7 +59,11 @@ pub fn verify_license(ctx: &LicenseContext<'_>, message: &[u8]) -> Result<Licens
         return Err(FwError::PolicyVersion);
     }
     match ctx.snapshot {
-        Some(snap) if snap.nonce == lic.snapshot_nonce && snap.digest == lic.snapshot_digest => {
+        // Constant time (no early exit, no short circuit): checklist item #29.
+        Some(snap)
+            if ct_eq(&snap.nonce, &lic.snapshot_nonce)
+                & ct_eq(&snap.digest, &lic.snapshot_digest) =>
+        {
             Ok(lic)
         }
         _ => Err(FwError::SnapshotMismatch),

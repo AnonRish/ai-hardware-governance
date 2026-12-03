@@ -1,0 +1,144 @@
+{
+  "schema": "hwgov-gov-contracts",
+  "version": 1,
+  "notes": "Assume-guarantee contracts of the composed governance boundary (ARCHITECTURE.md §17). Every clause names the evidence that checks it: SymbiYosys tasks on the RTL (sby), Lean 4 theorems in formal/contracts/GovContracts.lean (lean), bit-precise SMT-LIB2 checks in formal/contracts/smt (smt) and pytest functions (tests). tests/ext_e_compose/test_contracts.py resolves every reference. An assumption is either an environment assumption or is discharged by a named guarantee of another block; in formal/gov_compose.sby the discharged ones are asserted, not assumed. The gate enters the composed proof as its port contract (GATE.Ga / Gb / Gd at the ports, formal/contracts/gate_port_contract.svh): asserted of the real lease core in cycle_lease_core:prove, assumed by the gate abstraction formal/stubs/stub_cycle_auth_gate.sv in gov_compose:prove, and transferred from the core's ports to the gate's by straight wiring (tests.ext_e_compose.test_structural_isolation). The Module 3 network tap of hwgov.router is the software original of the confidential network logger (LOG); the guarantee processor (GP) is the Rust firmware.",
+  "blocks": {
+    "GATE": {
+      "rtl": ["rtl/flexheg/cycle_lease_core.sv", "rtl/flexheg/auth_replay_window.sv", "rtl/flexheg/cycle_auth_gate.sv", "formal/contracts/gate_port_contract.svh"],
+      "assumptions": [
+        {"id": "GATE.A1", "text": "chip ID, key profile and enforcement mode are fused straps, constant for a chip", "discharged_by": "environment"},
+        {"id": "GATE.A2", "text": "the physical fuse is unburned at fabrication, set by tamper_fuse_burn and never cleared; aon_rst_n is asserted only at battery connection", "discharged_by": "environment"},
+        {"id": "GATE.A3", "text": "after every gate reset the guarantee processor writes a replay floor at least the highest authorization ID it ever accepted", "discharged_by": "GP.G1"}
+      ],
+      "guarantees": [
+        {"id": "GATE.Ga", "text": "compute_en only in AUTH with lease cycles left, never while tamper_fused or tamper_trip; AUTH is entered only through an accepted lease and a functional reset returns to BOOT with empty counters; exactly allowed_cycles enabled cycles per accepted lease (the remaining cycles and the quota count down by exactly the enabled and the capabilities-class execution cycles), zero trailing operations", "sby": ["cycle_lease_core:prove"], "lean": ["Gov.Gate.compute_safe", "Gov.Gate.inv_step"], "smt": ["gate_compute_safe", "gate_step", "gate_budget", "gate_init"]},
+        {"id": "GATE.Gb", "text": "tamper_fused never falls, also across functional resets, blocks every enable and every lease acceptance, follows a tamper trip in the next cycle, and the latch rises only after tamper_trip", "sby": ["cycle_lease_core:prove"], "lean": ["Gov.Gate.fused_mono"], "smt": ["gate_fused_mono"]},
+        {"id": "GATE.Gc", "text": "an authorization ID is accepted at most once within a reset epoch and across resets, given GATE.A3", "sby": ["cycle_lease_core:prove"], "lean": [], "smt": []},
+        {"id": "GATE.Gd", "text": "capabilities-class execution only with a non-zero quota and inside the workload mask; the deployment-lag checkpoint rule holds on every enabled operation (the Lean and SMT models check the quota clause only; the mask and lag clauses are proved by SymbiYosys)", "sby": ["cycle_lease_core:prove"], "lean": ["Gov.Gate.cap_needs_quota"], "smt": ["gate_cap_needs_quota"]},
+        {"id": "GATE.Gfault", "text": "the complement shadows of state, remaining cycles and quota agree in every fault-free state; a mismatch (or AUTH with an empty counter) drops compute_en in the same cycle and fuses the gate", "sby": ["cycle_lease_core:prove"], "lean": [], "smt": []},
+        {"id": "GATE.Gkey", "text": "K_gate changes only through the in-enclosure key bus while KEYLOAD is open, or by zeroization / reset", "sby": ["cycle_auth_gate:prove"], "lean": [], "smt": []}
+      ]
+    },
+    "RX": {
+      "rtl": ["rtl/flexheg/acg1_receiver.sv"],
+      "assumptions": [
+        {"id": "RX.A1", "text": "the HMAC engine meets its interface contract (start restarts it, done only after the last byte of the current computation, tag zero until done)", "discharged_by": "co-simulation", "tests": [["tests.ext_a_cycle_auth.test_rtl_cycle_auth", "test_abandoned_mac_completion_never_validates_the_next_message"]]}
+      ],
+      "guarantees": [
+        {"id": "RX.G1", "text": "rx_valid and rx_tag_ok imply that the received tag equals this message's own completed HMAC over ACG1 bytes [0, 116)", "sby": ["acg1_receiver:prove"], "lean": [], "smt": []}
+      ]
+    },
+    "TEL": {
+      "rtl": ["rtl/flexheg/vcad_meter.sv", "rtl/flexheg/vcad_hw_telemetry.sv"],
+      "assumptions": [
+        {"id": "TEL.A1", "text": "core_busy and exec_en reflect the datapath", "discharged_by": "environment"}
+      ],
+      "guarantees": [
+        {"id": "TEL.G1", "text": "whole-chip idle only past the idle window with every core idle; meters monotonic, never wrapping; sum(active) + idle <= total", "sby": ["vcad_meter:prove"], "lean": [], "smt": []},
+        {"id": "TEL.G2", "text": "an observer: no telemetry signal reaches the gate, the memory controller or the logger", "tests": [["tests.ext_e_compose.test_structural_isolation", "test_telemetry_is_an_observer"]]}
+      ]
+    },
+    "GM": {
+      "rtl": ["rtl/flexheg/guaranteeable_mem_ctrl.sv"],
+      "assumptions": [
+        {"id": "GM.A1", "text": "tamper_fused never falls", "discharged_by": "GATE.Gb"}
+      ],
+      "guarantees": [
+        {"id": "GM.G1", "text": "a region is assigned to an owner only when every word of it is zero", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": ["Gov.Region.assign_clean", "Gov.Region.inv_step"], "smt": ["region_assign_clean", "region_step", "region_init"]},
+        {"id": "GM.G2", "text": "a data access is granted only to the owner tag, only with req_auth, never during a sweep, never under tamper", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": ["Gov.Region.grant_owner"], "smt": ["region_grant_owner"]},
+        {"id": "GM.G3", "text": "tamper blocks every grant, acknowledge and read datum combinationally; no region is owned after the next enabled edge", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": [], "smt": []},
+        {"id": "GM.G4", "text": "no read data without a granted read", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": [], "smt": []},
+        {"id": "GM.G5", "text": "erase counters advance by one, only at the end of a full sweep of that region", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": [], "smt": []},
+        {"id": "GM.G6", "text": "a clean region becomes dirty only by a granted write to it or its release (or reset / tamper)", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": [], "smt": []},
+        {"id": "GM.G7", "text": "a controller reset (warm or partial) leaves every region unowned, dirty and scheduled for zeroization", "sby": ["guaranteeable_mem_ctrl:prove"], "lean": ["Gov.Region.inv_step"], "smt": ["region_step"]}
+      ]
+    },
+    "LOG": {
+      "rtl": ["rtl/interconnect/conf_net_logger.sv"],
+      "assumptions": [
+        {"id": "LOG.A1", "text": "tamper_fused never falls", "discharged_by": "GATE.Gb"}
+      ],
+      "guarantees": [
+        {"id": "LOG.G1", "text": "a byte leaves only from L_TX, after this frame's log record was accepted, and only with net_en", "sby": ["conf_net_logger:prove"], "lean": ["Gov.Log.egress_logged"], "smt": ["log_egress_logged"]},
+        {"id": "LOG.G2", "text": "the byte released at any position is the byte received at that position", "sby": ["conf_net_logger:prove"], "lean": [], "smt": []},
+        {"id": "LOG.G3", "text": "tamper blocks egress, logging and intake combinationally", "sby": ["conf_net_logger:prove"], "lean": ["Gov.Log.tamper_quiet"], "smt": ["log_tamper_quiet"]},
+        {"id": "LOG.G4", "text": "the log port carries no payload: its digest is zero unless a record is valid", "sby": ["conf_net_logger:prove"], "lean": [], "smt": []},
+        {"id": "LOG.G5", "text": "released <= logged <= released + 1, sequence number = records logged, no counter wraps (a full log takes no frame)", "sby": ["conf_net_logger:prove"], "lean": ["Gov.Log.inv_step"], "smt": ["log_step", "log_init"]}
+      ]
+    },
+    "GP": {
+      "rtl": [],
+      "assumptions": [],
+      "guarantees": [
+        {"id": "GP.G1", "text": "the firmware persists the anti-replay window, ruleset and revocation floors and restores them into the gate after every reset, before key_lock", "tests": [["tests.ext_a_cycle_auth.test_firmware_annexc", "test_power_cycle_never_revives_a_consumed_lease_or_an_old_ruleset"], ["tests.ext_a_cycle_auth.test_e2e_annexc", "test_power_cycling_processor_and_gate_keeps_every_used_lease_dead"]]},
+        {"id": "GP.G2", "text": "K_gate, K_tel, the floors, the ACG1 stream and the active-tenant register are driven only by the guarantee processor", "tests": [["tests.ext_e_compose.test_structural_isolation", "test_untrusted_host_reaches_the_gate_only_through_the_declared_class"]]}
+      ]
+    },
+    "MMIO": {
+      "rtl": ["rtl/integration/gov_compose_top.sv"],
+      "assumptions": [],
+      "guarantees": [
+        {"id": "MMIO.S1", "text": "no host input reaches the gate's state, the active-tenant register or the telemetry key except through the workload-declaration register", "tests": [["tests.ext_e_compose.test_structural_isolation", "test_untrusted_host_reaches_the_gate_only_through_the_declared_class"], ["tests.ext_e_compose.test_structural_isolation", "test_a_planted_mmio_path_into_the_gate_is_detected"]]}
+      ]
+    }
+  },
+  "system": [
+    {
+      "id": "SYS.C1",
+      "title": "Raw-instruction and partial-reset bypass immunity",
+      "text": "No sequence of unauthenticated MMIO writes, raw datapath issue, clock enables or warm / partial resets fires a datapath operation without compute_en, or exceeds an accepted lease's cycles or capabilities quota; in any one step the gate's next state depends on no host input except the warm reset (host-chosen work reaches the gate only through registered requests, and can only consume the lease)",
+      "uses": ["GATE.Ga", "GATE.Gb", "GATE.Gd", "GATE.Gkey", "RX.G1", "GP.G2", "MMIO.S1"],
+      "sby": ["gov_compose:prove", "cycle_lease_core:prove", "cycle_auth_gate:prove"],
+      "lean": ["Gov.C1_bypass_immunity", "Gov.C1_mmio_noninterference", "Gov.Sys.reach_inv"],
+      "smt": ["sys_c1_bypass_immunity", "sys_mmio_noninterference", "sys_step", "sys_init"],
+      "tests": [
+        ["tests.ext_e_compose.test_structural_isolation", "test_gate_contract_ports_are_the_core_ports"],
+        ["tests.ext_e_compose.test_rtl_compose", "test_hostile_host_never_fires_an_operation_without_a_lease"],
+        ["tests.ext_e_compose.test_rtl_compose", "test_operations_stay_within_the_lease_under_a_hostile_host"],
+        ["tests.ext_e_compose.test_rtl_compose", "test_privileged_mmio_writes_are_recorded_and_change_nothing"],
+        ["tests.ext_e_compose.test_rtl_compose", "test_warm_reset_mid_lease_fails_closed_and_old_leases_stay_dead"]
+      ]
+    },
+    {
+      "id": "SYS.C2",
+      "title": "Cross-block erasure before re-allocation",
+      "text": "A memory region holding one tenant's data reaches another authorization context only after Guaranteeable Memory zeroization completes and clears its dirty flag; accesses carry the guarantee processor's tenant tag and need the gate's exec_en",
+      "uses": ["GM.G1", "GM.G2", "GM.G7", "GATE.Ga", "GP.G2"],
+      "sby": ["gov_compose:prove", "guaranteeable_mem_ctrl:prove", "cycle_lease_core:prove"],
+      "lean": ["Gov.C2_erasure_before_reallocation"],
+      "smt": ["sys_c2_erasure_before_reallocation"],
+      "tests": [
+        ["tests.ext_e_compose.test_rtl_compose", "test_memory_reaches_another_tenant_only_after_zeroization"],
+        ["tests.ext_e_compose.test_rtl_gm", "test_reassignment_needs_zeroization_and_the_new_owner_reads_zeros"],
+        ["tests.ext_e_compose.test_rtl_gm", "test_partial_reset_drops_owners_and_forces_a_sweep"],
+        ["tests.ext_e_compose.test_rtl_gm", "test_randomized_lockstep_matches_twin_and_no_data_crosses_owners"]
+      ]
+    },
+    {
+      "id": "SYS.C3",
+      "title": "Tamper-to-network/compute dominance",
+      "text": "Once tamper_fused is set it blocks compute, renewals, datapath operations, memory grants and assignments, network egress and log records across the composed boundary, and it survives warm resets",
+      "uses": ["GATE.Gb", "GM.G3", "LOG.G3", "GM.A1", "LOG.A1"],
+      "sby": ["gov_compose:prove", "cycle_lease_core:prove"],
+      "lean": ["Gov.C3_tamper_dominance"],
+      "smt": ["sys_c3_tamper_dominance"],
+      "tests": [
+        ["tests.ext_e_compose.test_rtl_compose", "test_tamper_dominates_compute_renewal_memory_and_egress"],
+        ["tests.ext_e_compose.test_rtl_gm", "test_tamper_dominates_grants_reads_and_ownership"],
+        ["tests.ext_e_compose.test_rtl_logger", "test_tamper_mid_frame_releases_nothing_and_clears_the_buffer"]
+      ]
+    },
+    {
+      "id": "SYS.COVER",
+      "title": "Normal multi-block operation stays reachable under every assumption",
+      "text": "authorise -> compute -> write -> release -> zeroize -> reassign to another tenant -> renew, and a frame logged and released",
+      "uses": [],
+      "sby": ["gov_compose:cover", "guaranteeable_mem_ctrl:cover", "conf_net_logger:cover", "cycle_lease_core:cover", "cycle_auth_gate:cover"],
+      "lean": ["Gov.cover_renewed", "Gov.cover_reassigned_clean", "Gov.cover_frame_logged_then_released", "Gov.cover_computed", "Gov.cover_written_by_first_tenant"],
+      "smt": ["sys_cover"],
+      "tests": [
+        ["tests.ext_e_compose.test_rtl_logger", "test_every_frame_is_logged_with_its_sha256_before_a_byte_leaves"]
+      ]
+    }
+  ]
+}

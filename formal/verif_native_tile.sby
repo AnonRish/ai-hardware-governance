@@ -1,0 +1,40 @@
+# verif_native_tile (ARCHITECTURE.md §19): tenant isolation and the fixed reduction order of the
+# verification-native tile. Every input is unconstrained after the initial reset except the gate's tamper
+# fuse, which never falls (GATE.Gb).
+#   a load in flight, the weights and the accumulator only ever hold data requested by the active tenant
+#   (ghost owner tags; a tenant switch or tamper wipes them in the same cycle);
+#   nothing executes, is granted or refused without exec_en, nor under tamper; tamper blocks the memory port;
+#   the accumulator changes only by an executed operation or a wipe;
+#   in FIXED mode the reduction order is lanes 0, 1, 2, 3 whatever the entropy (with the structural cut of
+#   tests/ext_g_verif/test_verif_tile.py this makes the accumulator a function of the operand stream).
+# The Guaranteeable Memory controller is the real RTL, elaborated without its own formal block (its contract
+# is formal/guaranteeable_mem_ctrl.sby, GM.*). prove: k-induction on the full binary32 datapath (memory reduced
+# to 2 regions x 2 words). cover: a weight loaded, a MAC on it, a tenant switch wiping live state, a refusal.
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+read -sv guaranteeable_mem_ctrl.sv
+read -sv fp32_from_int.sv
+read -sv fp32_add.sv
+read -formal verif_native_tile.sv
+chparam -set NREG 2 -set WORDS 2 verif_native_tile
+prep -top verif_native_tile
+async2sync
+
+[files]
+../rtl/flexheg/guaranteeable_mem_ctrl.sv
+../rtl/compute/fp32_from_int.sv
+../rtl/compute/fp32_add.sv
+../rtl/compute/verif_native_tile.sv

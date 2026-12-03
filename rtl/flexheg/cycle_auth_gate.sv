@@ -172,4 +172,31 @@ module cycle_auth_gate #(
 
   assign key_zeroize = key_zero_cmd;
 
+`ifdef FORMAL
+  // Key isolation (specs/gov_contracts.json GATE.Gkey, formal/cycle_auth_gate.sby, with the real lease core and
+  // a free receiver): K_gate changes only through the in-enclosure key bus while KEYLOAD is open, or by
+  // zeroization / reset; it is never an output. The property holds for any behaviour of the core's outputs.
+  initial assume (!rst_n);
+  logic         f_prev_valid = 1'b0, f_prev_rst = 1'b0, f_prev_we = 1'b0, f_prev_open = 1'b0, f_prev_zero = 1'b0;
+  logic [255:0] f_prev_key = '0;
+  always_ff @(posedge clk) begin
+    f_prev_valid <= 1'b1;
+    f_prev_rst   <= rst_n;
+    f_prev_we    <= key_we;
+    f_prev_open  <= keyload_open;
+    f_prev_zero  <= key_zero_cmd;
+    f_prev_key   <= key_q;
+  end
+  always_comb begin
+    if (f_prev_valid && rst_n && f_prev_rst && (key_q != f_prev_key)) begin
+      assert ((f_prev_we && f_prev_open) || f_prev_zero);
+    end
+    // Non-vacuity: a key is loaded over the bus in KEYLOAD, and a loaded key is zeroized.
+    if (f_prev_valid && rst_n && f_prev_rst) begin
+      cover ((key_q != f_prev_key) && (key_q != '0) && f_prev_we && f_prev_open);
+      cover ((f_prev_key != '0) && (key_q == '0) && f_prev_zero);
+    end
+  end
+`endif
+
 endmodule

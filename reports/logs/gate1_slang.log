@@ -126,6 +126,78 @@ Top level design units:
 
 Build succeeded: 0 errors, 0 warnings
 
+== guaranteeable_mem_ctrl []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    guaranteeable_mem_ctrl
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== conf_net_logger []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    conf_net_logger
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== gov_compose_top []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    gov_compose_top
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== act_tile []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    act_tile
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== act_telemetry []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    act_telemetry
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== act_node []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    act_node
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== fp32_add []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    fp32_add
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== fp32_from_int []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    fp32_from_int
+
+
+Build succeeded: 0 errors, 0 warnings
+
+== verif_native_tile []
+HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
+Top level design units:
+    verif_native_tile
+
+
+Build succeeded: 0 errors, 0 warnings
+
 == hwic_cm_wq []
 HWGOV_LINT_SUMMARY {"errors": 0, "warnings": 0}
 Top level design units:

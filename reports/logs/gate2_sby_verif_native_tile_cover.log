@@ -1,0 +1,13 @@
+summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:31 (31)
+summary: Elapsed process time unvailable on Windows
+summary: engine_0 (smtbmc z3) returned pass
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\verif_native_tile_cover\engine_0\trace0.vcd
+summary:   reached cover statement verif_native_tile._witness_.cover_cover_verif_native_tile_sv_281_249 at verif_native_tile.sv:281.7-281.21 step 1
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\verif_native_tile_cover\engine_0\trace1.vcd
+summary:   reached cover statement verif_native_tile._witness_.cover_cover_verif_native_tile_sv_280_245 at verif_native_tile.sv:280.7-280.62 step 2
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\verif_native_tile_cover\engine_0\trace2.vcd
+summary:   reached cover statement verif_native_tile._witness_.cover_cover_verif_native_tile_sv_277_234 at verif_native_tile.sv:277.7-277.47 step 9
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\verif_native_tile_cover\engine_0\trace3.vcd
+summary:   reached cover statement verif_native_tile._witness_.cover_cover_verif_native_tile_sv_279_242 at verif_native_tile.sv:279.7-279.45 step 10
+summary: cover trace: C:\Users\USER\Desktop\ai-hardware-governance\.claude\worktrees\hw-governance-hardening-da4739\build\formal\verif_native_tile_cover\engine_0\trace4.vcd
+summary:   reached cover statement verif_native_tile._witness_.cover_cover_verif_native_tile_sv_278_237 at verif_native_tile.sv:278.7-278.60 step 10

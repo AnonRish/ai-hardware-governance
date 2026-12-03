@@ -75,15 +75,34 @@ module sha256_core (
   logic [255:0] h_out_q;
 
   // Combinational round function (uses W_t = w_q[0], K_t = k_const(round_q)).
-  logic [31:0] ch, maj, t1, t2, w_next;
-  logic [31:0] a_n, e_n;
+  // The multi-operand sums are built from kept two-operand partial sums, and every adder output is a kept net
+  // (the round's t1, t2, new a and e, the schedule word, the final chaining additions). Synthesis may restructure
+  // each 32-bit adder but cannot fold the chain into one carry-save tree, so the RTL-versus-netlist equivalence
+  // check pairs every sum by name and proves one two-operand adder at a time (ARCHITECTURE.md §20.1). The
+  // function is unchanged (addition mod 2^32 is associative).
+  logic [31:0] ch, maj;
+  (* keep *) logic [31:0] t1_a, t1_b, t1_c, t1, t2, a_n, e_n, w_a, w_b, w_next;
+  (* keep *) logic [255:0] h_fin;
   assign ch     = (e_q & f_q) ^ (~e_q & g_q);
   assign maj    = (a_q & b_q) ^ (a_q & c_q) ^ (b_q & c_q);
-  assign t1     = h_q + big_sigma1(e_q) + ch + k_const(round_q) + w_q[0];
+  assign t1_a   = h_q + big_sigma1(e_q);
+  assign t1_b   = t1_a + ch;
+  assign t1_c   = t1_b + k_const(round_q);
+  assign t1     = t1_c + w_q[0];
   assign t2     = big_sigma0(a_q) + maj;
   assign a_n    = t1 + t2;
   assign e_n    = d_q + t1;
-  assign w_next = small_sigma1(w_q[14]) + w_q[9] + small_sigma0(w_q[1]) + w_q[0];
+  assign w_a    = small_sigma1(w_q[14]) + w_q[9];
+  assign w_b    = w_a + small_sigma0(w_q[1]);
+  assign w_next = w_b + w_q[0];
+  assign h_fin  = {h_save_q[255:224] + a_n,
+                   h_save_q[223:192] + a_q,
+                   h_save_q[191:160] + b_q,
+                   h_save_q[159:128] + c_q,
+                   h_save_q[127:96]  + e_n,
+                   h_save_q[95:64]   + e_q,
+                   h_save_q[63:32]   + f_q,
+                   h_save_q[31:0]    + g_q};
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -118,14 +137,7 @@ module sha256_core (
         if (round_q == 6'd63) begin
           busy_q  <= 1'b0;
           done_q  <= 1'b1;
-          h_out_q <= {h_save_q[255:224] + a_n,
-                      h_save_q[223:192] + a_q,
-                      h_save_q[191:160] + b_q,
-                      h_save_q[159:128] + c_q,
-                      h_save_q[127:96]  + e_n,
-                      h_save_q[95:64]   + e_q,
-                      h_save_q[63:32]   + f_q,
-                      h_save_q[31:0]    + g_q};
+          h_out_q <= h_fin;
         end
       end
     end

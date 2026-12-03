@@ -1,0 +1,36 @@
+# Confidential network logger (ARCHITECTURE.md §16.3), contract LOG.* of specs/gov_contracts.json. The SHA-256
+# engine is the free stub (formal/stubs/stub_sha256_stream.sv), so every property holds whatever digest and timing
+# the hasher produces; the digest itself is checked against hashlib by co-simulation. rst_n (warm / partial reset),
+# clk_en (host clock enable), net_en, log_ready, eg_ready and the frame stream are unconstrained; tamper_fused is
+# any monotonic signal (LOG.A1).
+#   LOG.G1 log before release: egress only from L_TX, after this frame's log record was accepted, only with net_en
+#   LOG.G2 integrity: the byte released at a symbolic position is the byte received at that position
+#   LOG.G3 (C3) tamper blocks egress, logging and intake combinationally
+#   LOG.G4 confidentiality: no digest on the log port unless a record is valid (no payload path exists)
+#   counters: released <= logged <= released + 1, sequence number == records logged
+# prove: k-induction at MAXLEN = 4. cover: a frame released, a two-byte frame, an oversize frame dropped, tamper
+# after a released frame.
+
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 3
+cover: mode cover
+cover: depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal stub_sha256_stream.sv
+read -formal conf_net_logger.sv
+chparam -set MAXLEN 4 conf_net_logger
+prep -top conf_net_logger
+async2sync
+
+[files]
+stubs/stub_sha256_stream.sv
+../rtl/interconnect/conf_net_logger.sv

@@ -1,0 +1,313 @@
+
+==== [2026-12-03T15:47:13Z] Gate 0: toolchain inventory ====
+repository: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.claude/worktrees/hw-governance-hardening-da4739
+python: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+[2026-12-03T15:47:13Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe --version
+Python 3.12.10
+[2026-12-03T15:47:14Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+  verilator   /usr/bin/verilator
+  iverilog    /usr/bin/iverilog
+  yosys       not on PATH
+  sby         not on PATH
+  z3          not on PATH
+  boolector   not on PATH
+  bitwuzla    not on PATH
+  cargo       not on PATH
+  rustc       not on PATH
+  pytest      not on PATH
+  mypy        not on PATH
+  ruff        not on PATH
+  kicad-cli   not on PATH
+  openscad    not on PATH
+  playwright  not on PATH
+[2026-12-03T15:47:20Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe -c import pyslang, yowasp_yosys, z3, cryptography, jsonschema; print('python EDA/crypto stack importable')
+python EDA/crypto stack importable
+[2026-12-03T15:47:23Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+[2026-12-03T15:47:23Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe -c 
+import shutil, subprocess
+for tool in ('lake', 'lean', 'cargo', 'rustc', 'kicad-cli', 'openscad', 'eqy', 'boolector', 'bitwuzla'):
+    path = shutil.which(tool)
+    print(f'  {tool:11s} {path or "not found by the gate runner"}')
+lake = shutil.which('lake')
+if lake:
+    out = subprocess.run([lake, '--version'], cwd='formal/contracts', capture_output=True, text=True, check=False)
+    print('  ' + out.stdout.strip())
+
+  lake        C:\Users\USER\.elan\bin\lake.EXE
+  lean        C:\Users\USER\.elan\bin\lean.EXE
+  cargo       C:\Users\USER\.cargo\bin\cargo.EXE
+  rustc       C:\Users\USER\.cargo\bin\rustc.EXE
+  kicad-cli   C:\Users\USER\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.EXE
+  openscad    C:\Program Files\OpenSCAD\openscad.COM
+  eqy         not found by the gate runner
+  boolector   not found by the gate runner
+  bitwuzla    not found by the gate runner
+  Lake version 5.0.0-src+819816b (Lean version 4.33.1)
+[2026-12-03T15:47:24Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+
+==== [2026-12-03T15:47:24Z] From scratch: remove build caches (HWGOV_KEEP_BUILD=1 keeps them) ====
+[2026-12-03T15:47:24Z] $ rm -rf build/cxxrtl build/synth build/formal build/netgw build/lean build/gatelevel build/power build/equiv formal/contracts/.lake
+[2026-12-03T15:47:48Z] exit 0: rm
+[2026-12-03T15:47:48Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe -c import subprocess; subprocess.run(['cargo', 'clean'], cwd='firmware/flexheg', check=True)
+     Removed 641 files, 113.9MiB total
+[2026-12-03T15:47:50Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+[2026-12-03T15:47:50Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe -c import subprocess; subprocess.run(['cargo', 'clean'], cwd='tools/gatesim', check=True)
+     Removed 89 files, 15.3MiB total
+[2026-12-03T15:47:51Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+[2026-12-03T15:47:51Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe -c import subprocess; subprocess.run(['cargo', 'clean'], cwd='tools/zk_vcad', check=True)
+     Removed 562 files, 102.1MiB total
+[2026-12-03T15:47:53Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+
+==== [2026-12-03T15:47:53Z] Gate 1: build, lint, synthesis and CAD (0 errors, 0 warnings) ====
+[2026-12-03T15:47:53Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe tools/verify.py --gate 1
+[gate 1] slang                        PASS  39 tops, 0 errors, 0 warnings
+[gate 1] yosys_generic                PASS  34 tops, 0 failing, 0 warnings
+[gate 1] yosys_xilinx                 PASS  7 tops, 0 failing, 0 warnings
+[gate 1] ruff_check                   PASS  rc=0; All checks passed!
+[gate 1] ruff_format                  PASS  rc=0; 183 files already formatted
+[gate 1] mypy                         PASS  rc=0; 188 files clean
+[gate 1] cargo_build                  PASS  rc=0; 0 warnings
+[gate 1] cargo_build_no_std           PASS  rc=0; 0 warnings
+[gate 1] cargo_clippy                 PASS  rc=0; 0 warnings
+[gate 1] cargo_fmt                    PASS  rc=0; 0 warnings
+[gate 1] gatesim_build                PASS  rc=0; 0 warnings
+[gate 1] gatesim_clippy               PASS  rc=0; 0 warnings
+[gate 1] gatesim_fmt                  PASS  rc=0; 0 warnings
+[gate 1] zk_vcad_build                PASS  rc=0; 0 warnings
+[gate 1] zk_vcad_clippy               PASS  rc=0; 0 warnings
+[gate 1] zk_vcad_fmt                  PASS  rc=0; 0 warnings
+[gate 1] msvc_c                       PASS  2 translation units, 0 warnings
+[gate 1] openscad                     PASS  3/3 models render cleanly as valid solids
+[gate 1] kicad_erc                    PASS  3/3 schematics clean, 0 ERC violations
+gate 1: 19/19 checks PASS
+[2026-12-03T16:15:24Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+
+==== [2026-12-03T16:15:24Z] Lint+: Verilator and Icarus (when installed) ====
+39 tops
+[2026-12-03T16:15:24Z] $ verilator --version
+Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+[2026-12-03T16:15:25Z] exit 0: verilator
+[2026-12-03T16:15:25Z] $ verilator --quiet --lint-only -Wall --top-module sha256_stream rtl/common/sha256_core.sv rtl/common/sha256_stream.sv
+[2026-12-03T16:15:26Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:26Z] $ verilator --quiet --lint-only -Wall --top-module hmac_sha256 rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv
+[2026-12-03T16:15:27Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:27Z] $ verilator --quiet --lint-only -Wall --top-module awic_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/awic/awic_load_pkg.sv rtl/awic/awic_wmem.sv rtl/awic/awic_weight_auth.sv rtl/awic/awic_top.sv
+[2026-12-03T16:15:28Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:29Z] $ verilator --quiet --lint-only -Wall --top-module awic_top -DAWIC_DFT_BUILD rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/awic/awic_load_pkg.sv rtl/awic/awic_wmem.sv rtl/awic/awic_weight_auth.sv rtl/awic/awic_top.sv
+[2026-12-03T16:15:30Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:31Z] $ verilator --quiet --lint-only -Wall --top-module hwic_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/hwic/hwic_weight_rom.sv rtl/hwic/hwic_top.sv
+[2026-12-03T16:15:32Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:33Z] $ verilator --quiet --lint-only -Wall --top-module flexheg_zeroize_fsm rtl/flexheg/flexheg_zeroize_fsm.sv
+[2026-12-03T16:15:33Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:33Z] $ verilator --quiet --lint-only -Wall --top-module monotonic_counter rtl/flexheg/monotonic_counter.sv
+[2026-12-03T16:15:34Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:34Z] $ verilator --quiet --lint-only -Wall --top-module pod_rate_limiter rtl/interconnect/pod_rate_limiter.sv
+[2026-12-03T16:15:35Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:35Z] $ verilator --quiet --lint-only -Wall --top-module cycle_lease_core rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv
+[2026-12-03T16:15:36Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:36Z] $ verilator --quiet --lint-only -Wall --top-module cycle_auth_gate rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv
+[2026-12-03T16:15:37Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:38Z] $ verilator --quiet --lint-only -Wall --top-module vcad_meter rtl/flexheg/vcad_meter.sv
+[2026-12-03T16:15:38Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:39Z] $ verilator --quiet --lint-only -Wall --top-module vcad_hw_telemetry rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv
+[2026-12-03T16:15:40Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:40Z] $ verilator --quiet --lint-only -Wall --top-module cycle_guard_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv rtl/flexheg/cycle_guard_top.sv
+[2026-12-03T16:15:41Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:42Z] $ verilator --quiet --lint-only -Wall --top-module awic_leased_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv rtl/flexheg/cycle_guard_top.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/awic/awic_load_pkg.sv rtl/awic/awic_wmem.sv rtl/awic/awic_weight_auth.sv rtl/awic/awic_top.sv rtl/integration/awic_leased_top.sv
+[2026-12-03T16:15:44Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:44Z] $ verilator --quiet --lint-only -Wall --top-module op_limits_gate rtl/interconnect/op_limits_gate.sv
+[2026-12-03T16:15:44Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:45Z] $ verilator --quiet --lint-only -Wall --top-module link_latency_floor rtl/interconnect/link_latency_floor.sv
+[2026-12-03T16:15:45Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:46Z] $ verilator --quiet --lint-only -Wall --top-module guaranteeable_mem_ctrl rtl/flexheg/guaranteeable_mem_ctrl.sv
+[2026-12-03T16:15:46Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:47Z] $ verilator --quiet --lint-only -Wall --top-module conf_net_logger rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/interconnect/conf_net_logger.sv
+[2026-12-03T16:15:47Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:48Z] $ verilator --quiet --lint-only -Wall --top-module gov_compose_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv rtl/flexheg/guaranteeable_mem_ctrl.sv rtl/interconnect/conf_net_logger.sv rtl/integration/gov_compose_top.sv
+[2026-12-03T16:15:48Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:49Z] $ verilator --quiet --lint-only -Wall --top-module act_tile rtl/compute/act_tile.sv
+[2026-12-03T16:15:49Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:50Z] $ verilator --quiet --lint-only -Wall --top-module act_telemetry rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/compute/act1_pkg.sv rtl/compute/act_telemetry.sv
+[2026-12-03T16:15:51Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:51Z] $ verilator --quiet --lint-only -Wall --top-module act_node rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/compute/act1_pkg.sv rtl/compute/act_tile.sv rtl/compute/act_telemetry.sv rtl/compute/act_node.sv
+[2026-12-03T16:15:52Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:52Z] $ verilator --quiet --lint-only -Wall --top-module fp32_add rtl/compute/fp32_add.sv
+[2026-12-03T16:15:53Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:53Z] $ verilator --quiet --lint-only -Wall --top-module fp32_from_int rtl/compute/fp32_from_int.sv
+[2026-12-03T16:15:54Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:54Z] $ verilator --quiet --lint-only -Wall --top-module verif_native_tile rtl/flexheg/guaranteeable_mem_ctrl.sv rtl/compute/fp32_from_int.sv rtl/compute/fp32_add.sv rtl/compute/verif_native_tile.sv
+[2026-12-03T16:15:55Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:55Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_wq rtl/hwic/hwic_cm_wq.sv
+[2026-12-03T16:15:56Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:56Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_wk rtl/hwic/hwic_cm_wk.sv
+[2026-12-03T16:15:56Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:57Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_wv rtl/hwic/hwic_cm_wv.sv
+[2026-12-03T16:15:57Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:58Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_wo rtl/hwic/hwic_cm_wo.sv
+[2026-12-03T16:15:58Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:15:59Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_w1 rtl/hwic/hwic_cm_w1.sv
+[2026-12-03T16:15:59Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:00Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_w2 rtl/hwic/hwic_cm_w2.sv
+[2026-12-03T16:16:00Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:01Z] $ verilator --quiet --lint-only -Wall --top-module hwic_cm_wu rtl/hwic/hwic_cm_wu.sv
+[2026-12-03T16:16:01Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:02Z] $ verilator --quiet --lint-only -Wall --top-module hwic_lut_e rtl/hwic/hwic_lut_e.sv
+[2026-12-03T16:16:02Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:03Z] $ verilator --quiet --lint-only -Wall --top-module hwic_lut_p rtl/hwic/hwic_lut_p.sv
+[2026-12-03T16:16:03Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:03Z] $ verilator --quiet --lint-only -Wall --top-module fx_split_head_partial_sums rtl/audit_fixtures/fx_split_head_partial_sums.sv
+[2026-12-03T16:16:04Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:04Z] $ verilator --quiet --lint-only -Wall --top-module fx_debug_score_readout rtl/audit_fixtures/fx_debug_score_readout.sv
+[2026-12-03T16:16:05Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:05Z] $ verilator --quiet --lint-only -Wall --top-module fx_writable_k_operand rtl/audit_fixtures/fx_writable_k_operand.sv
+[2026-12-03T16:16:05Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:06Z] $ verilator --quiet --lint-only -Wall --top-module fx_jtag_tap rtl/audit_fixtures/fx_jtag_tap.sv
+[2026-12-03T16:16:06Z] exit 0, no diagnostics: verilator
+[2026-12-03T16:16:07Z] $ verilator --quiet --lint-only -Wall --top-module fx_unauthenticated_weights rtl/audit_fixtures/fx_unauthenticated_weights.sv
+[2026-12-03T16:16:07Z] exit 0, no diagnostics: verilator
+iverilog: Icarus Verilog version 12.0 (stable) ()
+[2026-12-03T16:16:08Z] $ iverilog -g2012 -Wall -o /dev/null -s sha256_stream rtl/common/sha256_core.sv rtl/common/sha256_stream.sv
+[2026-12-03T16:16:08Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:09Z] $ iverilog -g2012 -Wall -o /dev/null -s hmac_sha256 rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv
+[2026-12-03T16:16:09Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:09Z] $ iverilog -g2012 -Wall -o /dev/null -s awic_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/awic/awic_load_pkg.sv rtl/awic/awic_wmem.sv rtl/awic/awic_weight_auth.sv rtl/awic/awic_top.sv
+[2026-12-03T16:16:10Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:11Z] $ iverilog -g2012 -Wall -o /dev/null -s awic_top -DAWIC_DFT_BUILD rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/awic/awic_load_pkg.sv rtl/awic/awic_wmem.sv rtl/awic/awic_weight_auth.sv rtl/awic/awic_top.sv
+[2026-12-03T16:16:11Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:12Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/hwic/hwic_weight_rom.sv rtl/hwic/hwic_top.sv
+[2026-12-03T16:16:12Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:13Z] $ iverilog -g2012 -Wall -o /dev/null -s flexheg_zeroize_fsm rtl/flexheg/flexheg_zeroize_fsm.sv
+[2026-12-03T16:16:13Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:13Z] $ iverilog -g2012 -Wall -o /dev/null -s monotonic_counter rtl/flexheg/monotonic_counter.sv
+[2026-12-03T16:16:14Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:14Z] $ iverilog -g2012 -Wall -o /dev/null -s pod_rate_limiter rtl/interconnect/pod_rate_limiter.sv
+[2026-12-03T16:16:14Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:15Z] $ iverilog -g2012 -Wall -o /dev/null -s cycle_lease_core rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv
+[2026-12-03T16:16:15Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:16Z] $ iverilog -g2012 -Wall -o /dev/null -s cycle_auth_gate rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv
+[2026-12-03T16:16:16Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:17Z] $ iverilog -g2012 -Wall -o /dev/null -s vcad_meter rtl/flexheg/vcad_meter.sv
+[2026-12-03T16:16:17Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:18Z] $ iverilog -g2012 -Wall -o /dev/null -s vcad_hw_telemetry rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv
+[2026-12-03T16:16:18Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:18Z] $ iverilog -g2012 -Wall -o /dev/null -s cycle_guard_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv rtl/flexheg/cycle_guard_top.sv
+[2026-12-03T16:16:19Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:19Z] $ iverilog -g2012 -Wall -o /dev/null -s awic_leased_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv rtl/flexheg/cycle_guard_top.sv rtl/awic/awic_pkg.sv rtl/awic/awic_matvec.sv rtl/awic/awic_attention.sv rtl/awic/awic_core.sv rtl/awic/awic_batch_gate.sv rtl/awic/awic_load_pkg.sv rtl/awic/awic_wmem.sv rtl/awic/awic_weight_auth.sv rtl/awic/awic_top.sv rtl/integration/awic_leased_top.sv
+[2026-12-03T16:16:20Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:21Z] $ iverilog -g2012 -Wall -o /dev/null -s op_limits_gate rtl/interconnect/op_limits_gate.sv
+[2026-12-03T16:16:21Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:22Z] $ iverilog -g2012 -Wall -o /dev/null -s link_latency_floor rtl/interconnect/link_latency_floor.sv
+[2026-12-03T16:16:22Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:22Z] $ iverilog -g2012 -Wall -o /dev/null -s guaranteeable_mem_ctrl rtl/flexheg/guaranteeable_mem_ctrl.sv
+[2026-12-03T16:16:22Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:23Z] $ iverilog -g2012 -Wall -o /dev/null -s conf_net_logger rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/interconnect/conf_net_logger.sv
+[2026-12-03T16:16:23Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:24Z] $ iverilog -g2012 -Wall -o /dev/null -s gov_compose_top rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/flexheg/acg1_pkg.sv rtl/flexheg/cycle_auth_pkg.sv rtl/flexheg/auth_replay_window.sv rtl/flexheg/cycle_lease_core.sv rtl/flexheg/acg1_receiver.sv rtl/flexheg/cycle_auth_gate.sv rtl/flexheg/rcp1_pkg.sv rtl/flexheg/vcad_meter.sv rtl/flexheg/vcad_hw_telemetry.sv rtl/flexheg/guaranteeable_mem_ctrl.sv rtl/interconnect/conf_net_logger.sv rtl/integration/gov_compose_top.sv
+[2026-12-03T16:16:24Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:25Z] $ iverilog -g2012 -Wall -o /dev/null -s act_tile rtl/compute/act_tile.sv
+[2026-12-03T16:16:25Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:26Z] $ iverilog -g2012 -Wall -o /dev/null -s act_telemetry rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/compute/act1_pkg.sv rtl/compute/act_telemetry.sv
+[2026-12-03T16:16:26Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:26Z] $ iverilog -g2012 -Wall -o /dev/null -s act_node rtl/common/sha256_core.sv rtl/common/sha256_stream.sv rtl/common/hmac_sha256.sv rtl/compute/act1_pkg.sv rtl/compute/act_tile.sv rtl/compute/act_telemetry.sv rtl/compute/act_node.sv
+[2026-12-03T16:16:26Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:27Z] $ iverilog -g2012 -Wall -o /dev/null -s fp32_add rtl/compute/fp32_add.sv
+[2026-12-03T16:16:27Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:28Z] $ iverilog -g2012 -Wall -o /dev/null -s fp32_from_int rtl/compute/fp32_from_int.sv
+[2026-12-03T16:16:28Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:28Z] $ iverilog -g2012 -Wall -o /dev/null -s verif_native_tile rtl/flexheg/guaranteeable_mem_ctrl.sv rtl/compute/fp32_from_int.sv rtl/compute/fp32_add.sv rtl/compute/verif_native_tile.sv
+[2026-12-03T16:16:29Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:29Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_wq rtl/hwic/hwic_cm_wq.sv
+[2026-12-03T16:16:29Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:30Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_wk rtl/hwic/hwic_cm_wk.sv
+[2026-12-03T16:16:30Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:30Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_wv rtl/hwic/hwic_cm_wv.sv
+[2026-12-03T16:16:30Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:31Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_wo rtl/hwic/hwic_cm_wo.sv
+[2026-12-03T16:16:31Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:31Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_w1 rtl/hwic/hwic_cm_w1.sv
+[2026-12-03T16:16:31Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:32Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_w2 rtl/hwic/hwic_cm_w2.sv
+[2026-12-03T16:16:32Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:32Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_cm_wu rtl/hwic/hwic_cm_wu.sv
+[2026-12-03T16:16:32Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:33Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_lut_e rtl/hwic/hwic_lut_e.sv
+[2026-12-03T16:16:33Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:33Z] $ iverilog -g2012 -Wall -o /dev/null -s hwic_lut_p rtl/hwic/hwic_lut_p.sv
+[2026-12-03T16:16:33Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:34Z] $ iverilog -g2012 -Wall -o /dev/null -s fx_split_head_partial_sums rtl/audit_fixtures/fx_split_head_partial_sums.sv
+[2026-12-03T16:16:34Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:34Z] $ iverilog -g2012 -Wall -o /dev/null -s fx_debug_score_readout rtl/audit_fixtures/fx_debug_score_readout.sv
+[2026-12-03T16:16:34Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:35Z] $ iverilog -g2012 -Wall -o /dev/null -s fx_writable_k_operand rtl/audit_fixtures/fx_writable_k_operand.sv
+[2026-12-03T16:16:35Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:35Z] $ iverilog -g2012 -Wall -o /dev/null -s fx_jtag_tap rtl/audit_fixtures/fx_jtag_tap.sv
+[2026-12-03T16:16:36Z] exit 0, no diagnostics: iverilog
+[2026-12-03T16:16:36Z] $ iverilog -g2012 -Wall -o /dev/null -s fx_unauthenticated_weights rtl/audit_fixtures/fx_unauthenticated_weights.sv
+[2026-12-03T16:16:36Z] exit 0, no diagnostics: iverilog
+
+==== [2026-12-03T16:16:36Z] Gate 2: simulation, end-to-end, formal (prove + cover) and adversarial checklist ====
+[2026-12-03T16:16:36Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe tools/verify.py --gate 2
+[gate 2] gate_level                   PASS  cycle_auth_gate 11089/11089, vcad_hw_telemetry 11447/11447, verif_native_tile 2294/2294 pairs proven; leaves: cycle_auth_gate/sha256_core 2638/2638, vcad_hw_telemetry/sha256_core 2638/2638, verif_native_tile/fp32_add 408/408, verif_native_tile/fp32_from_int 34/34; 4/4 planted edits rejected
+[gate 2] pytest                       PASS  663 passed, 0 failed, 0 errors, 0 skipped
+[gate 2] cargo_test                   PASS  34 passed, 0 failed
+[gate 2] gatesim_test                 PASS  5 passed, 0 failed
+[gate 2] zk_vcad_test                 PASS  21 passed, 0 failed
+[gate 2] zk_vcad_bench                PASS  quota: 24864 B, prove 144 ms, verify 84 ms; lag: 126720 B, prove 861 ms, verify 448 ms
+[gate 2] native_tb_core               PASS  29 passed, 0 failed
+[gate 2] power_calibration            PASS  100 windows; selected iteration 3; held-out median 0.36 % (max 1.82 %); nameplate 27.0 %; hidden-training residual disguised +108.3 %, fake-idle +486.7 % (tolerance 6 %)
+[gate 2] lean_contracts               PASS  20 root theorems, standard axioms only
+[gate 2] smt_contracts                PASS  21/21 checks as expected
+[gate 2] sby_awic_weight_auth_prove   PASS  PASS (12 s)
+[gate 2] sby_awic_weight_auth_cover   PASS  PASS (8 s)
+[gate 2] sby_awic_batch_gate_prove    PASS  PASS (8 s)
+[gate 2] sby_awic_batch_gate_cover    PASS  PASS (19 s)
+[gate 2] sby_awic_core_prove          PASS  PASS (15 s)
+[gate 2] sby_awic_core_cover          PASS  PASS (103 s)
+[gate 2] sby_awic_top_prove           PASS  PASS (25 s)
+[gate 2] sby_flexheg_zeroize_fsm_prove PASS  PASS (10 s)
+[gate 2] sby_flexheg_zeroize_fsm_cover PASS  PASS (8 s)
+[gate 2] sby_monotonic_counter_prove  PASS  PASS (10 s)
+[gate 2] sby_monotonic_counter_cover  PASS  PASS (9 s)
+[gate 2] sby_pod_rate_limiter_prove   PASS  PASS (246 s)
+[gate 2] sby_pod_rate_limiter_cover   PASS  PASS (9 s)
+[gate 2] sby_cycle_lease_core_prove   PASS  PASS (81 s)
+[gate 2] sby_cycle_lease_core_cover   PASS  PASS (12 s)
+[gate 2] sby_cycle_auth_gate_prove    PASS  PASS (7 s)
+[gate 2] sby_cycle_auth_gate_cover    PASS  PASS (7 s)
+[gate 2] sby_acg1_receiver_prove      PASS  PASS (8 s)
+[gate 2] sby_acg1_receiver_cover      PASS  PASS (10 s)
+[gate 2] sby_vcad_meter_prove         PASS  PASS (278 s)
+[gate 2] sby_vcad_meter_cover         PASS  PASS (9 s)
+[gate 2] sby_link_latency_floor_prove PASS  PASS (9 s)
+[gate 2] sby_link_latency_floor_cover PASS  PASS (4 s)
+[gate 2] sby_op_limits_gate_prove     PASS  PASS (4 s)
+[gate 2] sby_op_limits_gate_prove_rate PASS  PASS (503 s)
+[gate 2] sby_op_limits_gate_cover     PASS  PASS (8 s)
+[gate 2] sby_guaranteeable_mem_ctrl_prove PASS  PASS (10 s)
+[gate 2] sby_guaranteeable_mem_ctrl_cover PASS  PASS (13 s)
+[gate 2] sby_conf_net_logger_prove    PASS  PASS (6 s)
+[gate 2] sby_conf_net_logger_cover    PASS  PASS (8 s)
+[gate 2] sby_act_tile_prove           PASS  PASS (169 s)
+[gate 2] sby_act_tile_cover           PASS  PASS (7 s)
+[gate 2] sby_verif_native_tile_prove  PASS  PASS (9 s)
+[gate 2] sby_verif_native_tile_cover  PASS  PASS (53 s)
+[gate 2] sby_gov_compose_prove        PASS  PASS (18 s)
+[gate 2] sby_gov_compose_cover        PASS  PASS (38 s)
+[gate 2] adversarial_1_34             PASS  34/34 items covered by passing tests/proofs
+gate 2: 47/47 checks PASS
+[2026-12-03T17:39:14Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+
+==== [2026-12-03T17:39:14Z] Summary ====
+[2026-12-03T17:39:14Z] $ /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe -c 
+import json
+for gate in (1, 2):
+    doc = json.load(open(f'reports/gate{gate}.json', encoding='utf-8'))
+    checks = doc['checks']
+    bad = [c['name'] for c in checks if c['status'] != 'PASS']
+    print(f'gate {gate}: {len(checks) - len(bad)}/{len(checks)} checks PASS' + (f'; failing {bad}' if bad else ''))
+    assert not bad
+
+gate 1: 19/19 checks PASS
+gate 2: 47/47 checks PASS
+[2026-12-03T17:39:15Z] exit 0: /mnt/c/Users/USER/Desktop/ai-hardware-governance/.venv/Scripts/python.exe
+[2026-12-03T17:39:15Z] verify_all: every executed check passed (see reports/gate1.md, reports/gate2.md)
